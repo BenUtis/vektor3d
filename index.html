@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vektorgeometrie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#2453d4">
+<meta name="apple-mobile-web-app-title" content="Vektor 3D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root {
+  --paper: #f4f7fb; --panel: #ffffff; --ink: #17223a; --muted: #56627c; --line: #d6deea;
+  --accent: #2453d4; --accent-soft: #e6edff; --hi: #df5f12; --ok: #17845a;
+  --font-ui: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1421; --panel: #141c2c; --ink: #e5eaf4; --muted: #9ca8c0; --line: #27324a;
+    --accent: #7d9bff; --accent-soft: #1b2850; --hi: #ff9a4d; --ok: #4cc28f;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1421; --panel: #141c2c; --ink: #e5eaf4; --muted: #9ca8c0; --line: #27324a;
+  --accent: #7d9bff; --accent-soft: #1b2850; --hi: #ff9a4d; --ok: #4cc28f;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body {
+  font-family: var(--font-ui); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%;
+  min-height: 100vh; min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background-image: linear-gradient(rgba(36,83,212,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(36,83,212,.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+main { max-width: 880px; margin: 0 auto; }
+.top { display: flex; align-items: center; gap: 14px; margin: 8px 0 28px; }
+.top img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 2px 8px rgba(23,34,58,.18); }
+h1 { margin: 0; font-family: var(--font-head); font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.01em; line-height: 1.1; }
+.top p { margin: 2px 0 0; color: var(--muted); }
+.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+a.card {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 18px;
+  background: var(--panel); border: 1px solid var(--line); color: inherit; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(23,34,58,.05); transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+a.card:hover, a.card:focus-visible { border-color: var(--accent); box-shadow: 0 6px 20px rgba(36,83,212,.14); transform: translateY(-1px); outline: none; }
+a.card:active { transform: scale(.99); }
+.card svg { width: 100%; height: 130px; background: var(--accent-soft); border-radius: 12px; }
+.card h2 { margin: 4px 0 0; font-family: var(--font-head); font-size: 1.35rem; }
+.card p { margin: 0; color: var(--muted); }
+.card .go { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 700; }
+.hint { margin-top: 24px; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--line); color: var(--muted); font-size: .95rem; }
+.hint b { color: var(--ink); }
+.share { display: inline-block; vertical-align: -3px; width: 16px; height: 18px; }
+.status { margin-top: 14px; font-size: .88rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.status.ready .dot { background: var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <img src="icons/icon-192.png" alt="">
+    <div>
+      <h1>Vektorgeometrie</h1>
+      <p>Aufgaben im Raum sehen und verstehen</p>
+    </div>
+  </div>
+
+  <div class="apps">
+    <a class="card" href="apps/vektor3d.html">
+      <svg viewBox="0 0 300 130" aria-hidden="true">
+        <g stroke-linecap="round" fill="none" stroke-width="3">
+          <path d="M120 92V22M120 92H210M120 92L80 122" stroke="currentColor" opacity=".55"/>
+          <path d="M60 112L250 34" stroke="#1f45d8" stroke-width="4"/>
+          <path d="M120 92L178 60" stroke="#df5f12" stroke-width="4"/>
+          <path d="M171 56l9 3-5 8" stroke="#df5f12" stroke-width="4"/>
+        </g>
+        <circle cx="178" cy="60" r="5" fill="#9333ea"/>
+      </svg>
+      <h2>Vektor 3D</h2>
+      <p>Aufgabe eingeben und im drehbaren 3D-Koordinatensystem sehen und lösen.</p>
+      <span class="go">Öffnen ›</span>
+    </a>
+    <a class="card" href="apps/verfahren-verstehen.html">
+      <svg viewBox="0 0 300 130" aria-hidden="true">
+        <g font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="15">
+          <circle cx="70" cy="65" r="18" fill="#2453d4"/><text x="70" y="70" text-anchor="middle" fill="#fff">1</text>
+          <circle cx="150" cy="65" r="18" fill="#2453d4"/><text x="150" y="70" text-anchor="middle" fill="#fff">2</text>
+          <circle cx="230" cy="65" r="18" fill="#df5f12"/><text x="230" y="70" text-anchor="middle" fill="#fff">3</text>
+        </g>
+        <g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55">
+          <path d="M94 65h32M118 58l8 7-8 7M174 65h32M198 58l8 7-8 7"/>
+        </g>
+      </svg>
+      <h2>Verfahren verstehen</h2>
+      <p>Lösungsverfahren Schritt für Schritt nachvollziehen, ohne zu rechnen.</p>
+      <span class="go">Öffnen ›</span>
+    </a>
+  </div>
+
+  <div class="hint" id="installHint" hidden>
+    <b>Als App aufs iPad holen:</b> Tippe in Safari auf
+    <svg class="share" viewBox="0 0 16 18" aria-label="Teilen"><path d="M8 1v10M4.5 4.5L8 1l3.5 3.5M5 7H2v10h12V7h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>. Danach startest du die Apps über das Symbol, auch ohne Internet.
+  </div>
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">Wird für den Offline-Betrieb vorbereitet …</span></div>
+</main>
+<script>
+(function () {
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (!standalone) document.getElementById("installHint").hidden = false;
+
+  var status = document.getElementById("status"), text = document.getElementById("statusText");
+  if (!("serviceWorker" in navigator)) { text.textContent = "Dieser Browser kann die Apps nicht offline speichern."; return; }
+  navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; })
+    .then(function () { status.classList.add("ready"); text.textContent = "Offline bereit: funktioniert auch ohne Internet."; })
+    .catch(function () { text.textContent = "Offline-Speicher nicht verfügbar (z. B. im privaten Modus)."; });
+})();
+</script>
+</body>
+</html>
