@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="theme-color" content="#2453d4">
+<meta name="theme-color" content="#f6f8fc">
 <meta name="apple-mobile-web-app-title" content="Vektor 3D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,94 +15,146 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 :root {
-  --paper: #f4f7fb; --panel: #ffffff; --ink: #17223a; --muted: #56627c; --line: #d6deea;
-  --accent: #2453d4; --accent-soft: #e6edff; --hi: #df5f12; --ok: #17845a;
+  --paper: #f6f8fc; --panel: rgba(255,255,255,.86); --ink: #141d33; --muted: #5a6680; --line: #dfe5ef;
+  --accent: #2453d4; --hi: #e46c2a; --ok: #17845a; --shadow: 0 1px 2px rgba(20,29,51,.06), 0 8px 28px rgba(20,29,51,.08);
   --font-ui: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-head: "Space Grotesk", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0e1421; --panel: #141c2c; --ink: #e5eaf4; --muted: #9ca8c0; --line: #27324a;
-    --accent: #7d9bff; --accent-soft: #1b2850; --hi: #ff9a4d; --ok: #4cc28f;
+    --paper: #0d1320; --panel: rgba(22,30,47,.88); --ink: #e7ecf6; --muted: #9ea9c1; --line: #2a3550;
+    --accent: #86a2ff; --hi: #ff9a4d; --ok: #4cc28f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
   }
 }
-:root[data-theme="dark"] {
-  --paper: #0e1421; --panel: #141c2c; --ink: #e5eaf4; --muted: #9ca8c0; --line: #27324a;
-  --accent: #7d9bff; --accent-soft: #1b2850; --hi: #ff9a4d; --ok: #4cc28f;
-}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: var(--paper); color: var(--ink); }
+html, body { margin: 0; color: var(--ink); background: var(--paper); }
 body {
   font-family: var(--font-ui); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%;
   min-height: 100vh; min-height: 100dvh;
-  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background-image: linear-gradient(rgba(36,83,212,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(36,83,212,.06) 1px, transparent 1px);
-  background-size: 26px 26px;
+  padding: max(28px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background:
+    radial-gradient(60vmax 40vmax at 0% 0%, rgba(148,208,138,.22), transparent 60%),
+    radial-gradient(50vmax 36vmax at 100% 8%, rgba(244,177,131,.24), transparent 60%),
+    radial-gradient(50vmax 40vmax at 50% 100%, rgba(224,138,138,.14), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
 }
-main { max-width: 880px; margin: 0 auto; }
-.top { display: flex; align-items: center; gap: 14px; margin: 8px 0 28px; }
-.top img { width: 56px; height: 56px; border-radius: 14px; box-shadow: 0 2px 8px rgba(23,34,58,.18); }
-h1 { margin: 0; font-family: var(--font-head); font-size: clamp(1.6rem, 4vw, 2.2rem); letter-spacing: -0.01em; line-height: 1.1; }
-.top p { margin: 2px 0 0; color: var(--muted); }
-.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+main { max-width: 900px; margin: 0 auto; }
+header { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 28px); margin: 4px 0 30px; }
+.head-text { text-align: center; }
+.logo { width: clamp(92px, 20vw, 150px); height: auto; display: block; flex: none; filter: drop-shadow(0 6px 14px rgba(20,29,51,.12)); }
+h1 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.8rem, 5.2vw, 2.6rem); letter-spacing: -0.02em; line-height: 1.08; }
+.sub { margin: 8px 0 0; color: var(--muted); font-size: clamp(1rem, 2.4vw, 1.12rem); }
+.by { margin: 6px 0 0; color: var(--muted); font-size: .9rem; opacity: .85; }
+.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
 a.card {
-  display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 18px;
-  background: var(--panel); border: 1px solid var(--line); color: inherit; text-decoration: none;
-  box-shadow: 0 1px 2px rgba(23,34,58,.05); transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 18px; border-radius: 24px;
+  background: var(--panel); border: 1px solid var(--line); color: inherit; text-decoration: none; box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
 }
-a.card:hover, a.card:focus-visible { border-color: var(--accent); box-shadow: 0 6px 20px rgba(36,83,212,.14); transform: translateY(-1px); outline: none; }
-a.card:active { transform: scale(.99); }
-.card svg { width: 100%; height: 130px; background: var(--accent-soft); border-radius: 12px; }
-.card h2 { margin: 4px 0 0; font-family: var(--font-head); font-size: 1.35rem; }
+a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; box-shadow: 0 2px 4px rgba(20,29,51,.06), 0 14px 34px rgba(36,83,212,.16); }
+a.card:active { transform: scale(.985); }
+.art { height: 150px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; }
+.art svg { width: 100%; height: 100%; }
+@media (max-width: 520px) { .art { height: 118px; } h1 { font-size: 1.65rem; } .sub { font-size: .86rem; } .logo { width: 84px; } header { gap: 8px; } }
+.c1 .art { background: linear-gradient(135deg, #e8efff, #f3f6ff); }
+.c2 .art { background: linear-gradient(135deg, #fff1e6, #fff8f2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .c1 .art { background: linear-gradient(135deg, #1a2750, #17203a); } :root:not([data-theme="light"]) .c2 .art { background: linear-gradient(135deg, #3a2618, #241c18); } }
+.txt { padding: 8px 6px 0; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.card h2 { margin: 0; font-family: var(--font-head); font-size: 1.4rem; letter-spacing: -0.01em; }
 .card p { margin: 0; color: var(--muted); }
-.card .go { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 700; }
-.hint { margin-top: 24px; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--line); color: var(--muted); font-size: .95rem; }
+.go { margin-top: 10px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: .95rem; }
+.c2 .go { background: var(--hi); }
+.hint { margin-top: 26px; padding: 14px 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: .95rem; box-shadow: var(--shadow); }
 .hint b { color: var(--ink); }
 .share { display: inline-block; vertical-align: -3px; width: 16px; height: 18px; }
-.status { margin-top: 14px; font-size: .88rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.status { margin: 16px auto 0; font-size: .86rem; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
 .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .status.ready .dot { background: var(--ok); }
 </style>
 </head>
 <body>
 <main>
-  <div class="top">
-    <img src="icons/icon-192.png" alt="">
-    <div>
+  <header>
+    
+    <div class="head-text">
       <h1>Vektorgeometrie</h1>
-      <p>Aufgaben im Raum sehen und verstehen</p>
+      <p class="sub">Aufgaben im Raum sehen und verstehen</p>
+      <p class="by">von Benjamin Zürn</p>
     </div>
-  </div>
+    <svg class="logo" viewBox="40 40 440 440" role="img" aria-label="Logo: drei Koordinatenebenen">
+<polygon points="271.4,261.1 312.4,220.1 174.2,220.1 133.1,261.1" fill="#f4b183" stroke="#f4b183" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="312.4,220.1 174.2,220.1 133.1,261.1" fill="none" stroke="#e46c2a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 312.4,220.1 312.4,358.3 271.4,399.4" fill="#e08a8a" stroke="#e08a8a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="312.4,220.1 312.4,358.3 271.4,399.4" fill="none" stroke="#c0392b" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 133.1,261.1 133.1,399.4 271.4,399.4" fill="#94d08a" stroke="#94d08a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="133.1,261.1 133.1,399.4 271.4,399.4" fill="none" stroke="#3a9a3a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 312.4,220.1 312.4,81.8 271.4,122.9" fill="#e08a8a" stroke="#e08a8a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="312.4,220.1 312.4,81.8 271.4,122.9" fill="none" stroke="#c0392b" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 133.1,261.1 133.1,122.9 271.4,122.9" fill="#94d08a" stroke="#94d08a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="133.1,261.1 133.1,122.9 271.4,122.9" fill="none" stroke="#3a9a3a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 312.4,220.1 450.7,220.1 409.6,261.1" fill="#f4b183" stroke="#f4b183" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="312.4,220.1 450.7,220.1 409.6,261.1" fill="none" stroke="#e46c2a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 230.3,302.2 92.1,302.2 133.1,261.1" fill="#f4b183" stroke="#f4b183" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="230.3,302.2 92.1,302.2 133.1,261.1" fill="none" stroke="#e46c2a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 409.6,261.1 409.6,399.4 271.4,399.4" fill="#94d08a" stroke="#94d08a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="409.6,261.1 409.6,399.4 271.4,399.4" fill="none" stroke="#3a9a3a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 230.3,302.2 230.3,440.4 271.4,399.4" fill="#e08a8a" stroke="#e08a8a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="230.3,302.2 230.3,440.4 271.4,399.4" fill="none" stroke="#c0392b" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 409.6,261.1 409.6,122.9 271.4,122.9" fill="#94d08a" stroke="#94d08a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="409.6,261.1 409.6,122.9 271.4,122.9" fill="none" stroke="#3a9a3a" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 230.3,302.2 230.3,163.9 271.4,122.9" fill="#e08a8a" stroke="#e08a8a" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="230.3,302.2 230.3,163.9 271.4,122.9" fill="none" stroke="#c0392b" stroke-width="6.1" stroke-linejoin="round"/>
+<polygon points="271.4,261.1 230.3,302.2 368.5,302.2 409.6,261.1" fill="#f4b183" stroke="#f4b183" stroke-width="1.8" stroke-linejoin="round"/>
+<polyline points="230.3,302.2 368.5,302.2 409.6,261.1" fill="none" stroke="#e46c2a" stroke-width="6.1" stroke-linejoin="round"/>
+<line x1="271.4" y1="261.1" x2="207.7" y2="324.8" stroke="#1d2b8f" stroke-width="11.3" stroke-linecap="round"/>
+<polygon points="194.7,337.8 203.7,303.4 229.1,328.7" fill="#1d2b8f"/>
+<line x1="271.4" y1="261.1" x2="451.1" y2="261.1" stroke="#1d2b8f" stroke-width="11.3" stroke-linecap="round"/>
+<polygon points="469.5,261.1 438.8,279.0 438.8,243.2" fill="#1d2b8f"/>
+<line x1="271.4" y1="261.1" x2="271.4" y2="81.4" stroke="#1d2b8f" stroke-width="11.3" stroke-linecap="round"/>
+<polygon points="271.4,63.0 289.3,93.7 253.4,93.7" fill="#1d2b8f"/>
+<text x="197.5" y="370.8" font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-weight="700" font-size="38.4" fill="#1d2b8f" text-anchor="middle">x₁</text>
+<text x="451.1" y="304.6" font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-weight="700" font-size="38.4" fill="#1d2b8f" text-anchor="middle">x₂</text>
+<text x="233.0" y="91.6" font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-weight="700" font-size="38.4" fill="#1d2b8f" text-anchor="middle">x₃</text>
+</svg>
+  </header>
 
   <div class="apps">
-    <a class="card" href="apps/vektor3d.html">
-      <svg viewBox="0 0 300 130" aria-hidden="true">
-        <g stroke-linecap="round" fill="none" stroke-width="3">
-          <path d="M120 92V22M120 92H210M120 92L80 122" stroke="currentColor" opacity=".55"/>
-          <path d="M60 112L250 34" stroke="#1f45d8" stroke-width="4"/>
-          <path d="M120 92L178 60" stroke="#df5f12" stroke-width="4"/>
-          <path d="M171 56l9 3-5 8" stroke="#df5f12" stroke-width="4"/>
+    <a class="card c1" href="apps/vektor3d.html">
+      <div class="art"><svg viewBox="0 0 300 150" aria-hidden="true">
+        <g stroke-linecap="round" fill="none">
+          <path d="M120 104V24M120 104H222M120 104L74 136" stroke="#1d2b8f" stroke-width="3" opacity=".55"/>
+          <path d="M52 128L262 40" stroke="#2453d4" stroke-width="5"/>
+          <path d="M120 104L150 85" stroke="#141d33" stroke-width="3.5"/>
+          <path d="M150 85L206 62" stroke="#ffffff" stroke-width="9"/>
+          <path d="M150 85L206 62" stroke="#d42a2a" stroke-width="5"/>
+          <path d="M193 58l14 4-9 11" stroke="#d42a2a" stroke-width="5" stroke-linejoin="round"/>
         </g>
-        <circle cx="178" cy="60" r="5" fill="#9333ea"/>
-      </svg>
-      <h2>Vektor 3D</h2>
-      <p>Aufgabe eingeben und im drehbaren 3D-Koordinatensystem sehen und lösen.</p>
-      <span class="go">Öffnen ›</span>
+        <circle cx="150" cy="85" r="5.5" fill="#141d33"/>
+      </svg></div>
+      <div class="txt">
+        <h2>Vektor 3D</h2>
+        <p>Aufgabe eingeben und im drehbaren 3D-Koordinatensystem sehen und lösen.</p>
+        <span class="go">Öffnen <span aria-hidden="true">→</span></span>
+      </div>
     </a>
-    <a class="card" href="apps/verfahren-verstehen.html">
-      <svg viewBox="0 0 300 130" aria-hidden="true">
-        <g font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="15">
-          <circle cx="70" cy="65" r="18" fill="#2453d4"/><text x="70" y="70" text-anchor="middle" fill="#fff">1</text>
-          <circle cx="150" cy="65" r="18" fill="#2453d4"/><text x="150" y="70" text-anchor="middle" fill="#fff">2</text>
-          <circle cx="230" cy="65" r="18" fill="#df5f12"/><text x="230" y="70" text-anchor="middle" fill="#fff">3</text>
+    <a class="card c2" href="apps/verfahren-verstehen.html">
+      <div class="art"><svg viewBox="0 0 300 150" aria-hidden="true">
+        <g stroke="#e46c2a" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6">
+          <path d="M94 75h32M118 68l8 7-8 7M174 75h32M198 68l8 7-8 7"/>
         </g>
-        <g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55">
-          <path d="M94 65h32M118 58l8 7-8 7M174 65h32M198 58l8 7-8 7"/>
+        <g font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="17">
+          <circle cx="70" cy="75" r="21" fill="#ffffff" stroke="#e46c2a" stroke-width="3"/><text x="70" y="81" text-anchor="middle" fill="#e46c2a">1</text>
+          <circle cx="150" cy="75" r="21" fill="#ffffff" stroke="#e46c2a" stroke-width="3"/><text x="150" y="81" text-anchor="middle" fill="#e46c2a">2</text>
+          <circle cx="230" cy="75" r="21" fill="#e46c2a"/><text x="230" y="81" text-anchor="middle" fill="#fff">3</text>
         </g>
-      </svg>
-      <h2>Verfahren verstehen</h2>
-      <p>Lösungsverfahren Schritt für Schritt nachvollziehen, ohne zu rechnen.</p>
-      <span class="go">Öffnen ›</span>
+      </svg></div>
+      <div class="txt">
+        <h2>Verfahren verstehen</h2>
+        <p>Lösungsverfahren Schritt für Schritt nachvollziehen, ohne zu rechnen.</p>
+        <span class="go">Öffnen <span aria-hidden="true">→</span></span>
+      </div>
     </a>
   </div>
 

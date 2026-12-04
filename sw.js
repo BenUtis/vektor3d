@@ -1,6 +1,6 @@
 /* Service Worker: speichert alle Dateien für den Offline-Betrieb.
    Diese Datei wird von build_webapp.py erzeugt – Version und Dateiliste nicht von Hand ändern. */
-const VERSION = "5a03e3c9cd";
+const VERSION = "0649d68c4b";
 const CACHE = "vektor-apps-" + VERSION;
 const FILES = [
   "./",
