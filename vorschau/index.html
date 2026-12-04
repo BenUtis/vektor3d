@@ -3146,8 +3146,9 @@ function analyze(A, B, taskId, taskText, wayId) {
   /* Beste Ansicht nur, wenn sie zur gestellten Frage passt */
   if (res.best) {
     const id = res.task.id, n = res.best.note, ang = /Schnittwinkel|Winkel zwischen/.test(n);
-    const ok = id === "area" || id === "vol" || (id === "angle" && ang) || (["dist", "both", "mirror"].includes(id) && !ang) || (id === "sp" && A.type === "vector");
+    const ok = id === "area" || id === "vol" || (id === "angle" && ang) || (["dist", "both", "mirror"].includes(id) && !ang) || ((id === "sp" || id === "add") && A.type === "vector");
     if (!ok) res.best = null;
+    else if (id === "add") res.best = Object.assign({}, res.best, { note: "Blick senkrecht auf beide Vektoren: So siehst du, wie sich die Pfeile zu u + v und u − v zusammensetzen." });
     else if (id === "sp") res.best = Object.assign({}, res.best, { note: "Blick senkrecht auf beide Vektoren: Ob sie senkrecht aufeinander stehen, siehst du unverzerrt." });
   }
   try { res.goal = goalFor(A, B, has); } catch (e) { res.goal = null; }
