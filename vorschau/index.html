@@ -251,6 +251,8 @@ select.btn { padding-right: 8px; max-width: 100%; }
 .taskbox { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--paper); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .taskbox p { margin: 0; font-size: 1rem; line-height: 1.4; }
 .taskbox .pill { align-self: flex-start; }
+.taskbox .given { font-size: 0.95rem; color: var(--ink); }
+.taskbox .given .gi { display: block; font-family: var(--font-mono); font-size: 0.9rem; font-variant-ligatures: none; }
 .taskpick summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
 .taskpick .chips { margin-top: 4px; }
 .stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
@@ -312,18 +314,36 @@ body:not(.typing) .symbar { display: none; }
 
 /* Themen-Übersicht und geführte Eingabe */
 .topics { position: fixed; inset: 0; z-index: 20; background: var(--paper); overflow: auto; -webkit-overflow-scrolling: touch; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
-.tp-wrap { max-width: 1040px; margin: 0 auto; }
-.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 6px; }
-.tp-head h2 { margin: 0; font-family: var(--font-head); font-size: 1.6rem; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
-.tp-sub { color: var(--muted); margin: 0 0 18px; }
-.tp-back { border: 0; background: none; color: var(--accent); font-weight: 700; font-size: 1rem; padding: 6px 0; margin-bottom: 4px; }
-.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-.tp-tile { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px; min-height: 92px; display: flex; flex-direction: column; gap: 6px; color: var(--ink); font: inherit; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-.tp-tile:active { transform: scale(.985); }
-.tp-tile .num { font: 700 0.8rem/1 var(--font-ui); color: var(--accent); letter-spacing: .04em; }
-.tp-tile .ttl { font: 700 1.08rem/1.25 var(--font-head); }
-.tp-tile .txt { color: var(--muted); font-size: 0.88rem; }
-@media (max-width: 560px) { .tp-grid { grid-template-columns: 1fr; } .tp-tile { min-height: 0; } }
+.tp-wrap { max-width: 1120px; margin: 0 auto; }
+.tp-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0 4px; position: relative; text-align: center; }
+.tp-head h2 { margin: 0; font-family: var(--font-head); font-size: 1.7rem; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.tp-head .btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.tp-sub { color: var(--muted); margin: 2px 0 22px; text-align: center; }
+.tp-back { border: 1px solid #e3e7f0; background: var(--panel); color: var(--accent); font-weight: 700; font-size: 0.95rem; padding: 9px 14px; border-radius: 12px; margin-bottom: 6px; }
+.tp-ghead { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 22px; }
+.tp-ghead .ic { width: 84px; height: 84px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(30,40,80,.08); }
+.tp-ghead .ic svg { width: 58px; }
+.tp-ghead h2 { margin: 0; font-family: var(--font-head); font-size: 1.6rem; text-transform: none; color: var(--ink); letter-spacing: -0.01em; }
+.tp-ghead p { margin: 2px 0 0; color: var(--muted); }
+.tp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; --cols: 4; }
+.tp-grid > * { flex: 0 0 calc((100% - (var(--cols) - 1) * 18px) / var(--cols)); }
+.tp-grid.procs { --cols: 2; }
+.tp-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 230px; padding: 18px 16px 20px; border: 0; border-radius: 22px; background: var(--tc, #fff); color: #1b2233; font: inherit; cursor: pointer; box-shadow: 0 4px 18px rgba(30,40,80,.07); transition: transform .12s, box-shadow .12s; text-align: center; }
+.tp-tile:active { transform: scale(.98); }
+.tp-tile .ic { width: 116px; height: 116px; border-radius: 50%; background: #fff; display: grid; place-items: center; margin-bottom: 14px; }
+.tp-tile .ic svg { width: 80px; }
+.tp-tile .ttl { font: 700 1.3rem/1.2 var(--font-head); }
+.tp-tile .txt { color: #5a6478; font-size: 0.9rem; }
+.tp-proc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; min-height: 150px; padding: 22px 46px 20px 22px; border: 1px solid #e7eaf2; border-top: 6px solid var(--tcs, #cfe0ff); border-radius: 18px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; box-shadow: 0 4px 18px rgba(30,40,80,.07); }
+.tp-proc:active { transform: scale(.99); }
+.tp-proc .n { width: 32px; height: 32px; border-radius: 50%; background: var(--tc, #eef3ff); display: grid; place-items: center; font-weight: 700; font-size: 0.92rem; }
+.tp-proc .ttl { font: 700 1.2rem/1.25 var(--font-head); }
+.tp-proc .txt { color: var(--muted); font-size: 0.92rem; }
+.tp-proc .chip { background: var(--tc, #eef3ff); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; font-weight: 700; }
+.tp-proc .chev { position: absolute; right: 18px; top: 18px; color: var(--tcs, #9fb6ee); font-size: 1.4rem; font-weight: 700; }
+@media (max-width: 1000px) { .tp-grid { --cols: 3; } }
+@media (max-width: 760px) { .tp-grid { --cols: 2; } .tp-grid.procs { --cols: 1; } .tp-tile { min-height: 190px; } .tp-tile .ic { width: 92px; height: 92px; } .tp-tile .ic svg { width: 64px; } }
+@media (max-width: 480px) { .tp-grid { --cols: 1; gap: 12px; } .tp-tile { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 12px 16px; gap: 14px; text-align: left; } .tp-tile .ic { width: 64px; height: 64px; margin: 0; flex: none; } .tp-tile .ic svg { width: 44px; } .tp-tile .ttl { font-size: 1.1rem; } .tp-head h2 { font-size: 1.4rem; } .tp-head .btn { position: static; transform: none; } .tp-head { justify-content: space-between; } .tp-proc { min-height: 0; } }
 .guide { border: 2px solid var(--accent); border-radius: 12px; padding: 12px 12px 10px; background: var(--panel); margin: 0 0 14px; }
 .guide .g-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .guide .g-top button { border: 0; background: none; color: var(--accent); font-weight: 700; padding: 4px 0; font-size: 0.92rem; }
@@ -2149,6 +2169,7 @@ function anPP(A, B) {
     title: "Zwei Punkte", tone: "meet",
     verdict: has => [has("line") ? `Gerade durch ${A.name} und ${B.name}: g: ${paramStr(A.pos, v)}.` : "", has("dist") ? `Abstand: ${fmtLen(l)} LE.` : "", has("mid") ? `Mittelpunkt der Strecke ${A.name}${B.name}: M${fmtT(M)}.` : ""].filter(Boolean).join(" "),
     look: `Wo liegen ${A.name} und ${B.name}? Folge den gestrichelten Hilfslinien bis zu den Achsen. Schätze, wo die Mitte der Strecke liegt und wie weit die Punkte voneinander entfernt sind.`,
+    lookFor: { line: `Wo liegen ${A.name} und ${B.name}? Stell dir die Gerade durch beide Punkte vor. In welche Richtung zeigt sie?` },
     hints: [
       tg(H(`Der Verbindungsvektor ${AB} zeigt von ${A.name} nach ${B.name}. Rechne: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "dist"),
       tg(H(`Die Länge eines Vektors (a | b | c) ist √(a² + b² + c²). Das ist der Satz des Pythagoras im Raum.`), "dist"),
@@ -2192,7 +2213,7 @@ function anPG(P, g) {
   const look = `Liegt ${R} auf der Geraden ${g.name}? Dreh das Bild, bis du dir sicher bist. Wenn nicht: Welcher Punkt auf ${g.name} liegt ${R} am nächsten?`;
   const uOv = [{ kind: "arrow", a: g.p, b: add(g.p, u), label: vec("u") }];
   const hints = [
-    H(`Mach zuerst eine Punktprobe: Setze ${R} für ${vec("x")} ein und löse jede Zeile nach t auf. Kommt überall dasselbe t heraus?`),
+    tg(H(`Mach zuerst eine Punktprobe: Setze ${R} für ${vec("x")} ein und löse jede Zeile nach t auf. Kommt überall dasselbe t heraus?`), "lage"),
     tg(H(`Der kürzeste Weg von ${R} zur Geraden steht senkrecht auf dem Richtungsvektor ${vec("u")}. Er endet im Lotfußpunkt ${fn} auf ${g.name}.`, uOv), "dist", "mirror"),
     wy(tg(H(`Hilfsebene H: Sie geht durch ${R} und steht senkrecht auf ${g.name}. Ihr Normalenvektor ist also ${vec("u")}. Die Gerade ${g.name} durchstößt H im Punkt ${fn}.`), "dist", "mirror"), "hilf"),
     wy(tg(H(`Ansatz: ${fn} liegt auf ${g.name}, also ${fn} = ${vec("p")} + t·${vec("u")}. Außerdem gilt ${vec(R + fn)} · ${vec("u")} = 0.`), "dist", "mirror"), "skal"),
@@ -2203,12 +2224,13 @@ function anPG(P, g) {
     steps.push(st(`Alle Zeilen passen zu ${rc.t === null ? "jedem t" : "t = " + fmt(rc.t)}.`, null, [{ kind: "point", p: P.pos, label: R }]));
     return { title: "Punkt und Gerade", tone: "on", verdict: has => `${R} liegt auf ${g.name}.` + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Beim Spiegeln bleibt ${R} deshalb, wo er ist.` : ""), look, hints, steps };
   }
-  steps.push(st(`Die Zeilen widersprechen sich. ${R} liegt also nicht auf ${g.name}.`));
+  steps[0] = tg(steps[0], "lage");
+  steps.push(tg(st(`Die Zeilen widersprechen sich. ${R} liegt also nicht auf ${g.name}.`), "lage"));
   const uu = dot(u, u), up = dot(u, g.p), b = dot(u, P.pos), t0 = (b - up) / uu;
   const F = clean(add(g.p, mul(u, t0))), RF = clean(sub(F, P.pos)), dist = len(RF);
   const Ps = clean(add(P.pos, mul(RF, 2)));
   const foot = [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F }, rightOv(F, sub(P.pos, F), u)];
-  steps.push(wy(tg(st(`Hilfsebene H durch ${R}, senkrecht zu ${g.name}. Der Richtungsvektor ${vec("u")} ist ihr Normalenvektor:`, [`H: ${coordStr(u, b)}`], [{ kind: "plane", n: u, d: b, label: "H" }, nArrow(P.pos, u, vec("u"))]), "dist", "mirror"), "hilf"));
+  steps.push(wy(tg(st(`Hilfsebene H durch ${R}, senkrecht zu ${g.name}. Der Richtungsvektor ${vec("u")} ist ihr Normalenvektor. ${R} einsetzen ergibt b:`, [`b = ${u.map((x, i) => par(x) + "·" + par(P.pos[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(u, b)}`], [{ kind: "plane", n: u, d: b, label: "H" }, nArrow(P.pos, u, vec("u"))]), "dist", "mirror"), "hilf"));
   steps.push(wy(tg(st(`${g.name} in H einsetzen und nach t auflösen:`, [`${substLine(u, g.p, u)} = ${fmt(b)}`, `${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`]), "dist", "mirror"), "hilf"));
   steps.push(wy(tg(st(`t in ${g.name} einsetzen. Der Durchstoßpunkt von ${g.name} durch H ist der Lotfußpunkt:`, [`${fn} = ${fmtT(F)}`], foot), "dist", "mirror"), "hilf"));
   steps.push(wy(tg(st(`${fn} liegt auf ${g.name}, also ${fn} = ${lin3(g.p, u)}. Der Vektor ${vec(R + fn)} steht senkrecht auf ${vec("u")}:`,
@@ -2218,27 +2240,43 @@ function anPG(P, g) {
   return {
     title: "Punkt und Gerade", tone: "meet", look, hints, steps,
     ways: [{ id: "hilf", label: "Hilfsebene H" }, { id: "skal", label: "Skalarprodukt" }],
-    verdict: has => `${R} liegt nicht auf ${g.name}.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : ""),
+    verdict: has => ((has("lage") ? `${R} liegt nicht auf ${g.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : "")).trim(),
     adds: [tg({ label: fn, src: n => `${n}${srcT(F)}` }, "dist", "mirror"), tg({ label: "Spiegelpunkt", base: R + "s", src: n => `${n}${srcT(Ps)}` }, "mirror")],
   };
+}
+
+/* Ebene nicht in Koordinatenform gegeben: erst die Koordinatenform herleiten (sonst fehlt ein Schritt) */
+function kfDerive(E) {
+  if (!E || E.form === "koord" || E.schar) return [];
+  const n = E.n, d = E.d, kf = `${E.name}: ${coordStr(n, d)}`;
+  if (E.form === "normal") return [st(`Koordinatenform von ${E.name} aus der Normalenform: ausmultiplizieren, ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}.`,
+    [`${vec("n")} · ${vec("p")} = ${n.map((x, i) => par(x) + "·" + par(E.p[i])).join(" + ")} = ${fmt(d)}`, kf])];
+  const N = E.form === "3p" && E.vnames && E.vnames.length === 3 ? E.vnames : null;
+  const uN = N ? vec(N[0] + N[1]) : vec("u"), vN = N ? vec(N[0] + N[2]) : vec("v"), raw = clean(cross(E.u, E.v));
+  const lines = (N ? [`${uN} = ${fmtT(add(E.p, E.u))} − ${fmtT(E.p)} = ${fmtT(E.u)}`, `${vN} = ${fmtT(add(E.p, E.v))} − ${fmtT(E.p)} = ${fmtT(E.v)}`] : [])
+    .concat(crossLines(uN, vN, E.u, E.v))
+    .concat([isZero(sub(raw, n)) ? `${vec("n")} = ${fmtT(n)}` : `Gekürzt: ${vec("n")} = ${fmtT(n)}`])
+    .concat([`b = ${vec("n")} · ${fmtT(E.p)} = ${fmt(d)}`, kf]);
+  return [st(`Koordinatenform von ${E.name}: ${N ? `Richtungsvektoren ${uN} und ${vN}, ` : ""}Normalenvektor mit dem Vektorprodukt, dann b durch Einsetzen des Punktes ${N ? N[0] : "(Stützpunkt)"}.`, lines, [nArrow(E.p, n)])];
 }
 function anPE(P, E) {
   const R = P.name, fn = R === "L" ? "F" : "L", val = dot(E.n, P.pos);
   const look = `Liegt ${R} in der Ebene ${E.name}, darüber oder darunter? Dreh das Bild so, dass du genau auf die Kante der Ebene schaust.`;
   const hints = [
-    H(`Setze die Koordinaten von ${R} in die Koordinatenform ein. Stimmt die Gleichung?`),
+    tg(H(`Setze die Koordinaten von ${R} in die Koordinatenform ein. Stimmt die Gleichung?`), "lage"),
     tg(H(`Der kürzeste Weg von ${R} zur Ebene verläuft in Richtung des Normalenvektors ${vec("n")}.`, [nArrow(P.pos, E.n)]), "dist", "mirror"),
     wy(tg(H(`Lotgerade l: ${vec("x")} = ${vec("O" + R)} + k·${vec("n")}. Schneide sie mit ${E.name}, dann hast du den Lotfußpunkt ${fn}.`), "dist", "mirror"), "lot"),
     wy(tg(H(`Hessesche Normalform: d(R; E) = 1/√(a₁² + a₂² + a₃²) · |a₁r₁ + a₂r₂ + a₃r₃ − b|.`), "dist"), "hnf"),
     tg(H(`Für den Spiegelpunkt setzt du den doppelten Parameter 2k in die Lotgerade ein.`), "mirror"),
   ];
-  const steps = [st(`Koordinatenform von ${E.name}:`, [coordStr(E.n, E.d)])];
-  steps.push(st(`Punktprobe: Setze ${R} in die Gleichung ein.`, [`${insStr(E.n, P.pos)} = ${fmt(val)}`]));
-  if (near(val, E.d)) {
+  const pre = kfDerive(E), steps = pre.length ? pre : [st(`Koordinatenform von ${E.name}:`, [coordStr(E.n, E.d)])];
+  const onE = near(val, E.d);
+  steps.push(onE ? st(`Punktprobe: Setze ${R} in die Gleichung ein.`, [`${insStr(E.n, P.pos)} = ${fmt(val)}`]) : tg(st(`Punktprobe: Setze ${R} in die Gleichung ein.`, [`${insStr(E.n, P.pos)} = ${fmt(val)}`]), "lage"));
+  if (onE) {
     steps.push(st(`${fmt(val)} = ${fmt(E.d)} ist eine wahre Aussage.`, null, [{ kind: "point", p: P.pos, label: R }]));
     return { title: "Punkt und Ebene", tone: "on", verdict: has => `${R} liegt in ${E.name}.` + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Beim Spiegeln bleibt ${R} deshalb, wo er ist.` : ""), look, hints, steps };
   }
-  steps.push(st(`${fmt(val)} ≠ ${fmt(E.d)}, also liegt ${R} nicht in ${E.name}.`));
+  steps.push(tg(st(`${fmt(val)} ≠ ${fmt(E.d)}, also liegt ${R} nicht in ${E.name}.`), "lage"));
   const nn = dot(E.n, E.n), dist = Math.abs(val - E.d) / len(E.n), k = (E.d - val) / nn;
   const F = clean(add(P.pos, mul(E.n, k))), Ps = clean(add(P.pos, mul(E.n, 2 * k))), RL = clean(sub(F, P.pos));
   steps.push(wy(tg(st(`Lotgerade l durch ${R} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${fmtT(P.pos)} + k · ${fmtT(E.n)}`], [{ kind: "line", p: P.pos, u: E.n, label: "l", thin: true }, nArrow(P.pos, E.n)]), "dist", "mirror"), "lot"));
@@ -2250,7 +2288,7 @@ function anPE(P, E) {
   return {
     title: "Punkt und Ebene", tone: "meet", look, hints, steps,
     ways: [{ id: "lot", label: "Lotfußpunkt " + fn }, { id: "hnf", label: "Hessesche Normalform" }],
-    verdict: has => `${R} liegt nicht in ${E.name}.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : ""),
+    verdict: has => ((has("lage") ? `${R} liegt nicht in ${E.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : "")).trim(),
     adds: [tg({ label: fn, src: n => `${n}${srcT(F)}` }, "dist", "mirror"), tg({ label: "Spiegelpunkt", base: R + "s", src: n => `${n}${srcT(Ps)}` }, "mirror")],
   };
 }
@@ -2281,7 +2319,7 @@ function anGG(g, h) {
     const Q = h.p, uu = dot(g.u, g.u), up = dot(g.u, g.p), b = dot(g.u, Q), t0 = (b - up) / uu;
     const Lf = clean(add(g.p, mul(g.u, t0))), QL = clean(sub(Lf, Q)), dist = len(QL);
     steps.push(st(`Der Stützpunkt liegt nicht auf ${g.name}. Die Geraden sind echt parallel.`));
-    steps.push(tg(st(`Abstand: Nimm den Stützpunkt Q${fmtT(Q)} von ${h.name}. Hilfsebene H durch Q, senkrecht zu ${g.name}:`, [`H: ${coordStr(g.u, b)}`], [{ kind: "point", p: Q, label: "Q" }, { kind: "plane", n: g.u, d: b, label: "H" }]), "dist"));
+    steps.push(tg(st(`Abstand: Nimm den Stützpunkt Q${fmtT(Q)} von ${h.name}. Hilfsebene H durch Q, senkrecht zu ${g.name} (Normalenvektor ${vec("u")}, Q einsetzen ergibt b):`, [`b = ${g.u.map((x, i) => par(x) + "·" + par(Q[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(g.u, b)}`], [{ kind: "point", p: Q, label: "Q" }, { kind: "plane", n: g.u, d: b, label: "H" }]), "dist"));
     steps.push(tg(st(`${g.name} in H einsetzen und nach t auflösen. Der Durchstoßpunkt ist der Lotfußpunkt L:`, [`${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`, `L = ${fmtT(Lf)}`], [{ kind: "point", p: Lf, label: "L" }, { kind: "seg", a: Q, b: Lf }, rightOv(Lf, sub(Q, Lf), g.u)]), "dist"));
     steps.push(tg(st(`Der Abstand ist die Länge von ${vec("QL")}:`, [`d = |${fmtT(QL)}| = ${fmtLen(dist)}`], [{ kind: "seg", a: Q, b: Lf, solid: true }]), "dist"));
     return { title, tone: "meet", verdict: has => `${g.name} und ${h.name} sind parallel.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : ""), look, hints, steps };
@@ -2367,7 +2405,7 @@ function anGE(g, E) {
     tg(H(`Zum Spiegeln der Geraden spiegelst du einen ihrer Punkte an ${E.name}. Schneidet ${g.name} die Ebene, geht die Spiegelgerade auch durch den Schnittpunkt S.`), "mirror"),
   ];
   const np = dot(E.n, g.p), nu = dot(E.n, g.u);
-  const steps = [st(`Koordinatenform von ${E.name}, Normalenvektor und Richtungsvektor:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${vec("n")} = ${fmtT(E.n)},  ${vec("u")} = ${fmtT(g.u)}`], nuOv)];
+  const steps = kfDerive(E).concat([st(`Koordinatenform von ${E.name}, Normalenvektor und Richtungsvektor:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${vec("n")} = ${fmtT(E.n)},  ${vec("u")} = ${fmtT(g.u)}`], nuOv)]);
   steps.push(st(`Zunächst ${vec("n")} und ${vec("u")} betrachten:`, [`${vec("n")} · ${vec("u")} = ${E.n.map((x, i) => par(x) + "·" + par(g.u[i])).join(" + ")} = ${fmt(nu)}`]));
   const mirror = Q => {
     const k = (E.d - dot(E.n, Q)) / dot(E.n, E.n);
@@ -2436,7 +2474,7 @@ function anEE(E, F) {
     tg(H(`Den Schnittwinkel zweier Ebenen berechnest du mit den Normalenvektoren: cos α = |${vec("n")}₁·${vec("n")}₂| / (|${vec("n")}₁|·|${vec("n")}₂|).`), "angle"),
     tg(H(`Sind die Ebenen parallel, setzt du einen Punkt der einen Ebene in die Hessesche Normalform der anderen ein.`), "dist"),
   ];
-  const steps = [st(`Koordinatenformen und Normalenvektoren:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${F.name}: ${coordStr(F.n, F.d)}`], nOv)];
+  const steps = kfDerive(E).concat(kfDerive(F), [st(`Koordinatenformen und Normalenvektoren:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${F.name}: ${coordStr(F.n, F.d)}`], nOv)]);
   const L = planeInter(E.n, E.d, F.n, F.d);
   const title = "Lage zweier Ebenen";
   if (!L) {
@@ -2496,6 +2534,7 @@ function anVV(a, b) {
       has("cross") ? `Vektorprodukt: ${A} × ${B} = ${fmtT(c)}.${coll ? " Die Vektoren sind kollinear." : ""}` : "",
     ].filter(Boolean).join(" "),
     look: `Schätze den Winkel zwischen ${A} und ${B}. Stehen sie senkrecht aufeinander? Zeigen sie in dieselbe Richtung?`,
+    lookFor: { add: `Wohin zeigt ${A} + ${B} ungefähr? Stell dir vor, du hängst ${B} an die Spitze von ${A}.`, cross: `Der gesuchte Vektor steht senkrecht auf ${A} und ${B}. In welche Richtung könnte er zeigen? Dreh das Bild.` },
     hints: [
       tg(H(`Vektoren addierst du Koordinate für Koordinate. Im Bild hängst du den zweiten Vektor an die Spitze des ersten.`), "add"),
       tg(H(`${A} − ${B} ist dasselbe wie ${A} + (−${B}). Der Gegenvektor −${B} hat die gleiche Länge, zeigt aber in die Gegenrichtung.`), "add"),
@@ -2611,9 +2650,10 @@ function anPlane(E, has) {
     }
   }
   return { title: "Ebene", tone: "meet", look: `Wie liegt die Ebene ${E.name} im Koordinatensystem? Wo schneidet sie die Achsen? Dreh das Bild und schau von vorne und von der Seite.`,
+    lookFor: { koord: `Wie liegt die Ebene ${E.name} im Koordinatensystem? Ein Normalenvektor steht senkrecht auf ${E.name}. In welche Richtung zeigt er ungefähr?` },
     hints: hints.concat(E.form === "normal" ? [tg(H(`Multipliziere die Normalenform aus: ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}.`), "koord")] : []),
     steps, ways: [{ id: "vp", label: "Vektorprodukt" }, { id: "lgs", label: "Gleichungssystem" }],
-    verdict: has => [has("koord") ? `Koordinatenform: ${E.name}: ${kf}.` : "", has("spur") ? (Math.abs(K.d) < 1e-12 ? `${E.name} geht durch den Ursprung.` : `Spurpunkte: ${tr.map((q, i) => q ? `S${IDX[i]}${fmtT(q)}` : "").filter(Boolean).join(", ")}.`) : ""].filter(Boolean).join(" "),
+    verdict: has => [has("koord") && E.form === "3p" ? `Parameterform: ${E.name}: ${vec("x")} = ${fmtT(E.p)} + r · ${fmtT(E.u)} + s · ${fmtT(E.v)}.` : "", has("koord") ? `Koordinatenform: ${E.name}: ${kf}.` : "", has("spur") ? (Math.abs(K.d) < 1e-12 ? `${E.name} geht durch den Ursprung.` : `Spurpunkte: ${tr.map((q, i) => q ? `S${IDX[i]}${fmtT(q)}` : "").filter(Boolean).join(", ")}.`) : ""].filter(Boolean).join(" "),
     tr, K };
 }
 /* Bewegungsaufgaben: t ist die Zeit, beide Objekte haben dasselbe t */
@@ -2992,6 +3032,7 @@ function goalFor(A0, B0, has = () => true) {
   if (k === "vector") return { text: `Gesucht ist die Länge |${vec(A.name)}| des Vektors ${vec(A.name)}, also die Länge des Pfeils.`, ov: [segD(A.anchor || [0, 0, 0], add(A.anchor || [0, 0, 0], A.v), "|" + A.name + "|")] };
   if (k === "plane") {
     if (has("spur")) { const r = anPlane(A, () => false); return { text: `Gesucht sind die Spurpunkte von ${A.name}, also die Punkte, in denen ${A.name} die Koordinatenachsen schneidet. Mit ihnen zeichnest du die Ebene.`, ov: r.tr.map((q, i) => q && ptG(q, "S" + IDX[i])).filter(Boolean) }; }
+    if (A.form === "3p") return { text: `Gesucht sind eine Parameterform und eine Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b von ${A.name}. Für die Parameterform brauchst du einen Stützvektor und zwei Richtungsvektoren, für die Koordinatenform einen Normalenvektor ${vec("n")}.`, ov: [] };
     return { text: `Gesucht ist eine Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b von ${A.name}. Dafür brauchst du einen Normalenvektor ${vec("n")}, der senkrecht auf ${A.name} steht.`, ov: [] };
   }
   if (!B) return null;
@@ -3085,7 +3126,7 @@ const CHK_TAGS = { len: ["len"], vs: ["add"], vd: ["add"], gl: ["line"], kf: ["k
 function analyze(A, B, taskId, taskText, wayId) {
   const tasks = (() => { try { return A ? tasksFor(A, B) : []; } catch (e) { return []; } })();
   const task = tasks.find(t => t.id === taskId) || tasks[0] || { id: "", tags: [], text: "" };
-  const has = (...t) => t.some(x => task.tags.includes(x));
+  const has = (...t) => t.some(x => task.tags.includes(x) || x === task.id);
   const res = analyzeCore(A, B, has);
   if (res.msg) return res;
   const keep = o => !o.tags || has(...o.tags);
@@ -3099,8 +3140,16 @@ function analyze(A, B, taskId, taskText, wayId) {
   const keepWay = o => !o.way || o.way === res.way;
   res.steps = res.steps.filter(keepWay); res.hints = res.hints.filter(keepWay);
   if (res.adds) res.adds = res.adds.filter(keep);
+  if (res.lookFor && res.lookFor[res.task.id]) res.look = res.lookFor[res.task.id];
   if (!res.look) res.look = `Zieh am Regler und beobachte, wie sich das Bild verändert. Bei welchem Wert passiert etwas Besonderes?`;
   try { res.best = bestFor(A, B); } catch (e) { res.best = null; }
+  /* Beste Ansicht nur, wenn sie zur gestellten Frage passt */
+  if (res.best) {
+    const id = res.task.id, n = res.best.note, ang = /Schnittwinkel|Winkel zwischen/.test(n);
+    const ok = id === "area" || id === "vol" || (id === "angle" && ang) || (["dist", "both", "mirror"].includes(id) && !ang) || (id === "sp" && A.type === "vector");
+    if (!ok) res.best = null;
+    else if (id === "sp") res.best = Object.assign({}, res.best, { note: "Blick senkrecht auf beide Vektoren: Ob sie senkrecht aufeinander stehen, siehst du unverzerrt." });
+  }
   try { res.goal = goalFor(A, B, has); } catch (e) { res.goal = null; }
   try { res.rel = has("move", "find", "schar") ? null : relFor(A, B); } catch (e) { res.rel = null; }
   try {
@@ -3429,6 +3478,30 @@ function runAnalysis() {
   learn.step = Math.min(learn.step, Math.max(0, res.steps.length - 1));
   renderLearn();
 }
+
+/* „Gegeben“: die Objekte der Aufgabe mit ihren Werten, damit die Aufgabe für sich allein lesbar ist */
+function givenItems(A, B, text = "") {
+  const out = [], seen = new Set(), env = state.env;
+  const prettySrc = src => esc(src).replace(/\*/g, "·").replace(/x_?([123])/g, (m, d) => "x" + "₁₂₃"[d - 1]).replace(/-/g, MINUS).replace(/x\s*=/, vec("x") + " =");
+  const add1 = o => {
+    if (!o || seen.has(o.name)) return; seen.add(o.name);
+    if (o.vnames) o.vnames.forEach(n => add1(env[String(n).trim()]));
+    let t = null;
+    if (o.schar && o.row) t = prettySrc(o.row.src);
+    else if (o.type === "point") t = `${esc(o.name)}(${o.pos.map(fmt).join(" | ")})`;
+    else if (o.type === "vector") t = `${vec(esc(o.name))} = ${fmtT(o.v)}`;
+    else if (o.type === "line") t = `${esc(o.name)}: ${vec("x")} = ${fmtT(o.p)} + ${o.param || "t"} · ${fmtT(o.u)}`;
+    else if (o.type === "plane") t = o.form === "3p" && o.vnames ? `${esc(o.name)} ist die Ebene durch ${o.vnames.map(esc).join(", ").replace(/, ([^,]*)$/, " und $1")}`
+      : o.form === "param" ? `${esc(o.name)}: ${vec("x")} = ${fmtT(o.p)} + r · ${fmtT(o.u)} + s · ${fmtT(o.v)}`
+      : o.form === "normal" ? `${esc(o.name)}: [${vec("x")} ${MINUS} ${fmtT(o.p)}] · ${fmtT(o.n)} = 0`
+      : `${esc(o.name)}: ${coordStr(o.n, o.d)}`;
+    if (t) out.push(t);
+  };
+  if (/Pyramide/.test(text)) state.objs.filter(o => o.type === "point").forEach(add1);
+  add1(A); add1(B);
+  for (const o of state.objs) if (o.type === "param" && out.some(t => t.includes(o.name))) out.unshift(`${esc(o.name)} = ${numSrc(o.value).replace(".", ",")} (Regler)`);
+  return out;
+}
 function renderLearn() {
   const r = learn.res;
   state.overlays = stageOverlays();
@@ -3466,7 +3539,8 @@ function renderLearn() {
   if (r.best && learn.stage !== "look") body += `<div class="bestbox"><button type="button" class="ghost" data-best="1">Beste Ansicht zeigen</button>${learn.bestShown ? `<p class="hint">${r.best.note}</p>` : ""}</div>`;
   const TL = { len: "Länge", add: "Addieren", line: "Gerade aufstellen", koord: "Koordinatenform", spur: "Spurpunkte", both: "Abstand und Mittelpunkt", dist: "Abstand", mid: "Mittelpunkt", mirror: "Spiegeln", find: "Punkt bestimmen", move: "Bewegung", sp: "Skalarprodukt", cross: "Vektorprodukt", lage: r.tasks && r.tasks.some(t => t.id === "lage" && !t.tags.length && /Prüfen/.test(t.text)) ? "Punktprobe" : "Lage", angle: "Schnittwinkel" };
   const others = (r.tasks || []).length > 1 ? `<details class="taskpick"><summary>Andere Aufgabe zu diesen Objekten</summary><div class="chips">${r.tasks.map(t => `<button type="button" data-task="${t.id}" aria-pressed="${t.id === r.task.id && !learn.taskText}">${t.label || TL[t.id] || t.id}</button>`).join("")}</div></details>` : "";
-  const taskBox = r.task && r.task.text ? `<div class="taskbox"><span class="pill">Aufgabe</span><p>${r.task.text}</p>${others}</div>` : `<div class="topic"><span class="pill">${r.title}</span></div>`;
+  let given = []; try { given = givenItems(state.env[state.selA], state.env[state.selB], r.task && r.task.text || ""); } catch (e) { given = []; }
+  const taskBox = r.task && r.task.text ? `<div class="taskbox"><span class="pill">Aufgabe</span>${given.length ? `<div class="given"><b>Gegeben:</b>${given.map(t => `<div class="gi">${t}</div>`).join("")}</div>` : ""}<p>${r.task.text}</p>${others}</div>` : `<div class="topic"><span class="pill">${r.title}</span></div>`;
   resultEl.innerHTML = `${taskBox}
     <div class="stages" role="tablist" aria-label="Stufe">${tab("look", "1 Ansehen")}${tab("goal", "2 Gesucht")}${tab("hint", "3 Tipps")}${tab("solve", "4 Lösung")}</div>
     <div class="stage-body">${body}</div>`;
@@ -4190,6 +4264,7 @@ const PROC_TITLE = {
   "koord|plane": "Koordinatenform bestimmen",
   "mirror|line,plane": "Gerade an Ebene spiegeln",
 };
+const SLOT_WORD = { point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene" };
 const PLANE_FORMS = [["koord", "Koordinatenform"], ["param", "Parameterform"], ["normal", "Normalenform"]];
 const NUM = "(-?[0-9.,/]+)";
 function slotOf(src) {
@@ -4220,22 +4295,36 @@ for (const ex of EXAMPLES) {
   pr.exs.push({ ex, slots });
 }
 const TOPIC_GROUPS = [...new Set(PROCS.map(x => x.group))];
+/* Farben und Bilder der Rubriken wie in „Verfahren verstehen“ */
+const TCOL = {"Grundlagen":["#e9f1ff","#9fbcf2"],"Geraden und Ebenen":["#e4f6fa","#8fd0de"],"Lagebeziehungen":["#fff9dc","#e9d27a"],"Abstände":["#fff3e2","#f2c58a"],"Spiegeln":["#e6f6ee","#93d3b0"],"Winkel":["#fdecf2","#eeaac3"],"Flächen und Volumen":["#efeefe","#b9b5f0"],"Punkte bestimmen, Scharen, Bewegung":["#eef6e4","#b5d58f"]};
+const TICON = {
+  "Grundlagen":`<svg viewBox="0 0 92 72"><g stroke="#3c4352" stroke-width="2" fill="none"><path d="M30 52V8M30 52H86M30 52L8 68"/></g><path d="M30 52L64 22" stroke="#1f3fbf" stroke-width="4"/><path d="M64 22l-11 2 6 6z" fill="#1f3fbf"/><circle cx="30" cy="52" r="3" fill="#222"/></svg>`,
+  "Abstände":`<svg viewBox="0 0 92 72"><path d="M6 54L30 38H88L64 54Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M48 12V46" stroke="#c026d3" stroke-width="3.5" stroke-dasharray="6 4"/><circle cx="48" cy="12" r="4.5" fill="#222"/><circle cx="48" cy="46" r="3.5" fill="#f57c00"/></svg>`,
+  "Spiegeln":`<svg viewBox="0 0 92 72"><path d="M46 4V68" stroke="#1f3fbf" stroke-width="3"/><path d="M20 36H72" stroke="#f57c00" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="20" cy="36" r="5" fill="#222"/><circle cx="72" cy="36" r="5" fill="#c026d3"/></svg>`,
+  "Winkel":`<svg viewBox="0 0 92 72"><path d="M8 60L86 44" stroke="#1f3fbf" stroke-width="3.5"/><path d="M14 66L74 8" stroke="#2e9e3a" stroke-width="3.5"/><path d="M58 49A16 16 0 0 0 52 30" fill="none" stroke="#c026d3" stroke-width="3.5"/></svg>`,
+  "Geraden und Ebenen":`<svg viewBox="0 0 92 72"><path d="M6 50L30 32H86L62 50Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M10 14L84 62" stroke="#2e9e3a" stroke-width="3.5"/><path d="M28 26l12 8" stroke="#0b6b2e" stroke-width="5"/></svg>`,
+  "Lagebeziehungen":`<svg viewBox="0 0 92 72"><path d="M6 58L86 26" stroke="#1f3fbf" stroke-width="3.5"/><path d="M14 10L70 66" stroke="#2e9e3a" stroke-width="3.5"/><circle cx="44" cy="43" r="5" fill="#c026d3"/></svg>`,
+  "Flächen und Volumen":`<svg viewBox="0 0 92 72"><path d="M10 58L58 64L82 46L34 40Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M48 6L10 58M48 6L58 64M48 6L82 46" stroke="#222" stroke-width="2.2" fill="none"/><path d="M48 6L34 40" stroke="#222" stroke-width="1.6" stroke-dasharray="3 4"/></svg>`,
+  "Punkte bestimmen, Scharen, Bewegung":`<svg viewBox="0 0 92 72"><path d="M6 60L86 14" stroke="#1f3fbf" stroke-width="3.5"/><circle cx="32" cy="45" r="5" fill="#c026d3"/><circle cx="62" cy="28" r="5" fill="#c026d3"/><path d="M40 58h26" stroke="#f57c00" stroke-width="3"/><path d="M66 58l-7-4v8z" fill="#f57c00"/></svg>`,
+};
+
 const topicsEl = document.getElementById("topics"), tpWrap = document.getElementById("tpWrap"), guideEl = document.getElementById("guide");
 function showTopics(group) {
   topicsEl.hidden = false; topicsEl.scrollTop = 0;
+  const col = g => (TCOL[g] || ["#fff", "#cfe0ff"]);
   if (!group) {
     tpWrap.innerHTML = `<div class="tp-head"><h2>Themen</h2><button class="btn" type="button" data-tp-close="1">Schließen</button></div>
-      <p class="tp-sub">Wähle ein Thema und dann ein Verfahren. Du bekommst passende Kästchen für deine Aufgabe und siehst sie sofort in 3D.</p>
-      <div class="tp-grid">${TOPIC_GROUPS.map((g, i) => `<button class="tp-tile" type="button" data-tp-group="${i}"><span class="num">${i + 1}</span><span class="ttl">${esc(g)}</span><span class="txt">${esc(TOPIC_INFO[g] || "")}</span></button>`).join("")}</div>`;
+      <p class="tp-sub">Wähle ein Thema und dann ein Verfahren. Du bekommst passende Kästchen für deine Aufgabe und siehst alles sofort in 3D.</p>
+      <div class="tp-grid">${TOPIC_GROUPS.map((g, i) => { const n = PROCS.filter(x => x.group === g).length;
+        return `<button class="tp-tile" type="button" data-tp-group="${i}" style="--tc:${col(g)[0]}"><span class="ic">${TICON[g] || ""}</span><span><span class="ttl">${esc(g)}</span><br><span class="txt">${n} Verfahren</span></span></button>`; }).join("")}</div>`;
     return;
   }
-  const list = PROCS.filter(x => x.group === group);
-  tpWrap.innerHTML = `<button class="tp-back" type="button" data-tp-home="1">← Alle Themen</button>
-    <div class="tp-head"><h2>${esc(group)}</h2><button class="btn" type="button" data-tp-close="1">Schließen</button></div>
-    <p class="tp-sub">${esc(TOPIC_INFO[group] || "")}</p>
-    <div class="tp-grid">${list.map(pr => { const i = PROCS.indexOf(pr), sl = pr.exs[0].slots;
-      const what = sl.map(x => ({ point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene" }[x.kind] + " " + x.name)).join(", ");
-      return `<button class="tp-tile" type="button" data-tp-proc="${i}"><span class="ttl">${esc(pr.title)}</span><span class="txt">Eingabe: ${esc(what)}${pr.exs.length > 1 ? ` · ${pr.exs.length} Fälle` : ""}</span></button>`; }).join("")}</div>`;
+  const list = PROCS.filter(x => x.group === group), [c0, c1] = col(group);
+  tpWrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="tp-back" type="button" data-tp-home="1">← Alle Themen</button><button class="btn" type="button" data-tp-close="1">Schließen</button></div>
+    <div class="tp-ghead"><span class="ic">${TICON[group] || ""}</span><div><h2>${esc(group)}</h2><p>${list.length} Verfahren · ${esc(TOPIC_INFO[group] || "")}</p></div></div>
+    <div class="tp-grid procs" style="--tc:${c0};--tcs:${c1}">${list.map((pr, k) => { const i = PROCS.indexOf(pr), sl = pr.exs[0].slots;
+      const what = sl.map(x => SLOT_WORD[x.kind] + " " + x.name).join(", ");
+      return `<button class="tp-proc" type="button" data-tp-proc="${i}"><span class="chev">›</span><span class="n">${k + 1}</span><span class="ttl">${esc(pr.title)}</span><span class="txt">Eingabe: ${esc(what)}</span>${pr.exs.length > 1 ? `<span class="chip">${pr.exs.length} Fälle</span>` : ""}</button>`; }).join("")}</div>`;
 }
 topicsEl.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -4247,7 +4336,6 @@ topicsEl.addEventListener("click", e => {
 document.getElementById("topicBtn").addEventListener("click", () => showTopics(guide ? guide.pr.group : null));
 
 let guide = null;
-const SLOT_WORD = { point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene" };
 function slotHtml(sl, i) {
   const b = (k) => `<input class="tbox" data-s="${i}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-label="${sl.name} ${k}" value="${esc(sl.vals[k] || "")}">`;
   const cv = k => `<span class="colvec">${b(k + "1")}${b(k + "2")}${b(k + "3")}</span>`;
