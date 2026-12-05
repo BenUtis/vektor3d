@@ -27,7 +27,7 @@
   --accent: #2453d4;
   --accent-ink: #ffffff;
   --accent-soft: #e6edff;
-  --hi: #df5f12;
+  --hi: #df5f12; --hi-old: #f1b98f;
   --goal: #9333ea;
   --hi-soft: #fff0e6;
   --ok: #17845a;
@@ -53,7 +53,7 @@
   :root:not([data-theme="light"]) {
     --paper: #0e1421; --panel: #141c2c; --ink: #e5eaf4; --muted: #9ca8c0; --line: #273249;
     --grid: rgba(120, 160, 255, 0.06); --accent: #7398ff; --accent-ink: #0b1020; --accent-soft: #1d2945;
-    --hi: #ff9a50; --goal: #c58bff; --hi-soft: #33241a; --ok: #4cc38a; --bad: #ff7177; --bad-soft: #3a1c22;
+    --hi: #ff9a50; --hi-old: #7d5134; --goal: #c58bff; --hi-soft: #33241a; --ok: #4cc38a; --bad: #ff7177; --bad-soft: #3a1c22;
     --scene: #0c1220; --axis: #d3dbec; --tick: #8f9bb6; --gridline: #1f2940; --pt: #e8edf7;
     --ln1: #7398ff; --ln2: #4cc38a; --ln3: #4fc3f7; --rv: #ff6b6b; --c1: #7398ff; --c2: #ff6f91; --c3: #4cc38a; --c4: #b48cff; --c5: #43c7da; --c6: #e9b04f;
     color-scheme: dark;
@@ -62,7 +62,7 @@
 :root[data-theme="dark"] {
   --paper: #0e1421; --panel: #141c2c; --ink: #e5eaf4; --muted: #9ca8c0; --line: #273249;
   --grid: rgba(120, 160, 255, 0.06); --accent: #7398ff; --accent-ink: #0b1020; --accent-soft: #1d2945;
-  --hi: #ff9a50; --goal: #c58bff; --hi-soft: #33241a; --ok: #4cc38a; --bad: #ff7177; --bad-soft: #3a1c22;
+  --hi: #ff9a50; --hi-old: #7d5134; --goal: #c58bff; --hi-soft: #33241a; --ok: #4cc38a; --bad: #ff7177; --bad-soft: #3a1c22;
   --scene: #0c1220; --axis: #d3dbec; --tick: #8f9bb6; --gridline: #1f2940; --pt: #e8edf7;
   --ln1: #7398ff; --ln2: #4cc38a; --ln3: #4fc3f7; --rv: #ff6b6b; --c1: #7398ff; --c2: #ff6f91; --c3: #4cc38a; --c4: #b48cff; --c5: #43c7da; --c6: #e9b04f;
   color-scheme: dark;
@@ -241,6 +241,10 @@ select.btn { padding-right: 8px; max-width: 100%; }
 .tname { width: 3em; }
 .tbox:focus, .tname:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .tbox.bad, .tname.bad { border-color: var(--bad); background: var(--bad-soft); }
+.cv { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; text-indent: 0; line-height: 1.25; padding: 1px 6px; margin: 2px 1px; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 9px; white-space: nowrap; }
+.cv > span { text-indent: 0; display: block; }
+.cv .h { display: none; }
+.verdict .cv { font-size: 0.85em; }
 .colvec { display: inline-flex; flex-direction: column; gap: 4px; padding: 4px 8px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); border-radius: 14px; }
 .colvec .tbox { width: 2.9em; height: 36px; font-size: 17px; }
 .tpl-err { color: var(--bad); font-size: 0.85rem; }
@@ -256,14 +260,24 @@ select.btn { padding-right: 8px; max-width: 100%; }
 .objbox[open] > summary::after { content: "▴"; }
 .objbody { display: flex; flex-direction: column; gap: 12px; padding: 0 12px 12px; }
 .objbody .symbar { margin-top: 0; padding-top: 6px; }
+.descr { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.descr summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.descr summary span { font-weight: 400; opacity: .7; font-size: .9em; }
+.descr .hint { margin: 4px 0 0; }
+.descr ol { margin: 6px 0 2px; padding-left: 1.3em; display: grid; gap: 4px; }
 .v3link { align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; text-decoration: none; }
 .taskbox { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--paper); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .taskbox p { margin: 0; font-size: 1rem; line-height: 1.4; }
 .taskbox .pill { align-self: flex-start; }
+.taskbox .newnum { align-self: flex-start; border: 1px solid var(--accent); color: var(--accent); background: var(--panel); border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 700; font-size: 0.88rem; }
+.taskbox .given { font-size: 0.95rem; color: var(--ink); }
+.taskbox .given .gi { display: block; font-family: var(--font-mono); font-size: 0.9rem; font-variant-ligatures: none; }
 .taskpick summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
 .taskpick .chips { margin-top: 4px; }
-.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.stages { display: grid; grid-template-columns: minmax(0, 1.3fr) auto repeat(3, minmax(0, 1fr)); align-items: center; gap: 3px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
 .stages button { border: 0; background: transparent; border-radius: 7px; min-height: 36px; font-size: 0.8rem; padding: 4px 2px; line-height: 1.15; font-weight: 700; color: var(--muted); }
+.stages .st-sep { font-size: 0.7rem; color: var(--muted); line-height: 1.1; max-width: 62px; text-align: center; padding: 0 2px; }
+.stages button[data-stage="solve"] { color: var(--accent); }
 .stages button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .stage-body { display: flex; flex-direction: column; gap: 10px; }
 .lead { margin: 0; font-size: 1.02rem; }
@@ -318,28 +332,103 @@ body:not(.typing) .symbar { display: none; }
   .viewbar button { padding: 6px 9px; }
   .touchhint { display: none; }
 }
+
+/* Startseite */
+.home { position: fixed; inset: 0; z-index: 25; background: var(--paper); overflow: auto; -webkit-overflow-scrolling: touch; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); display: flex; }
+.home-wrap { max-width: 1200px; width: 100%; margin: auto; text-align: center; }
+.home-title { margin: 0; font-family: var(--font-head); font-size: clamp(2rem, 4.5vw, 3.4rem); letter-spacing: -0.02em; }
+.home-title b { color: var(--accent); }
+.home-sub { color: var(--muted); margin: 6px 0 clamp(24px, 4vh, 48px); font-size: clamp(1.05rem, 1.8vw, 1.35rem); }
+.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 3vw, 36px); }
+.home-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: clamp(28px, 4vh, 56px) clamp(20px, 3vw, 44px); border: 0; border-radius: 28px; background: #eef3ff; color: #1b2233; font: inherit; cursor: pointer; box-shadow: 0 4px 18px rgba(30,40,80,.08); min-height: clamp(300px, 46vh, 600px); gap: clamp(10px, 2vh, 22px); justify-content: center; }
+.home-tile.t2 { background: #fff4e8; }
+.home-tile:active { transform: scale(.98); }
+.home-tile .ic { width: clamp(120px, 26vmin, 240px); height: clamp(120px, 26vmin, 240px); border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.home-tile .ic svg { width: 70%; }
+.home-tile .ttl { font: 700 clamp(1.45rem, 3.8vmin, 2.5rem)/1.2 var(--font-head); }
+.home-tile .txt { color: #5a6478; max-width: 32ch; font-size: clamp(0.95rem, 2.3vmin, 1.35rem); }
+.home-tile .tag { position: absolute; top: 14px; right: 14px; background: var(--accent); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.home-foot { color: var(--muted); font-size: clamp(0.85rem, 1.2vw, 1rem); margin-top: clamp(22px, 4vh, 44px); }
+.homebtn { font-weight: 700; color: var(--accent); align-self: center; }
+.brand { align-items: center; }
+.panel h2.step-h { justify-content: flex-start; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--ink); margin-bottom: 6px; }
+@media (max-width: 640px) { .bar-actions { width: 100%; flex-wrap: nowrap; } #topicBtn { display: none; } #examples { flex: 1 1 auto; min-width: 0; } }
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 0.8rem; font-weight: 700; flex: none; }
+.pick-hint { margin: -4px 0 8px; color: var(--muted); font-size: 0.9rem; }
+.work.guided .objbox, .work.guided .pickwrap { display: none; }
+@media (max-width: 640px) { .home-grid { grid-template-columns: 1fr; gap: 14px; } .home-tile { min-height: 0; padding: 22px 18px; flex-direction: row; text-align: left; flex-wrap: wrap; justify-content: flex-start; } .home-tile .ic { width: 76px; height: 76px; flex: none; } .home-tile .ic svg { width: 56px; } .home-tile > span:not(.ic):not(.tag) { flex: 1 1 calc(100% - 100px); } .home-tile .txt { flex-basis: 100%; } .home-title { font-size: 2rem; } .brand > span { display: none; } }
+
+/* Themen-Übersicht und geführte Eingabe */
+.topics { position: fixed; inset: 0; z-index: 20; background: var(--paper); overflow: auto; -webkit-overflow-scrolling: touch; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+.tp-wrap { max-width: 1120px; margin: 0 auto; }
+.tp-head { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0 4px; position: relative; text-align: center; }
+.tp-head h2 { margin: 0; font-family: var(--font-head); font-size: 1.7rem; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.tp-head .btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.tp-sub { color: var(--muted); margin: 2px 0 22px; text-align: center; }
+.tp-back { border: 1px solid #e3e7f0; background: var(--panel); color: var(--accent); font-weight: 700; font-size: 0.95rem; padding: 9px 14px; border-radius: 12px; margin-bottom: 6px; }
+.tp-ghead { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 22px; }
+.tp-ghead .ic { width: 84px; height: 84px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(30,40,80,.08); }
+.tp-ghead .ic svg { width: 58px; }
+.tp-ghead h2 { margin: 0; font-family: var(--font-head); font-size: 1.6rem; text-transform: none; color: var(--ink); letter-spacing: -0.01em; }
+.tp-ghead p { margin: 2px 0 0; color: var(--muted); }
+.tp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; --cols: 4; }
+.tp-grid > * { flex: 0 0 calc((100% - (var(--cols) - 1) * 18px) / var(--cols)); }
+.tp-grid.procs { --cols: 2; }
+.tp-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 230px; padding: 18px 16px 20px; border: 0; border-radius: 22px; background: var(--tc, #fff); color: #1b2233; font: inherit; cursor: pointer; box-shadow: 0 4px 18px rgba(30,40,80,.07); transition: transform .12s, box-shadow .12s; text-align: center; }
+.tp-tile:active { transform: scale(.98); }
+.tp-tile .ic { width: 116px; height: 116px; border-radius: 50%; background: #fff; display: grid; place-items: center; margin-bottom: 14px; }
+.tp-tile .ic svg { width: 80px; }
+.tp-tile .ttl { font: 700 1.3rem/1.2 var(--font-head); }
+.tp-tile .txt { color: #5a6478; font-size: 0.9rem; }
+.tp-proc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; min-height: 150px; padding: 22px 46px 20px 22px; border: 1px solid #e7eaf2; border-top: 6px solid var(--tcs, #cfe0ff); border-radius: 18px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; box-shadow: 0 4px 18px rgba(30,40,80,.07); }
+.tp-proc:active { transform: scale(.99); }
+.tp-proc .n { width: 32px; height: 32px; border-radius: 50%; background: var(--tc, #eef3ff); display: grid; place-items: center; font-weight: 700; font-size: 0.92rem; }
+.tp-proc .ttl { font: 700 1.2rem/1.25 var(--font-head); }
+.tp-proc .txt { color: var(--muted); font-size: 0.92rem; }
+.tp-proc .chip { background: var(--tc, #eef3ff); border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; font-weight: 700; }
+.tp-proc .chev { position: absolute; right: 18px; top: 18px; color: var(--tcs, #9fb6ee); font-size: 1.4rem; font-weight: 700; }
+@media (max-width: 1000px) { .tp-grid { --cols: 3; } }
+@media (max-width: 760px) { .tp-grid { --cols: 2; } .tp-grid.procs { --cols: 1; } .tp-tile { min-height: 190px; } .tp-tile .ic { width: 92px; height: 92px; } .tp-tile .ic svg { width: 64px; } }
+@media (max-width: 480px) { .tp-grid { --cols: 1; gap: 12px; } .tp-tile { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 12px 16px; gap: 14px; text-align: left; } .tp-tile .ic { width: 64px; height: 64px; margin: 0; flex: none; } .tp-tile .ic svg { width: 44px; } .tp-tile .ttl { font-size: 1.1rem; } .tp-head h2 { font-size: 1.4rem; } .tp-head .btn { position: static; transform: none; } .tp-head { justify-content: space-between; } .tp-proc { min-height: 0; } }
+.guide { border: 2px solid var(--accent); border-radius: 12px; padding: 12px 12px 10px; background: var(--panel); margin: 0 0 14px; }
+.guide .g-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guide .g-top button { border: 0; background: none; color: var(--accent); font-weight: 700; padding: 4px 0; font-size: 0.92rem; }
+.guide h3 { margin: 2px 0 2px; font-family: var(--font-head); font-size: 1.12rem; }
+.guide .g-hint { color: var(--muted); font-size: 0.86rem; margin: 0 0 6px; }
+.g-slot { padding: 8px 0; border-top: 1px solid var(--line); }
+.g-lab { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.g-forms { display: flex; flex-wrap: wrap; gap: 5px; }
+.g-target { margin: 6px 0 10px; }
+.g-target .g-forms button { border-color: #c026d3; color: #a21caf; }
+.g-target .g-forms button[aria-pressed="true"] { background: #a21caf; color: #fff; }
+.g-forms button { border: 1px solid var(--accent); color: var(--accent); background: var(--panel); border-radius: 7px; padding: 3px 8px; font-size: 0.78rem; font-weight: 700; min-height: 30px; }
+.g-forms button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.g-err { color: var(--bad); font-size: 0.82rem; margin-top: 4px; }
+.g-ok { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+.g-fixed { color: var(--muted); font-size: 0.84rem; border-top: 1px solid var(--line); padding-top: 8px; }
+.g-keys { display: flex; gap: 6px; margin: 8px 0 4px; flex-wrap: wrap; }
+.g-keys button, .g-nav button { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; min-height: 38px; min-width: 44px; padding: 4px 10px; font: 600 1rem var(--font-mono); color: var(--ink); }
+.g-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.g-nav button { font: 700 0.9rem var(--font-ui); }
+.g-nav button.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.lab.old { opacity: .5; }
 </style>
 
 <div id="app">
   <header class="bar">
-    <div class="brand"><h1>Vektor <b>3D</b></h1><span>Vektorgeometrie im Raum sehen</span></div>
+    <div class="brand"><button id="homeBtn" class="btn homebtn" type="button" aria-label="Zur Startseite">⌂ Start</button><h1>Vektor <b>3D</b></h1><span>Vektorgeometrie im Raum sehen</span></div>
     <div class="bar-actions">
+      <button id="topicBtn" class="btn primary" type="button">Aufgabe nach Thema</button>
       <select id="examples" class="btn" aria-label="Beispielaufgabe laden"></select>
-      <button id="helpBtn" class="btn primary" type="button">Eingabehilfe</button>
+      <button id="helpBtn" class="btn" type="button">Eingabehilfe</button>
     </div>
   </header>
   <main class="layout">
     <aside class="panel">
       <div id="work" class="work">
-      <h2>Aufgabe wählen</h2>
-      <div class="pick">
-        <select id="selA" aria-label="Erstes Objekt"></select>
-        <span>und</span>
-        <select id="selB" aria-label="Zweites Objekt"></select>
-      </div>
-      <div class="result" id="result"></div>
+      <div class="guide" id="guide" hidden></div>
       <details class="objbox" id="objBox">
-        <summary>Objekte eingeben <span class="cnt" id="objCnt"></span></summary>
+        <summary><span class="num">1</span> Aufgabe eingeben <span class="cnt" id="objCnt"></span></summary>
         <div class="objbody">
         <div class="symbar" id="symbar" aria-label="Sonderzeichen einfügen"></div>
         <div class="tplbar" id="tplbar" role="group" aria-label="Vorlage zum Ausfüllen">
@@ -355,6 +444,14 @@ body:not(.typing) .symbar { display: none; }
         <div id="rows"></div>
         </div>
       </details>
+      <div class="pickwrap" id="pickWrap"><h2 class="step-h"><span class="num">2</span> Was soll berechnet werden?</h2>
+      <p class="pick-hint">Wähle die beiden Objekte, um die es in der Frage geht (z. B. Punkt P und Ebene E beim Abstand). Danach siehst du die Lösung Schritt für Schritt.</p>
+      <div class="pick">
+        <select id="selA" aria-label="Erstes Objekt"></select>
+        <span>und</span>
+        <select id="selB" aria-label="Zweites Objekt"></select>
+      </div></div>
+      <div class="result" id="result"></div>
       <p class="foot">Deine Eingaben bleiben auf diesem Gerät gespeichert.</p>
       </div>
     </aside>
@@ -388,6 +485,28 @@ body:not(.typing) .symbar { display: none; }
       </div>
     </section>
   </main>
+
+  <div class="home" id="home">
+    <div class="home-wrap">
+      <h1 class="home-title">Vektor <b>3D</b></h1>
+      <p class="home-sub">Vektorgeometrie im Raum sehen und Aufgaben Schritt für Schritt lösen.</p>
+      <div class="home-grid">
+        <button class="home-tile t1" type="button" data-home="topics">
+          <span class="ic"><svg viewBox="0 0 92 72"><rect x="8" y="8" width="34" height="24" rx="6" fill="#cfe0ff"/><rect x="50" y="8" width="34" height="24" rx="6" fill="#ffe1c2"/><rect x="8" y="40" width="34" height="24" rx="6" fill="#d4f2d9"/><rect x="50" y="40" width="34" height="24" rx="6" fill="#f3d6f7"/></svg></span>
+          <span class="ttl">Aufgabe nach Thema</span>
+          <span class="txt">Thema wählen (z. B. Abstände), Zahlen in Kästchen eintragen, Lösung mit 3D-Bild ansehen.</span>
+        </button>
+        <button class="home-tile t2" type="button" data-home="free">
+          <span class="ic"><svg viewBox="0 0 92 72"><rect x="10" y="12" width="72" height="16" rx="5" fill="#fff" stroke="#1f3fbf" stroke-width="2"/><text x="15" y="24" font-family="monospace" font-size="8.5" fill="#1f3fbf">P(1|2|3)</text><rect x="10" y="38" width="72" height="16" rx="5" fill="#fff" stroke="#1f3fbf" stroke-width="2"/><text x="15" y="50" font-family="monospace" font-size="8.5" fill="#1f3fbf">E: x₁+x₂=4</text></svg></span>
+          <span class="ttl">Freie Eingabe</span>
+          <span class="txt">Punkte, Geraden und Ebenen selbst eintippen und frei ausprobieren.</span>
+        </button>
+      </div>
+      <p class="home-foot">von Benjamin Zürn · Deine Eingaben bleiben auf diesem Gerät gespeichert.</p>
+    </div>
+  </div>
+
+  <div class="topics" id="topics" hidden><div class="tp-wrap" id="tpWrap"></div></div>
 
   <div class="help" id="help" hidden>
     <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -456,6 +575,10 @@ const par = x => (x < -1e-10 ? "(" + fmt(x) + ")" : fmt(x));
 const sq = x => { const f = fmt(x); return (x < -1e-10 || /[\/·√]/.test(f) ? "(" + f + ")" : f) + "²"; };
 const sqSum = v => v.map(sq).join(" + ");
 const fmtT = v => "(" + v.map(fmt).join(" | ") + ")";
+const fmtP = fmtT; /* Punkt in einer Zeile: A(1 | 2 | 3) */
+/* Vektor als Spalte; versteckte Trenner, damit reiner Text (1 | 2 | 3) bleibt */
+const colS = a => `<span class="cv"><i class="h">(</i>${a.map((x, i) => `<span>${x}</span>${i < a.length - 1 ? '<i class="h"> | </i>' : ""}`).join("")}<i class="h">)</i></span>`;
+const colV = v => colS(v.map(fmt));
 function fmtLen(l) {
   if (near(l, Math.round(l))) return fmt(Math.round(l));
   const f = frac(l * l, 2000);
@@ -511,7 +634,7 @@ function coordStr(n, d) {
 }
 const vec = n => `<span class="vec">${n}</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const paramStr = (p, u, t = "t") => `${vec("x")} = ${fmtT(p)} + ${t} · ${fmtT(u)}`;
+const paramStr = (p, u, t = "t") => `${vec("x")} = ${colV(p)} + ${t} · ${colV(u)}`;
 function srcNum(x) {
   if (Math.abs(x) < 1e-10) return "0";
   const f = frac(x);
@@ -986,9 +1109,9 @@ const mid = (a, b) => clean(mul(add(a, b), 0.5));
 /* Vektorprodukt mit Rechnung (Koordinate für Koordinate) */
 function crossLines(An, Bn, x, y, res = null) {
   const c = clean(cross(x, y));
-  return [`${An} × ${Bn} = ${fmtT(x)} × ${fmtT(y)}`,
-    `${An} × ${Bn} = (${par(x[1])}·${par(y[2])} − ${par(x[2])}·${par(y[1])} | ${par(x[2])}·${par(y[0])} − ${par(x[0])}·${par(y[2])} | ${par(x[0])}·${par(y[1])} − ${par(x[1])}·${par(y[0])})`,
-    `${An} × ${Bn} = ${fmtT(c)}`];
+  return [`${An} × ${Bn} = ${colV(x)} × ${colV(y)}`,
+    `${An} × ${Bn} = ${colS([`${par(x[1])}·${par(y[2])} − ${par(x[2])}·${par(y[1])}`, `${par(x[2])}·${par(y[0])} − ${par(x[0])}·${par(y[2])}`, `${par(x[0])}·${par(y[1])} − ${par(x[1])}·${par(y[0])}`])}`,
+    `${An} × ${Bn} = ${colV(c)}`];
 }
 /* Winkel mit Formel zuerst, dann Skalarprodukt und Längen */
 function angleLines(fn, A, B, a, b, ang) {
@@ -1007,8 +1130,9 @@ function anPP(A, B) {
   const AB = vec(A.name + B.name);
   return {
     title: "Zwei Punkte", tone: "meet",
-    verdict: has => [has("line") ? `Gerade durch ${A.name} und ${B.name}: g: ${paramStr(A.pos, v)}.` : "", has("dist") ? `Abstand: ${fmtLen(l)} LE.` : "", has("mid") ? `Mittelpunkt der Strecke ${A.name}${B.name}: M${fmtT(M)}.` : ""].filter(Boolean).join(" "),
+    verdict: has => [has("line") ? `Gerade durch ${A.name} und ${B.name}: g: ${paramStr(A.pos, v)}.` : "", has("dist") ? `Abstand: ${fmtLen(l)} LE.` : "", has("mid") ? `Mittelpunkt der Strecke ${A.name}${B.name}: M${fmtP(M)}.` : ""].filter(Boolean).join(" "),
     look: `Wo liegen ${A.name} und ${B.name}? Folge den gestrichelten Hilfslinien bis zu den Achsen. Schätze, wo die Mitte der Strecke liegt und wie weit die Punkte voneinander entfernt sind.`,
+    lookFor: { line: `Wo liegen ${A.name} und ${B.name}? Stell dir die Gerade durch beide Punkte vor. In welche Richtung zeigt sie?` },
     hints: [
       tg(H(`Der Verbindungsvektor ${AB} zeigt von ${A.name} nach ${B.name}. Rechne: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "dist"),
       tg(H(`Die Länge eines Vektors (a | b | c) ist √(a² + b² + c²). Das ist der Satz des Pythagoras im Raum.`), "dist"),
@@ -1016,20 +1140,21 @@ function anPP(A, B) {
       tg(H(`Eine Gerade braucht einen Stützvektor (Ortsvektor eines Punktes) und einen Richtungsvektor (Verbindungsvektor der beiden Punkte).`, [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "line"),
     ],
     steps: [
-      tg(st(`Verbindungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${AB} = ${B.name} − ${A.name} = ${fmtT(B.pos)} − ${fmtT(A.pos)} = ${fmtT(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "dist"),
+      tg(st(`Verbindungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${AB} = ${colV(B.pos)} − ${colV(A.pos)} = ${colV(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "dist"),
       tg(st(`Der Abstand ist die Länge des Verbindungsvektors:`, [`d = |${AB}| = √(${sqSum(v)}) = ${fmtLen(l)}`]), "dist"),
-      tg(st(`Stützvektor: der Ortsvektor von ${A.name}.`, [`${vec("O" + A.name)} = ${fmtT(A.pos)}`], [{ kind: "arrow", a: [0, 0, 0], b: A.pos, label: vec("p") }]), "line"),
-      tg(st(`Richtungsvektor: der Verbindungsvektor ${AB}. Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt:`, [`${AB} = ${fmtT(B.pos)} − ${fmtT(A.pos)} = ${fmtT(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "line"),
+      tg(st(`Stützvektor: der Ortsvektor von ${A.name}.`, [`${vec("O" + A.name)} = ${colV(A.pos)}`], [{ kind: "arrow", a: [0, 0, 0], b: A.pos, label: vec("p") }]), "line"),
+      tg(st(`Richtungsvektor: der Verbindungsvektor ${AB}. Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt:`, [`${AB} = ${colV(B.pos)} − ${colV(A.pos)} = ${colV(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "line"),
       tg(st(`Geradengleichung notieren:`, [`g: ${paramStr(A.pos, v)}`], [{ kind: "line", p: A.pos, u: v, label: "g" }]), "line"),
-      tg(st(`Probe: Für t = 1 muss ${B.name} herauskommen.`, [`${fmtT(A.pos)} + 1 · ${fmtT(v)} = ${fmtT(clean(add(A.pos, v)))} = ${B.name} ✓`]), "line"),
-      tg(st(`Mittelpunkt der Strecke: Mittelwert der Koordinaten.`, [`M = ½·(${A.name} + ${B.name}) = ${fmtT(M)}`], [{ kind: "point", p: M, label: "M" }]), "mid"),
+      tg(st(`Probe: Für t = 1 muss ${B.name} herauskommen.`, [`${colV(A.pos)} + 1 · ${colV(v)} = ${colV(clean(add(A.pos, v)))} = ${B.name} ✓`]), "line"),
+      tg(st(`Mittelpunkt der Strecke: Mittelwert der Koordinaten.`, [`${vec("OM")} = ½ · (${vec("O" + A.name)} + ${vec("O" + B.name)}) = ½ · (${colV(A.pos)} + ${colV(B.pos)}) = ${colV(M)}`, `M${fmtP(M)}`], [{ kind: "point", p: M, label: "M" }]), "mid"),
     ],
     adds: [tg({ label: "M", src: n => `${n}${srcT(M)}` }, "mid"), tg({ label: "Gerade g", base: "g", src: n => `${n}: x = ${srcT(A.pos)} + t*${srcT(v)}` }, "line")],
   };
 }
 /* Lösungswege: Ein Schritt oder Tipp mit way erscheint nur beim gewählten Lösungsweg. */
 const wy = (o, w) => (o.way = w, o);
-const lin3 = (p, u, v = "t") => "(" + p.map((c, i) => linStr(c, u[i], v)).join(" | ") + ")";
+const lin3P = (p, u, v = "t") => "(" + p.map((c, i) => linStr(c, u[i], v)).join(" | ") + ")";
+const lin3 = (p, u, v = "t") => colS(p.map((c, i) => linStr(c, u[i], v)));
 function lin2(c, a, b, va = "s", vb = "t") {
   const s = joinTerms([[a, va], [b, vb]]).replace(/·/g, "");
   if (s === "0") return fmt(c);
@@ -1052,7 +1177,7 @@ function anPG(P, g) {
   const look = `Liegt ${R} auf der Geraden ${g.name}? Dreh das Bild, bis du dir sicher bist. Wenn nicht: Welcher Punkt auf ${g.name} liegt ${R} am nächsten?`;
   const uOv = [{ kind: "arrow", a: g.p, b: add(g.p, u), label: vec("u") }];
   const hints = [
-    H(`Mach zuerst eine Punktprobe: Setze ${R} für ${vec("x")} ein und löse jede Zeile nach t auf. Kommt überall dasselbe t heraus?`),
+    tg(H(`Mach zuerst eine Punktprobe: Setze ${R} für ${vec("x")} ein und löse jede Zeile nach t auf. Kommt überall dasselbe t heraus?`), "lage"),
     tg(H(`Der kürzeste Weg von ${R} zur Geraden steht senkrecht auf dem Richtungsvektor ${vec("u")}. Er endet im Lotfußpunkt ${fn} auf ${g.name}.`, uOv), "dist", "mirror"),
     wy(tg(H(`Hilfsebene H: Sie geht durch ${R} und steht senkrecht auf ${g.name}. Ihr Normalenvektor ist also ${vec("u")}. Die Gerade ${g.name} durchstößt H im Punkt ${fn}.`), "dist", "mirror"), "hilf"),
     wy(tg(H(`Ansatz: ${fn} liegt auf ${g.name}, also ${fn} = ${vec("p")} + t·${vec("u")}. Außerdem gilt ${vec(R + fn)} · ${vec("u")} = 0.`), "dist", "mirror"), "skal"),
@@ -1063,54 +1188,71 @@ function anPG(P, g) {
     steps.push(st(`Alle Zeilen passen zu ${rc.t === null ? "jedem t" : "t = " + fmt(rc.t)}.`, null, [{ kind: "point", p: P.pos, label: R }]));
     return { title: "Punkt und Gerade", tone: "on", verdict: has => `${R} liegt auf ${g.name}.` + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Beim Spiegeln bleibt ${R} deshalb, wo er ist.` : ""), look, hints, steps };
   }
-  steps.push(st(`Die Zeilen widersprechen sich. ${R} liegt also nicht auf ${g.name}.`));
+  steps[0] = tg(steps[0], "lage");
+  steps.push(tg(st(`Die Zeilen widersprechen sich. ${R} liegt also nicht auf ${g.name}.`), "lage"));
   const uu = dot(u, u), up = dot(u, g.p), b = dot(u, P.pos), t0 = (b - up) / uu;
   const F = clean(add(g.p, mul(u, t0))), RF = clean(sub(F, P.pos)), dist = len(RF);
   const Ps = clean(add(P.pos, mul(RF, 2)));
   const foot = [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F }, rightOv(F, sub(P.pos, F), u)];
-  steps.push(wy(tg(st(`Hilfsebene H durch ${R}, senkrecht zu ${g.name}. Der Richtungsvektor ${vec("u")} ist ihr Normalenvektor:`, [`H: ${coordStr(u, b)}`], [{ kind: "plane", n: u, d: b, label: "H" }, nArrow(P.pos, u, vec("u"))]), "dist", "mirror"), "hilf"));
+  steps.push(wy(tg(st(`Hilfsebene H durch ${R}, senkrecht zu ${g.name}. Der Richtungsvektor ${vec("u")} ist ihr Normalenvektor. ${R} einsetzen ergibt b:`, [`b = ${u.map((x, i) => par(x) + "·" + par(P.pos[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(u, b)}`], [{ kind: "plane", n: u, d: b, label: "H" }, nArrow(P.pos, u, vec("u"))]), "dist", "mirror"), "hilf"));
   steps.push(wy(tg(st(`${g.name} in H einsetzen und nach t auflösen:`, [`${substLine(u, g.p, u)} = ${fmt(b)}`, `${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`]), "dist", "mirror"), "hilf"));
-  steps.push(wy(tg(st(`t in ${g.name} einsetzen. Der Durchstoßpunkt von ${g.name} durch H ist der Lotfußpunkt:`, [`${fn} = ${fmtT(F)}`], foot), "dist", "mirror"), "hilf"));
-  steps.push(wy(tg(st(`${fn} liegt auf ${g.name}, also ${fn} = ${lin3(g.p, u)}. Der Vektor ${vec(R + fn)} steht senkrecht auf ${vec("u")}:`,
-    [`${vec(R + fn)} = ${lin3(sub(g.p, P.pos), u)}`, `${vec(R + fn)} · ${vec("u")} = 0  ⇒  ${linStr(up - b, uu, "t")} = 0  ⇒  t = ${fmt(t0)}`, `${fn} = ${fmtT(F)}`], foot), "dist", "mirror"), "skal"));
-  steps.push(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${fmtT(RF)}`, `d = |${vec(R + fn)}| = √(${sqSum(RF)}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P.pos, b: F, solid: true }]), "dist"));
-  steps.push(tg(st(`Spiegelpunkt: Gehe von ${R} aus zweimal den Weg bis ${fn}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2·${vec(R + fn)} = ${fmtT(P.pos)} + 2·${fmtT(RF)} = ${fmtT(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
+  steps.push(wy(tg(st(`t in ${g.name} einsetzen. Der Durchstoßpunkt von ${g.name} durch H ist der Lotfußpunkt:`, [`${fn}${fmtP(F)}`], foot), "dist", "mirror"), "hilf"));
+  steps.push(wy(tg(st(`${fn} liegt auf ${g.name}, also ${fn}${lin3P(g.p, u)}. Der Vektor ${vec(R + fn)} steht senkrecht auf ${vec("u")}:`,
+    [`${vec(R + fn)} = ${lin3(sub(g.p, P.pos), u)}`, `${vec(R + fn)} · ${vec("u")} = 0  ⇒  ${linStr(up - b, uu, "t")} = 0  ⇒  t = ${fmt(t0)}`, `${fn}${fmtP(F)}`], foot), "dist", "mirror"), "skal"));
+  steps.push(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${colV(RF)}`, `d = |${vec(R + fn)}| = √(${sqSum(RF)}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P.pos, b: F, solid: true }]), "dist"));
+  steps.push(tg(st(`Spiegelpunkt: Gehe von ${R} aus zweimal den Weg bis ${fn}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2·${vec(R + fn)} = ${colV(P.pos)} + 2·${colV(RF)} = ${colV(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
   return {
     title: "Punkt und Gerade", tone: "meet", look, hints, steps,
     ways: [{ id: "hilf", label: "Hilfsebene H" }, { id: "skal", label: "Skalarprodukt" }],
-    verdict: has => `${R} liegt nicht auf ${g.name}.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : ""),
+    verdict: has => ((has("lage") ? `${R} liegt nicht auf ${g.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtP(Ps)}.` : "")).trim(),
     adds: [tg({ label: fn, src: n => `${n}${srcT(F)}` }, "dist", "mirror"), tg({ label: "Spiegelpunkt", base: R + "s", src: n => `${n}${srcT(Ps)}` }, "mirror")],
   };
+}
+
+/* Ebene nicht in Koordinatenform gegeben: erst die Koordinatenform herleiten (sonst fehlt ein Schritt) */
+function kfDerive(E) {
+  if (!E || E.form === "koord" || E.schar) return [];
+  const n = E.n, d = E.d, kf = `${E.name}: ${coordStr(n, d)}`;
+  if (E.form === "normal") return [st(`Koordinatenform von ${E.name} aus der Normalenform: ausmultiplizieren, ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}.`,
+    [`${vec("n")} · ${vec("p")} = ${n.map((x, i) => par(x) + "·" + par(E.p[i])).join(" + ")} = ${fmt(d)}`, kf])];
+  const N = E.form === "3p" && E.vnames && E.vnames.length === 3 ? E.vnames : null;
+  const uN = N ? vec(N[0] + N[1]) : vec("u"), vN = N ? vec(N[0] + N[2]) : vec("v"), raw = clean(cross(E.u, E.v));
+  const lines = (N ? [`${uN} = ${colV(add(E.p, E.u))} − ${colV(E.p)} = ${colV(E.u)}`, `${vN} = ${colV(add(E.p, E.v))} − ${colV(E.p)} = ${colV(E.v)}`] : [])
+    .concat(crossLines(uN, vN, E.u, E.v))
+    .concat([isZero(sub(raw, n)) ? `${vec("n")} = ${colV(n)}` : `Gekürzt: ${vec("n")} = ${colV(n)}`])
+    .concat([`b = ${vec("n")} · ${colV(E.p)} = ${fmt(d)}`, kf]);
+  return [st(`Koordinatenform von ${E.name}: ${N ? `Richtungsvektoren ${uN} und ${vN}, ` : ""}Normalenvektor mit dem Vektorprodukt, dann b durch Einsetzen des Punktes ${N ? N[0] : "(Stützpunkt)"}.`, lines, [nArrow(E.p, n)])];
 }
 function anPE(P, E) {
   const R = P.name, fn = R === "L" ? "F" : "L", val = dot(E.n, P.pos);
   const look = `Liegt ${R} in der Ebene ${E.name}, darüber oder darunter? Dreh das Bild so, dass du genau auf die Kante der Ebene schaust.`;
   const hints = [
-    H(`Setze die Koordinaten von ${R} in die Koordinatenform ein. Stimmt die Gleichung?`),
+    tg(H(`Setze die Koordinaten von ${R} in die Koordinatenform ein. Stimmt die Gleichung?`), "lage"),
     tg(H(`Der kürzeste Weg von ${R} zur Ebene verläuft in Richtung des Normalenvektors ${vec("n")}.`, [nArrow(P.pos, E.n)]), "dist", "mirror"),
     wy(tg(H(`Lotgerade l: ${vec("x")} = ${vec("O" + R)} + k·${vec("n")}. Schneide sie mit ${E.name}, dann hast du den Lotfußpunkt ${fn}.`), "dist", "mirror"), "lot"),
     wy(tg(H(`Hessesche Normalform: d(R; E) = 1/√(a₁² + a₂² + a₃²) · |a₁r₁ + a₂r₂ + a₃r₃ − b|.`), "dist"), "hnf"),
     tg(H(`Für den Spiegelpunkt setzt du den doppelten Parameter 2k in die Lotgerade ein.`), "mirror"),
   ];
-  const steps = [st(`Koordinatenform von ${E.name}:`, [coordStr(E.n, E.d)])];
-  steps.push(st(`Punktprobe: Setze ${R} in die Gleichung ein.`, [`${insStr(E.n, P.pos)} = ${fmt(val)}`]));
-  if (near(val, E.d)) {
+  const pre = kfDerive(E), steps = pre.length ? pre : [st(`Koordinatenform von ${E.name}:`, [coordStr(E.n, E.d)])];
+  const onE = near(val, E.d);
+  steps.push(onE ? st(`Punktprobe: Setze ${R} in die Gleichung ein.`, [`${insStr(E.n, P.pos)} = ${fmt(val)}`]) : tg(st(`Punktprobe: Setze ${R} in die Gleichung ein.`, [`${insStr(E.n, P.pos)} = ${fmt(val)}`]), "lage"));
+  if (onE) {
     steps.push(st(`${fmt(val)} = ${fmt(E.d)} ist eine wahre Aussage.`, null, [{ kind: "point", p: P.pos, label: R }]));
     return { title: "Punkt und Ebene", tone: "on", verdict: has => `${R} liegt in ${E.name}.` + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Beim Spiegeln bleibt ${R} deshalb, wo er ist.` : ""), look, hints, steps };
   }
-  steps.push(st(`${fmt(val)} ≠ ${fmt(E.d)}, also liegt ${R} nicht in ${E.name}.`));
+  steps.push(tg(st(`${fmt(val)} ≠ ${fmt(E.d)}, also liegt ${R} nicht in ${E.name}.`), "lage"));
   const nn = dot(E.n, E.n), dist = Math.abs(val - E.d) / len(E.n), k = (E.d - val) / nn;
   const F = clean(add(P.pos, mul(E.n, k))), Ps = clean(add(P.pos, mul(E.n, 2 * k))), RL = clean(sub(F, P.pos));
-  steps.push(wy(tg(st(`Lotgerade l durch ${R} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${fmtT(P.pos)} + k · ${fmtT(E.n)}`], [{ kind: "line", p: P.pos, u: E.n, label: "l", thin: true }, nArrow(P.pos, E.n)]), "dist", "mirror"), "lot"));
+  steps.push(wy(tg(st(`Lotgerade l durch ${R} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${colV(P.pos)} + k · ${colV(E.n)}`], [{ kind: "line", p: P.pos, u: E.n, label: "l", thin: true }, nArrow(P.pos, E.n)]), "dist", "mirror"), "lot"));
   steps.push(wy(tg(st(`l in ${E.name} einsetzen und nach k auflösen:`, [`${substLine(E.n, P.pos, E.n, "k")} = ${fmt(E.d)}`, `${linStr(val, nn, "k")} = ${fmt(E.d)}  ⇒  k = ${fmt(k)}`]), "dist", "mirror"), "lot"));
-  steps.push(wy(tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`${fn} = ${fmtT(F)}`], [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F, solid: true }, rightOv(F, sub(P.pos, F), E.u)]), "dist", "mirror"), "lot"));
-  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${fmtT(RL)}`, `d = |${vec(R + fn)}| = √(${sqSum(RL)}) = ${fmtLen(dist)}`]), "dist"), "lot"));
+  steps.push(wy(tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`${fn}${fmtP(F)}`], [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F, solid: true }, rightOv(F, sub(P.pos, F), E.u)]), "dist", "mirror"), "lot"));
+  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${colV(RL)}`, `d = |${vec(R + fn)}| = √(${sqSum(RL)}) = ${fmtLen(dist)}`]), "dist"), "lot"));
   steps.push(wy(tg(st(`Abstand mit der Hesseschen Normalform:`, hnf(R, P.pos, E.n, E.d, E.name), [{ kind: "seg", a: P.pos, b: F, solid: true }, rightOv(F, sub(P.pos, F), E.u)]), "dist"), "hnf"));
-  steps.push(tg(st(`Spiegelpunkt an ${E.name}: Gehe zweimal den Weg von ${R} nach ${fn}, also Parameter 2k = ${fmt(2 * k)}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2k·${vec("n")} = ${fmtT(P.pos)} + ${par(2 * k)}·${fmtT(E.n)} = ${fmtT(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
+  steps.push(tg(st(`Spiegelpunkt an ${E.name}: Gehe zweimal den Weg von ${R} nach ${fn}, also Parameter 2k = ${fmt(2 * k)}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2k·${vec("n")} = ${colV(P.pos)} + ${par(2 * k)}·${colV(E.n)} = ${colV(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
   return {
     title: "Punkt und Ebene", tone: "meet", look, hints, steps,
     ways: [{ id: "lot", label: "Lotfußpunkt " + fn }, { id: "hnf", label: "Hessesche Normalform" }],
-    verdict: has => `${R} liegt nicht in ${E.name}.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : ""),
+    verdict: has => ((has("lage") ? `${R} liegt nicht in ${E.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtP(Ps)}.` : "")).trim(),
     adds: [tg({ label: fn, src: n => `${n}${srcT(F)}` }, "dist", "mirror"), tg({ label: "Spiegelpunkt", base: R + "s", src: n => `${n}${srcT(Ps)}` }, "mirror")],
   };
 }
@@ -1126,14 +1268,14 @@ function anGG(g, h) {
     wy(tg(H(`Hilfsebene H: Sie enthält ${g.name} und ist parallel zu ${h.name}. Ihr Normalenvektor ${vec("n")} = ${vec("u")} × ${vec("v")} steht auf beiden Richtungsvektoren senkrecht. Der Abstand eines Punktes von ${h.name} zu H ist der gesuchte Abstand.`), "dist"), "hilf"),
     wy(tg(H(`Lotfußpunkte: Nimm allgemeine Punkte Gₜ auf ${g.name} und Hₛ auf ${h.name}. Der Verbindungsvektor ${vec("GₜHₛ")} steht auf ${vec("u")} und auf ${vec("v")} senkrecht.`), "dist"), "lot"),
   ];
-  const steps = [st(`Richtungsvektoren vergleichen:`, [`${vec("u")} = ${fmtT(g.u)},  ${vec("v")} = ${fmtT(h.u)}`], dirOv)];
+  const steps = [st(`Richtungsvektoren vergleichen:`, [`${vec("u")} = ${colV(g.u)},  ${vec("v")} = ${colV(h.u)}`], dirOv)];
   const c = cross(g.u, h.u);
   const title = "Lage zweier Geraden";
   if (isZero(c)) {
     let i = 0; while (Math.abs(g.u[i]) < 1e-12) i++;
     steps.push(st(`${vec("v")} = ${fmt(h.u[i] / g.u[i])} · ${vec("u")}. Die Richtungsvektoren sind Vielfache voneinander, also sind die Geraden parallel oder identisch.`));
     const rc = rowsCheck(h.p, g.p, g.u);
-    steps.push(st(`Punktprobe mit dem Stützpunkt ${fmtT(h.p)} von ${h.name} in ${g.name}:`, rc.out, [{ kind: "point", p: h.p, label: "" }]));
+    steps.push(st(`Punktprobe mit dem Stützpunkt ${fmtP(h.p)} von ${h.name} in ${g.name}:`, rc.out, [{ kind: "point", p: h.p, label: "" }]));
     if (rc.ok) {
       steps.push(st(`Der Stützpunkt liegt auf ${g.name}.`));
       return { title, tone: "on", verdict: `${g.name} und ${h.name} sind identisch.`, look, hints, steps };
@@ -1141,9 +1283,9 @@ function anGG(g, h) {
     const Q = h.p, uu = dot(g.u, g.u), up = dot(g.u, g.p), b = dot(g.u, Q), t0 = (b - up) / uu;
     const Lf = clean(add(g.p, mul(g.u, t0))), QL = clean(sub(Lf, Q)), dist = len(QL);
     steps.push(st(`Der Stützpunkt liegt nicht auf ${g.name}. Die Geraden sind echt parallel.`));
-    steps.push(tg(st(`Abstand: Nimm den Stützpunkt Q${fmtT(Q)} von ${h.name}. Hilfsebene H durch Q, senkrecht zu ${g.name}:`, [`H: ${coordStr(g.u, b)}`], [{ kind: "point", p: Q, label: "Q" }, { kind: "plane", n: g.u, d: b, label: "H" }]), "dist"));
-    steps.push(tg(st(`${g.name} in H einsetzen und nach t auflösen. Der Durchstoßpunkt ist der Lotfußpunkt L:`, [`${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`, `L = ${fmtT(Lf)}`], [{ kind: "point", p: Lf, label: "L" }, { kind: "seg", a: Q, b: Lf }, rightOv(Lf, sub(Q, Lf), g.u)]), "dist"));
-    steps.push(tg(st(`Der Abstand ist die Länge von ${vec("QL")}:`, [`d = |${fmtT(QL)}| = ${fmtLen(dist)}`], [{ kind: "seg", a: Q, b: Lf, solid: true }]), "dist"));
+    steps.push(tg(st(`Abstand: Nimm den Stützpunkt Q${fmtP(Q)} von ${h.name}. Hilfsebene H durch Q, senkrecht zu ${g.name} (Normalenvektor ${vec("u")}, Q einsetzen ergibt b):`, [`b = ${g.u.map((x, i) => par(x) + "·" + par(Q[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(g.u, b)}`], [{ kind: "point", p: Q, label: "Q" }, { kind: "plane", n: g.u, d: b, label: "H" }]), "dist"));
+    steps.push(tg(st(`${g.name} in H einsetzen und nach t auflösen. Der Durchstoßpunkt ist der Lotfußpunkt L:`, [`${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`, `L${fmtP(Lf)}`], [{ kind: "point", p: Lf, label: "L" }, { kind: "seg", a: Q, b: Lf }, rightOv(Lf, sub(Q, Lf), g.u)]), "dist"));
+    steps.push(tg(st(`Der Abstand ist die Länge von ${vec("QL")}:`, [`d = |${colV(QL)}| = ${fmtLen(dist)}`], [{ kind: "seg", a: Q, b: Lf, solid: true }]), "dist"));
     return { title, tone: "meet", verdict: has => `${g.name} und ${h.name} sind parallel.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : ""), look, hints, steps };
   }
   steps.push(st(`Die Richtungsvektoren sind keine Vielfachen voneinander. Die Geraden sind also nicht parallel.`));
@@ -1165,26 +1307,26 @@ function anGG(g, h) {
     [`${LB[pk]}: ${insStr([rws[pk].a, rws[pk].b], [t2, s2])} = ${fmt(lhsK)}  ${okK ? "✓" : "≠ " + fmt(rws[pk].r[0])}`]));
   if (len(sub(P1, P2)) < 1e-7) {
     const ang = Math.acos(Math.min(1, Math.abs(dot(g.u, h.u)) / (len(g.u) * len(h.u))));
-    steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S = ${fmtT(P1)}`], [{ kind: "point", p: P1, label: "S" }]), "S"));
+    steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S${fmtP(P1)}`], [{ kind: "point", p: P1, label: "S" }]), "S"));
     steps.push(tg(st(`Schnittwinkel zweier Geraden (mit den Richtungsvektoren):`, angleLines("cos", vec("u"), vec("v"), g.u, h.u, ang), [angOv(P1, g.u, h.u)]), "angle"));
     return {
       title, tone: "hit", look, hints, steps,
-      verdict: has => `${g.name} und ${h.name} schneiden sich${has("S") ? ` in S${fmtT(P1)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : ""),
+      verdict: has => `${g.name} und ${h.name} schneiden sich${has("S") ? ` in S${fmtP(P1)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : ""),
       adds: [tg({ label: "S", src: n => `${n}${srcT(P1)}` }, "S")],
     };
   }
   const dist = Math.abs(dot(w, c)) / Math.sqrt(nn), n = niceInt(c), nd = dot(n, g.p);
   steps.push(st(`Nicht parallel und kein Schnittpunkt: Die Geraden sind windschief.`));
   const lotOv = [{ kind: "point", p: P1, label: "" }, { kind: "point", p: P2, label: "" }, { kind: "seg", a: P1, b: P2, solid: true }, rightOv(P1, sub(P2, P1), g.u), rightOv(P2, sub(P1, P2), h.u)];
-  steps.push(wy(tg(st(`Normalenvektor ${vec("n")}: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(vec("u"), vec("v"), g.u, h.u).concat(len(sub(n, c)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${fmtT(n)}`] : [`${vec("n")} = ${fmtT(n)}`])), "dist"), "hilf"));
-  steps.push(wy(tg(st(`Hilfsebene H: Sie enthält ${g.name} (Stützpunkt ${fmtT(g.p)}) und hat den Normalenvektor ${vec("n")}. Damit ist sie parallel zu ${h.name}.`, [`H: ${coordStr(n, nd)}`], [{ kind: "plane", n, d: nd, label: "H" }]), "dist"), "hilf"));
-  steps.push(wy(tg(st(`Abstand: Setze den Stützpunkt Q${fmtT(h.p)} von ${h.name} in die Hessesche Normalform von H ein.`, hnf("Q", h.p, n, nd, "H"), [{ kind: "point", p: h.p, label: "Q" }]), "dist"), "hilf"));
+  steps.push(wy(tg(st(`Normalenvektor ${vec("n")}: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(vec("u"), vec("v"), g.u, h.u).concat(len(sub(n, c)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${colV(n)}`] : [`${vec("n")} = ${colV(n)}`])), "dist"), "hilf"));
+  steps.push(wy(tg(st(`Hilfsebene H: Sie enthält ${g.name} (Stützpunkt ${fmtP(g.p)}) und hat den Normalenvektor ${vec("n")}. Damit ist sie parallel zu ${h.name}.`, [`H: ${coordStr(n, nd)}`], [{ kind: "plane", n, d: nd, label: "H" }]), "dist"), "hilf"));
+  steps.push(wy(tg(st(`Abstand: Setze den Stützpunkt Q${fmtP(h.p)} von ${h.name} in die Hessesche Normalform von H ein.`, hnf("Q", h.p, n, nd, "H"), [{ kind: "point", p: h.p, label: "Q" }]), "dist"), "hilf"));
   steps.push(wy(tg(st(`Die kürzeste Verbindung steht auf beiden Geraden senkrecht. Sie ist orange eingezeichnet.`, null, lotOv), "dist"), "hilf"));
   const uu = dot(g.u, g.u), vv = dot(h.u, h.u), uv = dot(g.u, h.u), wu = dot(w, g.u), wv = dot(w, h.u);
-  steps.push(wy(tg(st(`Allgemeine Punkte auf den Geraden und ihr Verbindungsvektor:`, [`Gₜ = ${lin3(g.p, g.u)}`, `Hₛ = ${lin3(h.p, h.u, "s")}`, `${vec("GₜHₛ")} = Hₛ − Gₜ = (${[0, 1, 2].map(i => lin2(w[i], h.u[i], -g.u[i])).join(" | ")})`]), "dist"), "lot"));
+  steps.push(wy(tg(st(`Allgemeine Punkte auf den Geraden und ihr Verbindungsvektor:`, [`Gₜ${lin3P(g.p, g.u)}`, `Hₛ${lin3P(h.p, h.u, "s")}`, `${vec("GₜHₛ")} = ${lin3(h.p, h.u, "s")} − ${lin3(g.p, g.u)} = ${colS([0, 1, 2].map(i => lin2(w[i], h.u[i], -g.u[i])))}`]), "dist"), "lot"));
   steps.push(wy(tg(st(`${vec("GₜHₛ")} steht auf beiden Richtungsvektoren senkrecht. Das ergibt ein LGS:`, [`${vec("GₜHₛ")} · ${vec("u")} = 0  ⇒  ${lin2(0, uv, -uu)} = ${fmt(-wu)}`, `${vec("GₜHₛ")} · ${vec("v")} = 0  ⇒  ${lin2(0, vv, -uv)} = ${fmt(-wv)}`]), "dist"), "lot"));
-  steps.push(wy(tg(st(`LGS lösen und t und s einsetzen. Das sind die Lotfußpunkte:`, [`t = ${fmt(t)},  s = ${fmt(s)}`, `G = ${fmtT(P1)},  H = ${fmtT(P2)}`], [{ kind: "point", p: P1, label: "G" }, { kind: "point", p: P2, label: "H" }, { kind: "seg", a: P1, b: P2 }]), "dist"), "lot"));
-  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec("GH")}:`, [`${vec("GH")} = ${fmtT(clean(sub(P2, P1)))}`, `d = |${vec("GH")}| = √(${sqSum(clean(sub(P2, P1)))}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P1, b: P2, solid: true }, rightOv(P1, sub(P2, P1), g.u), rightOv(P2, sub(P1, P2), h.u)]), "dist"), "lot"));
+  steps.push(wy(tg(st(`LGS lösen und t und s einsetzen. Das sind die Lotfußpunkte:`, [`t = ${fmt(t)},  s = ${fmt(s)}`, `G${fmtP(P1)},  H${fmtP(P2)}`], [{ kind: "point", p: P1, label: "G" }, { kind: "point", p: P2, label: "H" }, { kind: "seg", a: P1, b: P2 }]), "dist"), "lot"));
+  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec("GH")}:`, [`${vec("GH")} = ${colV(clean(sub(P2, P1)))}`, `d = |${vec("GH")}| = √(${sqSum(clean(sub(P2, P1)))}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P1, b: P2, solid: true }, rightOv(P1, sub(P2, P1), g.u), rightOv(P2, sub(P1, P2), h.u)]), "dist"), "lot"));
   return { title, tone: "meet", look, hints, steps, ways: [{ id: "hilf", label: "Hilfsebene H" }, { id: "lot", label: "Lotfußpunkte G und H" }],
     verdict: has => `${g.name} und ${h.name} sind windschief.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") };
 }
@@ -1210,10 +1352,10 @@ function mirrorPtSteps(Qn, Q, E, tag) {
   const val = dot(E.n, Q), nn = dot(E.n, E.n), k = (E.d - val) / nn;
   const F = clean(add(Q, mul(E.n, k))), Qs = clean(add(Q, mul(E.n, 2 * k)));
   return { F, Qs, k, steps: [
-    tg(st(`Lotgerade l durch ${Qn} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${fmtT(Q)} + k · ${fmtT(E.n)}`], [{ kind: "line", p: Q, u: E.n, label: "l", thin: true }, nArrow(Q, E.n)]), tag),
+    tg(st(`Lotgerade l durch ${Qn} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${colV(Q)} + k · ${colV(E.n)}`], [{ kind: "line", p: Q, u: E.n, label: "l", thin: true }, nArrow(Q, E.n)]), tag),
     tg(st(`l in ${E.name} einsetzen und nach k auflösen:`, [`${substLine(E.n, Q, E.n, "k")} = ${fmt(E.d)}`, `${linStr(val, nn, "k")} = ${fmt(E.d)}  ⇒  k = ${fmt(k)}`]), tag),
-    tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`L = ${fmtT(F)}`], [{ kind: "point", p: F, label: "L" }, { kind: "seg", a: Q, b: F, solid: true }, rightOv(F, mul(E.n, -Math.sign(k) || 1), E.u)]), tag),
-    tg(st(`Spiegelpunkt: doppelter Parameter 2k = ${fmt(2 * k)} in l einsetzen.`, [`${vec("O" + Qn + "'")} = ${fmtT(Q)} + ${par(2 * k)}·${fmtT(E.n)} = ${fmtT(Qs)}`], [{ kind: "seg", a: F, b: Qs }, { kind: "point", p: Qs, label: Qn + "'" }]), tag),
+    tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`L${fmtP(F)}`], [{ kind: "point", p: F, label: "L" }, { kind: "seg", a: Q, b: F, solid: true }, rightOv(F, mul(E.n, -Math.sign(k) || 1), E.u)]), tag),
+    tg(st(`Spiegelpunkt: doppelter Parameter 2k = ${fmt(2 * k)} in l einsetzen.`, [`${vec("O" + Qn + "'")} = ${colV(Q)} + ${par(2 * k)}·${colV(E.n)} = ${colV(Qs)}`], [{ kind: "seg", a: F, b: Qs }, { kind: "point", p: Qs, label: Qn + "'" }]), tag),
   ] };
 }
 function anGE(g, E) {
@@ -1227,7 +1369,7 @@ function anGE(g, E) {
     tg(H(`Zum Spiegeln der Geraden spiegelst du einen ihrer Punkte an ${E.name}. Schneidet ${g.name} die Ebene, geht die Spiegelgerade auch durch den Schnittpunkt S.`), "mirror"),
   ];
   const np = dot(E.n, g.p), nu = dot(E.n, g.u);
-  const steps = [st(`Koordinatenform von ${E.name}, Normalenvektor und Richtungsvektor:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${vec("n")} = ${fmtT(E.n)},  ${vec("u")} = ${fmtT(g.u)}`], nuOv)];
+  const steps = kfDerive(E).concat([st(`Koordinatenform von ${E.name}, Normalenvektor und Richtungsvektor:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${vec("n")} = ${colV(E.n)},  ${vec("u")} = ${colV(g.u)}`], nuOv)]);
   steps.push(st(`Zunächst ${vec("n")} und ${vec("u")} betrachten:`, [`${vec("n")} · ${vec("u")} = ${E.n.map((x, i) => par(x) + "·" + par(g.u[i])).join(" + ")} = ${fmt(nu)}`]));
   const mirror = Q => {
     const k = (E.d - dot(E.n, Q)) / dot(E.n, E.n);
@@ -1235,7 +1377,7 @@ function anGE(g, E) {
   };
   const title = "Gerade und Ebene";
   if (Math.abs(nu) < 1e-12) {
-    steps.push(st(`${vec("n")} · ${vec("u")} = 0: ${vec("u")} steht senkrecht auf ${vec("n")}. ${g.name} ist also parallel zu ${E.name} oder liegt in ${E.name}. Punktprobe mit dem Stützpunkt R${fmtT(g.p)}:`,
+    steps.push(st(`${vec("n")} · ${vec("u")} = 0: ${vec("u")} steht senkrecht auf ${vec("n")}. ${g.name} ist also parallel zu ${E.name} oder liegt in ${E.name}. Punktprobe mit dem Stützpunkt R${fmtP(g.p)}:`,
       [`${insStr(E.n, g.p)} = ${fmt(np)}`], [{ kind: "point", p: g.p, label: "R" }]));
     if (near(np, E.d)) {
       steps.push(st(`${fmt(np)} = ${fmt(E.d)} stimmt. R liegt in ${E.name}, also liegt die ganze Gerade in ${E.name}.`));
@@ -1247,7 +1389,7 @@ function anGE(g, E) {
     const m = mirrorPtSteps("R", g.p, E, "mirror");
     steps.push(tg(st(`Spiegelgerade: Da ${g.name} parallel zu ${E.name} ist, spiegelst du den Stützpunkt R an ${E.name}. Die Richtung bleibt gleich.`, null, [{ kind: "point", p: g.p, label: "R" }]), "mirror"));
     steps.push(...m.steps);
-    steps.push(tg(st(`Spiegelgerade durch R' mit demselben Richtungsvektor ${vec("u")}:`, [`${g.name}': ${vec("x")} = ${fmtT(m.Qs)} + t · ${fmtT(g.u)}`], [{ kind: "line", p: m.Qs, u: g.u, label: g.name + "'" }]), "mirror"));
+    steps.push(tg(st(`Spiegelgerade durch R' mit demselben Richtungsvektor ${vec("u")}:`, [`${g.name}': ${vec("x")} = ${colV(m.Qs)} + t · ${colV(g.u)}`], [{ kind: "line", p: m.Qs, u: g.u, label: g.name + "'" }]), "mirror"));
     return {
       title, tone: "meet", look, hints, steps,
       verdict: has => `${g.name} ist parallel zu ${E.name}.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelgerade ${g.name}': ${paramStr(m.Qs, g.u)}.` : ""),
@@ -1258,16 +1400,16 @@ function anGE(g, E) {
   const ang = Math.asin(Math.min(1, Math.abs(nu) / (len(E.n) * len(g.u))));
   steps.push(st(`${vec("n")} · ${vec("u")} ≠ 0: ${vec("u")} steht nicht senkrecht auf ${vec("n")}. ${g.name} schneidet ${E.name} also in genau einem Punkt.`));
   steps.push(tg(st(`Die Zeilen von ${g.name} in die Koordinatenform einsetzen und nach t auflösen:`, [`${substLine(E.n, g.p, g.u)} = ${fmt(E.d)}`, `${linStr(np, nu, "t")} = ${fmt(E.d)}  ⇒  t = ${fmt(t)}`]), "S", "mirror"));
-  steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S = ${fmtT(S)}`], [{ kind: "point", p: S, label: "S" }]), "S", "mirror"));
+  steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S${fmtP(S)}`], [{ kind: "point", p: S, label: "S" }]), "S", "mirror"));
   steps.push(tg(st(`Schnittwinkel zwischen Gerade und Ebene (mit Sinus, weil ${vec("n")} senkrecht auf der Ebene steht):`, angleLines("sin", vec("n"), vec("u"), E.n, g.u, ang), geAngleOv(g, E, S)), "angle"));
   const Q = len(sub(g.p, S)) > 1e-7 ? g.p : clean(add(g.p, g.u));
   const m = mirrorPtSteps("Q", Q, E, "mirror"), dq = clean(sub(m.Qs, S)), du = niceInt(dq);
-  steps.push(tg(st(`Spiegelgerade: S liegt in ${E.name} und bleibt beim Spiegeln fest. Spiegele noch ${Q === g.p ? "den Stützpunkt" : "einen zweiten Punkt"} Q von ${g.name} an ${E.name}.`, [`Q = ${fmtT(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "mirror"));
+  steps.push(tg(st(`Spiegelgerade: S liegt in ${E.name} und bleibt beim Spiegeln fest. Spiegele noch ${Q === g.p ? "den Stützpunkt" : "einen zweiten Punkt"} Q von ${g.name} an ${E.name}.`, [`Q${fmtP(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "mirror"));
   steps.push(...m.steps);
-  steps.push(tg(st(`Spiegelgerade durch S und Q'. Richtungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${vec("SQ'")} = ${fmtT(m.Qs)} − ${fmtT(S)} = ${fmtT(dq)}`].concat(len(sub(du, dq)) > 1e-9 ? [`Gekürzt: ${fmtT(du)}`] : [], [`${g.name}': ${vec("x")} = ${fmtT(S)} + t · ${fmtT(du)}`]), [{ kind: "line", p: S, u: du, label: g.name + "'" }]), "mirror"));
+  steps.push(tg(st(`Spiegelgerade durch S und Q'. Richtungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${vec("SQ'")} = ${colV(m.Qs)} − ${colV(S)} = ${colV(dq)}`].concat(len(sub(du, dq)) > 1e-9 ? [`Gekürzt: ${colV(du)}`] : [], [`${g.name}': ${vec("x")} = ${colV(S)} + t · ${colV(du)}`]), [{ kind: "line", p: S, u: du, label: g.name + "'" }]), "mirror"));
   return {
     title, tone: "hit", look, hints, steps,
-    verdict: has => `${g.name} schneidet ${E.name}${has("S", "mirror") ? ` in S${fmtT(S)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Spiegelgerade ${g.name}': ${paramStr(S, du)}.` : ""),
+    verdict: has => `${g.name} schneidet ${E.name}${has("S", "mirror") ? ` in S${fmtP(S)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Spiegelgerade ${g.name}': ${paramStr(S, du)}.` : ""),
     adds: [tg({ label: "S", src: n => `${n}${srcT(S)}` }, "S", "mirror"), tg({ label: `Spiegelgerade ${g.name}'`, base: g.name + "s", src: n => `${n}: x = ${srcT(S)} + t*${srcT(du)}` }, "mirror")],
   };
 }
@@ -1296,20 +1438,20 @@ function anEE(E, F) {
     tg(H(`Den Schnittwinkel zweier Ebenen berechnest du mit den Normalenvektoren: cos α = |${vec("n")}₁·${vec("n")}₂| / (|${vec("n")}₁|·|${vec("n")}₂|).`), "angle"),
     tg(H(`Sind die Ebenen parallel, setzt du einen Punkt der einen Ebene in die Hessesche Normalform der anderen ein.`), "dist"),
   ];
-  const steps = [st(`Koordinatenformen und Normalenvektoren:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${F.name}: ${coordStr(F.n, F.d)}`], nOv)];
+  const steps = kfDerive(E).concat(kfDerive(F), [st(`Koordinatenformen und Normalenvektoren:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${F.name}: ${coordStr(F.n, F.d)}`], nOv)]);
   const L = planeInter(E.n, E.d, F.n, F.d);
   const title = "Lage zweier Ebenen";
   if (!L) {
     steps.push(st(`Die Normalenvektoren sind Vielfache voneinander. Die Ebenen sind parallel oder identisch.`));
     const val = dot(E.n, F.p);
     if (near(val, E.d)) {
-      steps.push(st(`Ein Punkt ${fmtT(F.p)} von ${F.name} erfüllt auch die Gleichung von ${E.name}.`, null, [{ kind: "point", p: F.p, label: "" }]));
+      steps.push(st(`Ein Punkt ${fmtP(F.p)} von ${F.name} erfüllt auch die Gleichung von ${E.name}.`, null, [{ kind: "point", p: F.p, label: "" }]));
       return { title, tone: "on", verdict: `${E.name} und ${F.name} sind identisch.`, look, hints, steps };
     }
     const dist = Math.abs(val - E.d) / len(E.n);
     const k = (E.d - val) / dot(E.n, E.n), Fp = clean(add(F.p, mul(E.n, k)));
-    steps.push(st(`Ein Punkt ${fmtT(F.p)} von ${F.name} liegt nicht in ${E.name}. Die Ebenen sind echt parallel.`, null, [{ kind: "point", p: F.p, label: "" }]));
-    steps.push(tg(st(`Abstand mit der Hesseschen Normalform, R${fmtT(F.p)}:`, hnf("R", F.p, E.n, E.d, E.name), [{ kind: "point", p: F.p, label: "" }, { kind: "seg", a: F.p, b: Fp, solid: true }]), "dist"));
+    steps.push(st(`Ein Punkt ${fmtP(F.p)} von ${F.name} liegt nicht in ${E.name}. Die Ebenen sind echt parallel.`, null, [{ kind: "point", p: F.p, label: "" }]));
+    steps.push(tg(st(`Abstand mit der Hesseschen Normalform, R${fmtP(F.p)}:`, hnf("R", F.p, E.n, E.d, E.name), [{ kind: "point", p: F.p, label: "" }, { kind: "seg", a: F.p, b: Fp, solid: true }]), "dist"));
     return { title, tone: "meet", verdict: has => `${E.name} und ${F.name} sind parallel.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : ""), look, hints, steps };
   }
   steps.push(st(`Die Normalenvektoren sind keine Vielfachen voneinander. Die Ebenen schneiden sich in einer Geraden.`));
@@ -1324,11 +1466,11 @@ function anEE(E, F) {
     const nd = niceInt(dv);
     steps.push(wy(tg(st(`Schnittgerade ablesen:`, [`s: ${paramStr(p, dv)}`].concat(len(sub(nd, dv)) > 1e-9 ? [`oder mit ganzzahligem Richtungsvektor: s: ${paramStr(p, nd)}`] : []), [sLine]), "s"), "lgs"));
     const Q = clean(add(p, dv));
-    steps.push(wy(tg(st(`Erster Punkt: Setze ${x(k)} = 0 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d))}`, `⇒ P = ${fmtT(p)}`], [{ kind: "point", p, label: "P" }]), "s"), "elias"));
-    steps.push(wy(tg(st(`Zweiter Punkt: Setze ${x(k)} = 1 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d - E.n[k]))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d - F.n[k]))}`, `⇒ Q = ${fmtT(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "s"), "elias"));
-    steps.push(wy(tg(st(`Die Schnittgerade geht durch P und Q:`, [`${vec("PQ")} = ${fmtT(dv)}`, `s: ${paramStr(p, dv)}`], [sLine]), "s"), "elias"));
+    steps.push(wy(tg(st(`Erster Punkt: Setze ${x(k)} = 0 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d))}`, `⇒ P${fmtP(p)}`], [{ kind: "point", p, label: "P" }]), "s"), "elias"));
+    steps.push(wy(tg(st(`Zweiter Punkt: Setze ${x(k)} = 1 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d - E.n[k]))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d - F.n[k]))}`, `⇒ Q${fmtP(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "s"), "elias"));
+    steps.push(wy(tg(st(`Die Schnittgerade geht durch P und Q:`, [`${vec("PQ")} = ${colV(dv)}`, `s: ${paramStr(p, dv)}`], [sLine]), "s"), "elias"));
   }
-  steps.push(wy(tg(st(`Richtungsvektor der Schnittgeraden: Er steht auf beiden Normalenvektoren senkrecht (Vektorprodukt):`, crossLines(vec("n") + "₁", vec("n") + "₂", E.n, F.n).concat(len(sub(L.u, clean(cross(E.n, F.n)))) > 1e-9 ? [`Gekürzt: ${vec("u")} = ${fmtT(L.u)}`] : [`${vec("u")} = ${fmtT(L.u)}`])), "s"), "vp"));
+  steps.push(wy(tg(st(`Richtungsvektor der Schnittgeraden: Er steht auf beiden Normalenvektoren senkrecht (Vektorprodukt):`, crossLines(vec("n") + "₁", vec("n") + "₂", E.n, F.n).concat(len(sub(L.u, clean(cross(E.n, F.n)))) > 1e-9 ? [`Gekürzt: ${vec("u")} = ${colV(L.u)}`] : [`${vec("u")} = ${colV(L.u)}`])), "s"), "vp"));
   steps.push(wy(tg(st(`Einen gemeinsamen Punkt finden: Setze ${x(L.k)} = 0 und löse das LGS.`, [eq2(E.n, E.d, L, L.i, L.j, fmt(E.d)), eq2(F.n, F.d, L, L.i, L.j, fmt(F.d)), `⇒ ${x(L.i)} = ${fmt(L.p[L.i])}, ${x(L.j)} = ${fmt(L.p[L.j])}`], [{ kind: "point", p: L.p, label: "P" }]), "s"), "vp"));
   steps.push(wy(tg(st(`Schnittgerade:`, [`s: ${paramStr(L.p, L.u)}`], [{ kind: "line", p: L.p, u: L.u, label: "s" }]), "s"), "vp"));
   const ang = Math.acos(Math.min(1, Math.abs(dot(E.n, F.n)) / (len(E.n) * len(F.n))));
@@ -1350,12 +1492,13 @@ function anVV(a, b) {
   return {
     title: "Zwei Vektoren", tone: "meet",
     verdict: has => [
-      has("add") ? `${A} + ${B} = ${fmtT(clean(add(x, y)))},  ${A} − ${B} = ${fmtT(clean(sub(x, y)))}.` : "",
+      has("add") ? `${A} + ${B} = ${colV(clean(add(x, y)))},  ${A} − ${B} = ${colV(clean(sub(x, y)))}.` : "",
       has("sp") ? `Skalarprodukt: ${A} · ${B} = ${fmt(d)}. ${orth ? "Die Vektoren sind orthogonal." : "Die Vektoren sind nicht orthogonal."}` : "",
       has("angle") ? `Winkel: ${angTxt(ang)}.` : "",
-      has("cross") ? `Vektorprodukt: ${A} × ${B} = ${fmtT(c)}.${coll ? " Die Vektoren sind kollinear." : ""}` : "",
+      has("cross") ? `Vektorprodukt: ${A} × ${B} = ${colV(c)}.${coll ? " Die Vektoren sind kollinear." : ""}` : "",
     ].filter(Boolean).join(" "),
     look: `Schätze den Winkel zwischen ${A} und ${B}. Stehen sie senkrecht aufeinander? Zeigen sie in dieselbe Richtung?`,
+    lookFor: { add: `Wohin zeigt ${A} + ${B} ungefähr? Stell dir vor, du hängst ${B} an die Spitze von ${A}.`, cross: `Der gesuchte Vektor steht senkrecht auf ${A} und ${B}. In welche Richtung könnte er zeigen? Dreh das Bild.` },
     hints: [
       tg(H(`Vektoren addierst du Koordinate für Koordinate. Im Bild hängst du den zweiten Vektor an die Spitze des ersten.`), "add"),
       tg(H(`${A} − ${B} ist dasselbe wie ${A} + (−${B}). Der Gegenvektor −${B} hat die gleiche Länge, zeigt aber in die Gegenrichtung.`), "add"),
@@ -1364,9 +1507,9 @@ function anVV(a, b) {
       tg(H(`Das Vektorprodukt ${A} × ${B} ist ein Vektor, der auf ${A} und ${B} senkrecht steht. Merkhilfe: Schreib die Koordinaten zweimal untereinander und rechne „über Kreuz“.`), "cross"),
     ],
     steps: [
-      tg(st(`Summe: Addiere die Vektoren Koordinate für Koordinate. Im Bild setzt du ${B} an die Spitze von ${A} an.`, [`${A} + ${B} = ${fmtT(x)} + ${fmtT(y)} = ${fmtT(clean(add(x, y)))}`],
+      tg(st(`Summe: Addiere die Vektoren Koordinate für Koordinate. Im Bild setzt du ${B} an die Spitze von ${A} an.`, [`${A} + ${B} = ${colV(x)} + ${colV(y)} = ${colV(clean(add(x, y)))}`],
         [{ kind: "arrow", a: x, b: add(x, y), label: B }, { kind: "arrow", a: [0, 0, 0], b: add(x, y), label: A + " + " + B }]), "add"),
-      tg(st(`Differenz: ${A} − ${B} = ${A} + (−1)·${B}. Der Gegenvektor −${B} zeigt in die Gegenrichtung.`, [`−${B} = ${fmtT(clean(mul(y, -1)))}`, `${A} − ${B} = ${fmtT(x)} − ${fmtT(y)} = ${fmtT(clean(sub(x, y)))}`],
+      tg(st(`Differenz: ${A} − ${B} = ${A} + (−1)·${B}. Der Gegenvektor −${B} zeigt in die Gegenrichtung.`, [`−${B} = ${colV(clean(mul(y, -1)))}`, `${A} − ${B} = ${colV(x)} − ${colV(y)} = ${colV(clean(sub(x, y)))}`],
         [{ kind: "arrow", a: x, b: sub(x, y), label: "−" + B }, { kind: "arrow", a: [0, 0, 0], b: sub(x, y), label: A + " − " + B }]), "add"),
       tg(st(`Formel für den Winkel zwischen zwei Vektoren:`, [`cos α = (${A} · ${B}) / (|${A}| · |${B}|)`]), "angle"),
       tg(st(`Skalarprodukt:`, [`${A} · ${B} = ${x.map((v, i) => par(v) + "·" + par(y[i])).join(" + ")} = ${fmt(d)}`]), "sp", "angle"),
@@ -1374,7 +1517,7 @@ function anVV(a, b) {
       tg(st(`Längen der Vektoren:`, [`|${A}| = √(${sqSum(x)}) = ${fmtLen(la)}`, `|${B}| = √(${sqSum(y)}) = ${fmtLen(lb)}`]), "angle"),
       tg(st(`Winkel zwischen den Vektoren. Beide Vektoren sind dafür im Ursprung angesetzt:`, [`cos α = ${fmt(d)} / (${exact(la)} · ${exact(lb)})`, angEq(ang)], vvAngleOv(a, b)), "angle"),
       tg(st(`Vektorprodukt, Koordinate für Koordinate (über Kreuz):`, crossLines(A, B, x, y), coll ? [] : [{ kind: "arrow", a: [0, 0, 0], b: c, label: A + "×" + B }, rightOv([0, 0, 0], c, x), rightOv([0, 0, 0], c, y)]), "cross"),
-      tg(st(coll ? `Das Vektorprodukt ist der Nullvektor. Die Vektoren sind kollinear (Vielfache voneinander).` : `Probe: Das Vektorprodukt steht auf beiden Vektoren senkrecht.`, coll ? null : [`${fmtT(c)} · ${fmtT(x)} = ${fmt(dot(c, x))} ✓`, `${fmtT(c)} · ${fmtT(y)} = ${fmt(dot(c, y))} ✓`]), "cross"),
+      tg(st(coll ? `Das Vektorprodukt ist der Nullvektor. Die Vektoren sind kollinear (Vielfache voneinander).` : `Probe: Das Vektorprodukt steht auf beiden Vektoren senkrecht.`, coll ? null : [`${colV(c)} · ${colV(x)} = ${fmt(dot(c, x))} ✓`, `${colV(c)} · ${colV(y)} = ${fmt(dot(c, y))} ✓`]), "cross"),
     ],
   };
 }
@@ -1409,12 +1552,106 @@ function planeKF(E) { // Koordinatenform mit ganzzahligem n, erste Nicht-Null-Ko
   if (f < 0) { n = mul(n, -1); d = -d; }
   return { n: clean(n), d: Math.abs(d) < 1e-12 ? 0 : d };
 }
+/* Ebene umwandeln: glatter Punkt aus der Koordinatenform, zwei Richtungsvektoren senkrecht zu n */
+function kfPoint(n, d) {
+  const vals = [0, 1, -1, 2, -2, 3, -3];
+  let best = null;
+  for (const k of [0, 1, 2]) {
+    if (Math.abs(n[k]) < 1e-12) continue;
+    const [i, j] = [0, 1, 2].filter(x => x !== k);
+    for (const a of vals) for (const b of vals) {
+      const c = (d - n[i] * a - n[j] * b) / n[k];
+      if (Math.abs(c - Math.round(c)) > 1e-9 || Math.abs(c) > 5) continue;
+      const P = [0, 0, 0]; P[i] = a; P[j] = b; P[k] = Math.round(c);
+      const sc = Math.abs(a) + Math.abs(b) + Math.abs(c) + (Math.round(c) === 0 ? 0.5 : 0) + (near(Math.abs(n[k]), 1) ? 0 : 0.1) + k * 0.01;
+      if (!best || sc < best.sc - 1e-9) best = { P: clean(P), i, j, k, a, b, c: Math.round(c), sc };
+    }
+  }
+  if (best) return best;
+  const k = [0, 1, 2].find(x => Math.abs(n[x]) > 1e-12), [i, j] = [0, 1, 2].filter(x => x !== k), P = [0, 0, 0]; P[k] = d / n[k];
+  return { P: clean(P), i, j, k, a: 0, b: 0, c: d / n[k] };
+}
+/* drei glatte, nicht kollineare Punkte einer Ebene in Koordinatenform (gleiche ausgerechnete Koordinate) */
+function kfThree(n, d, given) {
+  const vals = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+  let best = null;
+  for (const k of [0, 1, 2]) {
+    if (Math.abs(n[k]) < 1e-12) continue;
+    const [i, j] = [0, 1, 2].filter(x => x !== k), cand = [];
+    for (const a of vals) for (const b of vals) {
+      const c = (d - n[i] * a - n[j] * b) / n[k];
+      if (Math.abs(c - Math.round(c)) > 1e-9 || Math.abs(c) > 6) continue;
+      const P = [0, 0, 0]; P[i] = a; P[j] = b; P[k] = Math.round(c);
+      cand.push({ a, b, c: Math.round(c), P: clean(P), sc: Math.abs(a) + Math.abs(b) + Math.abs(c) });
+    }
+    cand.sort((x, y) => x.sc - y.sc);
+    const pts = given ? [{ given: true, P: given }] : [];
+    for (const q of cand) {
+      if (pts.length >= 3) break;
+      if (pts.some(o => isZero(sub(o.P, q.P)))) continue;
+      if (pts.length === 2 && isZero(cross(sub(pts[1].P, pts[0].P), sub(q.P, pts[0].P)))) continue;
+      pts.push(q);
+    }
+    if (pts.length < 3) continue;
+    const sc = pts.reduce((t, q) => t + (q.sc || 0), 0) + (near(Math.abs(n[k]), 1) ? 0 : 2);
+    if (!best || sc < best.sc) best = { k, i, j, pts, sc };
+  }
+  return best;
+}
+function perpTwo(n) {
+  const cand = [[1, 0], [1, 2], [0, 2]].map(([i, j]) => { const w = [0, 0, 0]; w[i] = n[j]; w[j] = -n[i]; return { w: niceInt(clean(w)), i, j }; }).filter(c => !isZero(c.w));
+  for (let a = 0; a < cand.length; a++) for (let b = a + 1; b < cand.length; b++) if (!isZero(cross(cand[a].w, cand[b].w))) return [cand[a], cand[b]];
+  return cand.slice(0, 2);
+}
+function convSteps(E, K, uN, vN, has) {
+  const out = [], X = vec("x"), nV = vec("n");
+  const nfStr = (P, n) => `${E.name}: [${X} − ${colV(P)}] · ${colV(n)} = 0`;
+  const pfStr = (P, u, v) => `${E.name}: ${X} = ${colV(P)} + r · ${colV(u)} + s · ${colV(v)}`;
+  const kfPt = n => { const q = kfPoint(n, E.d); const t = [[n[q.i], par(q.a)], [n[q.j], par(q.b)]];
+    return { q, step: st(`Einen Punkt P von ${E.name} bestimmen: Setze ${XN[q.i]} = ${fmt(q.a)} und ${XN[q.j]} = ${fmt(q.b)} in die Koordinatenform ein und rechne ${XN[q.k]} aus.`,
+      [`${joinTerms(n.map((c, i) => [c, i === q.k ? XN[i] : par(i === q.i ? q.a : q.b)]))} = ${fmt(E.d)}  ⇒  ${XN[q.k]} = ${fmt(q.c)}`, `P${fmtP(q.P)}`], [{ kind: "point", p: q.P, label: "P" }]) }; };
+  const dirs = (n, P) => { const pp = perpTwo(n);
+    return { u: pp[0].w, v: pp[1] ? pp[1].w : pp[0].w, step: st(`Zwei Richtungsvektoren, die senkrecht auf ${nV} stehen: Vertausche zwei Koordinaten von ${nV}, ändere bei einer das Vorzeichen und setze die dritte 0. Dann ist das Skalarprodukt mit ${nV} gleich 0.`,
+      [`${vec("u")} = ${colV(pp[0].w)},  ${vec("v")} = ${colV(pp[1] ? pp[1].w : pp[0].w)}`, `Probe: ${nV} · ${vec("u")} = ${fmt(dot(n, pp[0].w))} ✓,  ${nV} · ${vec("v")} = ${fmt(dot(n, pp[1] ? pp[1].w : pp[0].w))} ✓`],
+      [{ kind: "arrow", a: P, b: add(P, pp[0].w), label: vec("u") }, { kind: "arrow", a: P, b: add(P, pp[1] ? pp[1].w : pp[0].w), label: vec("v") }]) }; };
+  const res = {};
+  if (has("tonormal")) {
+    if (E.form === "koord") {
+      out.push(tg(st(`Normalenvektor: Die Zahlen vor x₁, x₂ und x₃ sind die Koordinaten von ${nV}.`, [`${nV} = ${colV(E.n)}`]), "tonormal"));
+      const r = kfPt(E.n); out.push(tg(r.step, "tonormal"));
+      out.push(tg(st(`Normalenform mit dem Stützvektor von P und dem Normalenvektor ${nV}:`, [nfStr(r.q.P, E.n)], [nArrow(r.q.P, E.n)]), "tonormal"));
+      res.nf = [r.q.P, E.n];
+    } else {
+      const raw = clean(cross(E.u, E.v));
+      out.push(tg(st(`Normalenvektor: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(uN, vN, E.u, E.v).concat(len(sub(K.n, raw)) > 1e-9 ? [`${len(sub(K.n, mul(raw, -1))) < 1e-9 ? "Mit −1 multipliziert" : "Gekürzt"}: ${nV} = ${colV(K.n)}`] : [],
+        [`Probe: ${nV} · ${uN} = ${fmt(dot(K.n, E.u))} ✓,  ${nV} · ${vN} = ${fmt(dot(K.n, E.v))} ✓`]), [nArrow(E.p, K.n)]), "tonormal"));
+      out.push(tg(st(`Normalenform: Den Stützvektor der Parameterform übernehmen.`, [nfStr(E.p, K.n)]), "tonormal"));
+      res.nf = [E.p, K.n];
+    }
+  }
+  if (has("toparam")) {
+    const n = E.n, NM = ["A", "B", "C"];
+    if (E.form === "normal") out.push(tg(st(`Normalenform ausmultiplizieren: ${nV} · ${X} = ${nV} · ${vec("p")}. Das ist die Koordinatenform:`,
+      [`${nV} · ${vec("p")} = ${n.map((c, i) => par(c) + "·" + par(E.p[i])).join(" + ")} = ${fmt(E.d)}`, `${E.name}: ${coordStr(n, E.d)}`]), "toparam"));
+    const T3 = kfThree(n, E.d, E.form === "normal" ? E.p : null);
+    const lines = T3.pts.map((q, m) => q.given ? `${NM[m]}${fmtP(q.P)} (Stützpunkt der Normalenform)` : `${XN[T3.i]} = ${fmt(q.a)}, ${XN[T3.j]} = ${fmt(q.b)}:  ${joinTerms(n.map((c, i) => [c, i === T3.k ? XN[i] : par(i === T3.i ? q.a : q.b)]))} = ${fmt(E.d)}  ⇒  ${XN[T3.k]} = ${fmt(q.c)},  ${NM[m]}${fmtP(q.P)}`);
+    out.push(tg(st(`Drei Punkte von ${E.name} bestimmen: Wähle jeweils ${XN[T3.i]} und ${XN[T3.j]} und rechne ${XN[T3.k]} mit der Koordinatenform aus. Die Punkte dürfen nicht auf einer Geraden liegen.`, lines,
+      T3.pts.map((q, m) => ({ kind: "point", p: q.P, label: NM[m] }))), "toparam"));
+    const [A, B, C] = T3.pts.map(q => q.P), u = clean(sub(B, A)), v = clean(sub(C, A));
+    out.push(tg(st(`Richtungsvektoren: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`,
+      [`${vec("AB")} = ${colV(B)} − ${colV(A)} = ${colV(u)}`, `${vec("AC")} = ${colV(C)} − ${colV(A)} = ${colV(v)}`],
+      [{ kind: "arrow", a: A, b: B, label: vec("AB") }, { kind: "arrow", a: A, b: C, label: vec("AC") }]), "toparam"));
+    out.push(tg(st(`Parameterform mit dem Stützvektor ${vec("OA")} und den Richtungsvektoren ${vec("AB")} und ${vec("AC")}:`, [pfStr(A, u, v)]), "toparam"));
+    res.pf = [A, u, v];
+  }
+  return { steps: out, res, nfStr, pfStr };
+}
 function anPlane(E, has) {
   const K = planeKF(E), kf = coordStr(K.n, K.d), N = E.vnames && E.vnames.length === 3 ? E.vnames : null;
   const steps = [], hints = [];
   const uN = N ? vec(N[0] + N[1]) : vec("u"), vN = N ? vec(N[0] + N[2]) : vec("v");
   if (E.form === "3p" && N) steps.push(tg(st(`Parameterform aus den drei Punkten: Stützvektor ${vec("O" + N[0])}, Richtungsvektoren ${uN} und ${vN} (Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt):`,
-    [`${uN} = ${fmtT(add(E.p, E.u))} − ${fmtT(E.p)} = ${fmtT(E.u)}`, `${vN} = ${fmtT(add(E.p, E.v))} − ${fmtT(E.p)} = ${fmtT(E.v)}`, `${E.name}: ${vec("x")} = ${fmtT(E.p)} + r · ${fmtT(E.u)} + s · ${fmtT(E.v)}`],
+    [`${uN} = ${colV(add(E.p, E.u))} − ${colV(E.p)} = ${colV(E.u)}`, `${vN} = ${colV(add(E.p, E.v))} − ${colV(E.p)} = ${colV(E.v)}`, `${E.name}: ${vec("x")} = ${colV(E.p)} + r · ${colV(E.u)} + s · ${colV(E.v)}`],
     [{ kind: "arrow", a: E.p, b: add(E.p, E.u), label: uN }, { kind: "arrow", a: E.p, b: add(E.p, E.v), label: vN }]), "koord"));
   if (E.form === "normal") {
     steps.push(tg(st(`Normalenform ausmultiplizieren: [${vec("x")} − ${vec("p")}] · ${vec("n")} = 0  ⇔  ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}`,
@@ -1423,9 +1660,9 @@ function anPlane(E, has) {
     const raw = clean(cross(E.u, E.v));
     hints.push(wy(tg(H(`Der Normalenvektor steht auf beiden Richtungsvektoren senkrecht. Du bekommst ihn mit dem Vektorprodukt ${uN} × ${vN}.`), "koord"), "vp"));
     hints.push(wy(tg(H(`Schreib die Parameterform zeilenweise als LGS und eliminiere zuerst r, dann s. Übrig bleibt eine Gleichung mit x₁, x₂, x₃.`), "koord"), "lgs"));
-    steps.push(wy(tg(st(`Normalenvektor: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(uN, vN, E.u, E.v).concat(len(sub(K.n, raw)) > 1e-9 ? [`${len(sub(K.n, mul(raw, -1))) < 1e-9 ? "Mit −1 multipliziert" : "Gekürzt"}: ${vec("n")} = ${fmtT(K.n)}`] : [`${vec("n")} = ${fmtT(K.n)}`],
+    steps.push(wy(tg(st(`Normalenvektor: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(uN, vN, E.u, E.v).concat(len(sub(K.n, raw)) > 1e-9 ? [`${len(sub(K.n, mul(raw, -1))) < 1e-9 ? "Mit −1 multipliziert" : "Gekürzt"}: ${vec("n")} = ${colV(K.n)}`] : [`${vec("n")} = ${colV(K.n)}`],
       [`Probe: ${vec("n")} · ${uN} = ${fmt(dot(K.n, E.u))} ✓,  ${vec("n")} · ${vN} = ${fmt(dot(K.n, E.v))} ✓`]), [nArrow(E.p, K.n)]), "koord"), "vp"));
-    steps.push(wy(tg(st(`Ansatz ${joinTerms(K.n.map((c, i) => [c, XN[i]])).replace(/·/g, "")} = b. Den Stützpunkt ${fmtT(E.p)} einsetzen ergibt b:`, [`b = ${K.n.map((c, i) => par(c) + "·" + par(E.p[i])).join(" + ")} = ${fmt(K.d)}`, `${E.name}: ${kf}`]), "koord"), "vp"));
+    steps.push(wy(tg(st(`Ansatz ${joinTerms(K.n.map((c, i) => [c, XN[i]])).replace(/·/g, "")} = b. Den Stützpunkt ${fmtP(E.p)} einsetzen ergibt b:`, [`b = ${K.n.map((c, i) => par(c) + "·" + par(E.p[i])).join(" + ")} = ${fmt(K.d)}`, `${E.name}: ${kf}`]), "koord"), "vp"));
     // LGS-Weg
     const LB = ["I", "II", "III", "IV", "V"];
     const R0 = [0, 1, 2].map(i => ({ c: [i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0, -E.u[i], -E.v[i]], rhs: E.p[i] }));
@@ -1440,6 +1677,11 @@ function anPlane(E, has) {
     steps.push(wy(tg(st(`s eliminieren:`, [`${fin.op}:  ${rowStr(fin.c, fin.rhs)}`]), "koord"), "lgs"));
     steps.push(wy(tg(st(`Ordnen${fin.c.slice(0, 3).find(x => Math.abs(x) > 1e-12) < 0 ? " und mit −1 multiplizieren" : ""}. Das ist die Koordinatenform:`, [`${E.name}: ${kf}`], [nArrow(E.p, K.n)]), "koord"), "lgs"));
   }
+  const CV = convSteps(E, K, uN, vN, has); CV.steps.forEach(x => steps.push(x));
+  if (has("tonormal") && E.form === "koord") hints.push(tg(H(`Den Normalenvektor liest du an den Zahlen vor x₁, x₂, x₃ ab. Dazu brauchst du noch einen Punkt der Ebene: Wähle zwei Koordinaten und rechne die dritte aus.`), "tonormal"));
+  if (has("tonormal") && E.form !== "koord") hints.push(tg(H(`Für die Normalenform brauchst du einen Normalenvektor. Er steht auf beiden Richtungsvektoren senkrecht: Vektorprodukt.`), "tonormal"));
+  if (has("toparam")) hints.push(tg(H(`Bestimme drei Punkte der Ebene${E.form === "normal" ? " (multipliziere dafür zuerst die Normalenform aus)" : ""}: Wähle zwei Koordinaten und rechne die dritte mit der Koordinatenform aus. Die drei Punkte dürfen nicht auf einer Geraden liegen.`), "toparam"),
+    tg(H(`Mit den drei Punkten A, B, C stellst du die Parameterform auf wie bei „Ebene durch drei Punkte“: Stützvektor ${vec("OA")}, Richtungsvektoren ${vec("AB")} und ${vec("AC")}.`), "toparam"));
   // Spurpunkte
   const tr = [0, 1, 2].map(i => Math.abs(K.n[i]) > 1e-12 ? (() => { const q = [0, 0, 0]; q[i] = K.d / K.n[i]; return clean(q); })() : null);
   const trOv = tr.map((q, i) => q && { kind: "point", p: q, label: "S" + IDX[i] }).filter(Boolean);
@@ -1454,12 +1696,12 @@ function anPlane(E, has) {
         const [i, j] = [0, 1, 2].filter(x => x !== k); const dv = [0, 0, 0]; dv[i] = -K.n[j]; dv[j] = K.n[i];
         if (!isZero(dv)) lines.push({ k, i, j, dv: niceInt(dv) });
       }
-      steps.push(tg(st(`Zum Zeichnen nimmst du die Spurgeraden in den Koordinatenebenen (eine Koordinate 0 setzen):`, lines.map(L => `${XN[L.k]} = 0: ${joinTerms([[K.n[L.i], XN[L.i]], [K.n[L.j], XN[L.j]]]).replace(/·/g, "")} = 0, z. B. Punkt ${fmtT(L.dv)}`),
+      steps.push(tg(st(`Zum Zeichnen nimmst du die Spurgeraden in den Koordinatenebenen (eine Koordinate 0 setzen):`, lines.map(L => `${XN[L.k]} = 0: ${joinTerms([[K.n[L.i], XN[L.i]], [K.n[L.j], XN[L.j]]]).replace(/·/g, "")} = 0, z. B. Punkt ${fmtP(L.dv)}`),
         lines.map(L => ({ kind: "line", p: [0, 0, 0], u: L.dv, label: "", thin: true }))), "spur"));
     } else {
       tr.forEach((q, i) => {
         const [j, k] = [0, 1, 2].filter(x => x !== i);
-        steps.push(tg(q ? st(`Spurpunkt auf der ${XN[i]}-Achse: ${XN[j]} = ${XN[k]} = 0 setzen.`, [near(K.n[i], 1) ? `${XN[i]} = ${fmt(K.d)}` : `${joinTerms([[K.n[i], XN[i]]]).replace(/·/g, "")} = ${fmt(K.d)}  ⇒  ${XN[i]} = ${fmt(q[i])}`, `S${IDX[i]}${fmtT(q)}`], [trOv.find(o => o.label === "S" + IDX[i])])
+        steps.push(tg(q ? st(`Spurpunkt auf der ${XN[i]}-Achse: ${XN[j]} = ${XN[k]} = 0 setzen.`, [near(K.n[i], 1) ? `${XN[i]} = ${fmt(K.d)}` : `${joinTerms([[K.n[i], XN[i]]]).replace(/·/g, "")} = ${fmt(K.d)}  ⇒  ${XN[i]} = ${fmt(q[i])}`, `S${IDX[i]}${fmtP(q)}`], [trOv.find(o => o.label === "S" + IDX[i])])
           : st(`Kein Spurpunkt auf der ${XN[i]}-Achse: In der Gleichung fehlt ${XN[i]}. ${E.name} ist parallel zur ${XN[i]}-Achse.`), "spur"));
       });
       const P = tr.filter(Boolean), ov = [];
@@ -1471,9 +1713,10 @@ function anPlane(E, has) {
     }
   }
   return { title: "Ebene", tone: "meet", look: `Wie liegt die Ebene ${E.name} im Koordinatensystem? Wo schneidet sie die Achsen? Dreh das Bild und schau von vorne und von der Seite.`,
+    lookFor: { koord: `Wie liegt die Ebene ${E.name} im Koordinatensystem? Ein Normalenvektor steht senkrecht auf ${E.name}. In welche Richtung zeigt er ungefähr?` },
     hints: hints.concat(E.form === "normal" ? [tg(H(`Multipliziere die Normalenform aus: ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}.`), "koord")] : []),
     steps, ways: [{ id: "vp", label: "Vektorprodukt" }, { id: "lgs", label: "Gleichungssystem" }],
-    verdict: has => [has("koord") ? `Koordinatenform: ${E.name}: ${kf}.` : "", has("spur") ? (Math.abs(K.d) < 1e-12 ? `${E.name} geht durch den Ursprung.` : `Spurpunkte: ${tr.map((q, i) => q ? `S${IDX[i]}${fmtT(q)}` : "").filter(Boolean).join(", ")}.`) : ""].filter(Boolean).join(" "),
+    verdict: has => [has("tonormal") && CV.res.nf ? `Normalenform: ${CV.nfStr(...CV.res.nf)}.` : "", has("toparam") && CV.res.pf ? `Parameterform: ${CV.pfStr(...CV.res.pf)}.` : "", has("koord") && E.form === "3p" ? `Parameterform: ${E.name}: ${vec("x")} = ${colV(E.p)} + r · ${colV(E.u)} + s · ${colV(E.v)}.` : "", has("koord") ? `Koordinatenform: ${E.name}: ${kf}.` : "", has("spur") ? (Math.abs(K.d) < 1e-12 ? `${E.name} geht durch den Ursprung.` : `Spurpunkte: ${tr.map((q, i) => q ? `S${IDX[i]}${fmtP(q)}` : "").filter(Boolean).join(", ")}.`) : ""].filter(Boolean).join(" "),
     tr, K };
 }
 /* Bewegungsaufgaben: t ist die Zeit, beide Objekte haben dasselbe t */
@@ -1493,8 +1736,8 @@ function anMove(g, h) {
     H(`d(t) ist am kleinsten, wenn der Term unter der Wurzel am kleinsten ist. Das ist eine Parabel: Ableitung null setzen oder Scheitelpunkt bestimmen.`),
   ];
   const steps = [
-    st(`Orte zur Zeit t:`, [`${G} = ${lin3(g.p, g.u)}`, `${Hx} = ${lin3(h.p, h.u)}`]),
-    st(`Verbindungsvektor zur Zeit t:`, [`${vec(G + Hx)} = ${Hx} − ${G} = ${lin3(m.w, m.dl)}`]),
+    st(`Orte zur Zeit t:`, [`${G}${lin3P(g.p, g.u)}`, `${Hx}${lin3P(h.p, h.u)}`]),
+    st(`Verbindungsvektor zur Zeit t:`, [`${vec(G + Hx)} = ${lin3(h.p, h.u)} − ${lin3(g.p, g.u)} = ${lin3(m.w, m.dl)}`]),
   ];
   const title = "Bewegung zweier Objekte";
   if (m.same) {
@@ -1503,7 +1746,7 @@ function anMove(g, h) {
   }
   steps.push(st(`Abstand zur Zeit t:`, [`d(t) = |${vec(G + Hx)}| = √(${sqTerms(m.w, m.dl)})`, `d(t) = √(${quadStr(m.a, m.b, m.c)})`]));
   steps.push(st(`d(t) ist minimal, wenn f(t) = ${quadStr(m.a, m.b, m.c)} minimal ist:`, [`f'(t) = ${linStr(m.b, 2 * m.a, "t")} = 0  ⇒  t = ${fmt(m.t0)}`]));
-  steps.push(st(`Orte zu diesem Zeitpunkt und kleinster Abstand:`, [`${G[0]} = ${fmtT(m.G)},  ${Hx[0]} = ${fmtT(m.H)}`, `d(${fmt(m.t0)}) = ${fmtLen(m.dmin)}`],
+  steps.push(st(`Orte zu diesem Zeitpunkt und kleinster Abstand:`, [`${G[0]}${fmtP(m.G)},  ${Hx[0]}${fmtP(m.H)}`, `d(${fmt(m.t0)}) = ${fmtLen(m.dmin)}`],
     [{ kind: "point", p: m.G, label: G[0] }, { kind: "point", p: m.H, label: Hx[0] }, { kind: "seg", a: m.G, b: m.H, solid: true }]));
   if (m.t0 < -1e-9) steps.push(st(`Achtung: t = ${fmt(m.t0)} ist negativ. Der kleinste Abstand lag also vor dem Beobachtungsbeginn.`));
   return { title, tone: "meet", look, hints, steps,
@@ -1541,7 +1784,7 @@ function scharParam(A, B) {
 function anSchar(A, B) {
   const pn = scharParam(A, B), names = [A.name, B.name], at = v => objsAt(names, pn, v);
   const vecPoly = get => { const qs = [0, 1, 2].map(i => polyIn(v => { const o = at(v); return o[0] && o[1] ? get(o)[i] : null; })); return qs.every(q => q && Math.abs(q[2]) < 1e-12) ? qs : null; };
-  const vstr = qs => "(" + qs.map(q => linStr(q[0], q[1], pn)).join(" | ") + ")";
+  const vstr = qs => colS(qs.map(q => linStr(q[0], q[1], pn)));
   const isPt = A.type === "point", E = B, title = "Schar: Parameter bestimmen";
   const nq = vecPoly(o => o[1].n), steps = [], hints = [];
   if (isPt) {
@@ -1561,7 +1804,7 @@ function anSchar(A, B) {
   if (!fq) return { msg: "Diese Schar kann ich nicht allgemein lösen. Nutze den Regler." };
   hints.push(H(`${g.name} ist parallel zu ${E.name} oder liegt in ${E.name}, wenn der Richtungsvektor senkrecht auf dem Normalenvektor steht: ${vec("n")} · ${vec("u")} = 0.`));
   hints.push(H(`Für die gefundenen Werte von ${pn} machst du eine Punktprobe mit dem Stützpunkt. Liegt er in der Ebene, liegt die ganze Gerade darin.`));
-  steps.push(st(`Normalenvektor und Richtungsvektor in Abhängigkeit von ${pn}:`, [`${vec("n")} = ${nq ? vstr(nq) : "…"},  ${vec("u")} = ${uq ? vstr(uq) : fmtT(g.u)}`]));
+  steps.push(st(`Normalenvektor und Richtungsvektor in Abhängigkeit von ${pn}:`, [`${vec("n")} = ${nq ? vstr(nq) : "…"},  ${vec("u")} = ${uq ? vstr(uq) : colV(g.u)}`]));
   steps.push(st(`${g.name} ist parallel zu ${E.name} oder liegt darin, wenn ${vec("n")} · ${vec("u")} = 0:`, [`${vec("n")} · ${vec("u")} = ${polyStr(fq, pn)} = 0`]));
   const rs = rootsOf(fq);
   if (rs === "all") {
@@ -1575,7 +1818,7 @@ function anSchar(A, B) {
   steps.push(st(`Nach ${pn} auflösen:`, rs.map(r => `${pn} = ${fmt(r)}`)));
   const res = rs.map(r => {
     const [gg, EE] = at(r), val = dot(EE.n, gg.p);
-    steps.push(st(`Punktprobe für ${pn} = ${fmt(r)}: Stützpunkt R${fmtT(gg.p)} in ${EE.name} einsetzen.`, [`${EE.name} mit ${pn} = ${fmt(r)}: ${coordStr(EE.n, EE.d)}`, `${insStr(EE.n, gg.p)} = ${fmt(val)} ${near(val, EE.d) ? "=" : "≠"} ${fmt(EE.d)}`]));
+    steps.push(st(`Punktprobe für ${pn} = ${fmt(r)}: Stützpunkt R${fmtP(gg.p)} in ${EE.name} einsetzen.`, [`${EE.name} mit ${pn} = ${fmt(r)}: ${coordStr(EE.n, EE.d)}`, `${insStr(EE.n, gg.p)} = ${fmt(val)} ${near(val, EE.d) ? "=" : "≠"} ${fmt(EE.d)}`]));
     return { r, inside: near(val, EE.d) };
   });
   const txt = res.map(o => `Für ${pn} = ${fmt(o.r)} ${o.inside ? `liegt ${g.name} in ${E.name}` : `ist ${g.name} echt parallel zu ${E.name}`}.`).join(" ");
@@ -1601,7 +1844,7 @@ function anFindPG(P, g) {
     H(`Es entsteht eine quadratische Gleichung für t. Meist hat sie zwei Lösungen, also gibt es zwei Punkte.`),
   ];
   const steps = [
-    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ = ${lin3(g.p, u)}`]),
+    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ${lin3P(g.p, u)}`]),
     st(`Verbindungsvektor von ${R} nach Qₜ:`, [`${vec(R + "Qₜ")} = ${lin3(f.w, u)}`]),
     st(`Der Abstand soll ${fmt(f.k)} sein. Beide Seiten quadrieren:`, [`|${vec(R + "Qₜ")}| = ${fmt(f.k)}`, `${sqTerms(f.w, u)} = ${fmt(f.k * f.k)}`]),
     st(`Ausmultiplizieren und zusammenfassen:`, [`${quadStr(f.a, f.b, f.c)} = 0`]),
@@ -1612,10 +1855,10 @@ function anFindPG(P, g) {
     return { title, tone: "meet", look, hints, steps, verdict: `Es gibt keinen solchen Punkt.` };
   }
   steps.push(st(`Mitternachtsformel (abc-Formel):`, [`t₁,₂ = (−b ± √(b² − 4ac)) / (2a) = (${fmt(-f.b)} ± √${fmt(f.disc)}) / ${fmt(2 * f.a)}`, `t₁ = ${fmt(f.t1)},  t₂ = ${fmt(f.t2)}`]));
-  steps.push(st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁ = ${fmtT(f.Q1)}`, `Q₂ = ${fmtT(f.Q2)}`],
+  steps.push(st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁${fmtP(f.Q1)}`, `Q₂${fmtP(f.Q2)}`],
     [{ kind: "point", p: f.Q1, label: "Q₁" }, { kind: "point", p: f.Q2, label: "Q₂" }, { kind: "seg", a: P.pos, b: f.Q1, solid: true }, { kind: "seg", a: P.pos, b: f.Q2, solid: true }]));
   return { title, tone: "meet", look, hints, steps,
-    verdict: `Die Punkte Q₁${fmtT(f.Q1)} und Q₂${fmtT(f.Q2)} auf ${g.name} haben von ${R} den Abstand ${fmt(f.k)} LE.`,
+    verdict: `Die Punkte Q₁${fmtP(f.Q1)} und Q₂${fmtP(f.Q2)} auf ${g.name} haben von ${R} den Abstand ${fmt(f.k)} LE.`,
     adds: [{ label: "Q₁", base: "Q1", src: n => `${n}${srcT(f.Q1)}` }, { label: "Q₂", base: "Q2", src: n => `${n}${srcT(f.Q2)}` }] };
 }
 function findGE(g, E) {
@@ -1634,15 +1877,15 @@ function anFindGE(g, E) {
   ];
   const feet = [f.Q1, f.Q2].map(Q => footPlane(Q, E.n, E.d));
   const steps = [
-    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ = ${lin3(g.p, g.u)}`]),
+    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ${lin3P(g.p, g.u)}`]),
     st(`Abstand von Qₜ zu ${E.name} mit der Hesseschen Normalform:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `d(Qₜ; ${E.name}) = 1/${exact(f.nl)} · |${substLine(E.n, g.p, g.u)} − ${par(E.d)}|`, `d(Qₜ; ${E.name}) = 1/${exact(f.nl)} · |${lhs}|`]),
     st(`Der Abstand soll ${K} sein. Mit ${exact(f.nl)} multiplizieren:`, [`|${lhs}| = ${exact(f.k * f.nl)}`]),
     st(`Ein Betrag hat zwei Fälle:`, [`${lhs} = ${exact(f.k * f.nl)}  ⇒  t₁ = ${fmt(f.t1)}`, `${lhs} = ${MINUS}${exact(f.k * f.nl)}  ⇒  t₂ = ${fmt(f.t2)}`]),
-    st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁ = ${fmtT(f.Q1)}`, `Q₂ = ${fmtT(f.Q2)}`],
+    st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁${fmtP(f.Q1)}`, `Q₂${fmtP(f.Q2)}`],
       [{ kind: "point", p: f.Q1, label: "Q₁" }, { kind: "point", p: f.Q2, label: "Q₂" }, { kind: "seg", a: f.Q1, b: feet[0], solid: true }, { kind: "seg", a: f.Q2, b: feet[1], solid: true }]),
   ];
   return { title: "Punkte auf einer Geraden bestimmen", tone: "meet", look, hints, steps,
-    verdict: `Die Punkte Q₁${fmtT(f.Q1)} und Q₂${fmtT(f.Q2)} auf ${g.name} haben von ${E.name} den Abstand ${K} LE.`,
+    verdict: `Die Punkte Q₁${fmtP(f.Q1)} und Q₂${fmtP(f.Q2)} auf ${g.name} haben von ${E.name} den Abstand ${K} LE.`,
     adds: [{ label: "Q₁", base: "Q1", src: n => `${n}${srcT(f.Q1)}` }, { label: "Q₂", base: "Q2", src: n => `${n}${srcT(f.Q2)}` }] };
 }
 /* Flächeninhalt und Volumen */
@@ -1654,7 +1897,7 @@ function areaSteps(o) {
   if (n === 3) {
     const c = cross(e(0, 1), e(0, 2)), G = 0.5 * len(c);
     return { G, kind: "Dreieck", steps: [
-      st(`Zwei Seitenvektoren vom selben Eckpunkt ${N[0]} aus:`, [`${ve(0, 1)} = ${fmtT(e(0, 1))},  ${ve(0, 2)} = ${fmtT(e(0, 2))}`], [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[0], b: P[2] }]),
+      st(`Zwei Seitenvektoren vom selben Eckpunkt ${N[0]} aus:`, [`${ve(0, 1)} = ${colV(e(0, 1))},  ${ve(0, 2)} = ${colV(e(0, 2))}`], [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[0], b: P[2] }]),
       st(`Vektorprodukt: Seine Länge ist der Flächeninhalt des Parallelogramms, das die beiden Vektoren aufspannen.`, crossLines(ve(0, 1), ve(0, 2), e(0, 1), e(0, 2)).concat([`|${ve(0, 1)} × ${ve(0, 2)}| = √(${sqSum(clean(c))}) = ${fmtLen(len(c))}`]),
         [{ kind: "para", a: P[0], b: P[1], c: P[2] }]),
       st(`Das Dreieck ist die Hälfte des Parallelogramms:`, [`A = ½ · ${exact(len(c))} = ${fmtLen(G)} FE`]),
@@ -1666,8 +1909,8 @@ function areaSteps(o) {
   if (n === 4 && isZero(sub(add(P[0], P[2]), add(P[1], P[3])))) {
     const c = cross(e(0, 1), e(0, 3)), G = len(c);
     return { G, kind: "Parallelogramm", steps: [
-      st(`${N.join("")} ist ein Parallelogramm, denn ${ve(0, 1)} = ${vec(N[3] + N[2])} = ${fmtT(e(0, 1))}.`, null, [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[3], b: P[2] }]),
-      st(`Zwei Seitenvektoren von ${N[0]} aus:`, [`${ve(0, 1)} = ${fmtT(e(0, 1))},  ${ve(0, 3)} = ${fmtT(e(0, 3))}`], [{ kind: "arrow", a: P[0], b: P[3] }]),
+      st(`${N.join("")} ist ein Parallelogramm, denn ${ve(0, 1)} = ${vec(N[3] + N[2])} = ${colV(e(0, 1))}.`, null, [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[3], b: P[2] }]),
+      st(`Zwei Seitenvektoren von ${N[0]} aus:`, [`${ve(0, 1)} = ${colV(e(0, 1))},  ${ve(0, 3)} = ${colV(e(0, 3))}`], [{ kind: "arrow", a: P[0], b: P[3] }]),
       st(`Flächeninhalt = Länge des Vektorprodukts:`, crossLines(ve(0, 1), ve(0, 3), e(0, 1), e(0, 3)).concat([`A = |${ve(0, 1)} × ${ve(0, 3)}| = √(${sqSum(clean(c))}) = ${fmtLen(G)} FE`]), [{ kind: "fill", pts: P }]),
     ] };
   }
@@ -1711,8 +1954,8 @@ function anVolume(o, S) {
     st(`Volumen einer Pyramide: V = ⅓ · G · h. Zuerst die Grundfläche ${o.name} (${r.kind}).`, null, [{ kind: "fill", pts: P }]),
     ...r.steps.map(x => Object.assign({}, x, { h: x.h.replace(/A = /g, "G = ") })),
     st(`Ebene der Grundfläche: Ihr Normalenvektor ist ${vec(N[0] + N[1])} × ${vec(N[0] + N[2])}${r.kind === "Dreieck" ? " (oben schon berechnet)" : ""}.`,
-      (r.kind === "Dreieck" ? [`${vec(N[0] + N[1])} × ${vec(N[0] + N[2])} = ${fmtT(nRaw)}`] : crossLines(vec(N[0] + N[1]), vec(N[0] + N[2]), sub(P[1], P[0]), sub(P[2], P[0])))
-        .concat(len(sub(n, nRaw)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${fmtT(n)}`] : [], [`Einsetzen von ${N[0]}: E: ${coordStr(n, d)}`]), [nArrow(P[0], n)]),
+      (r.kind === "Dreieck" ? [`${vec(N[0] + N[1])} × ${vec(N[0] + N[2])} = ${colV(nRaw)}`] : crossLines(vec(N[0] + N[1]), vec(N[0] + N[2]), sub(P[1], P[0]), sub(P[2], P[0])))
+        .concat(len(sub(n, nRaw)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${colV(n)}`] : [], [`Einsetzen von ${N[0]}: E: ${coordStr(n, d)}`]), [nArrow(P[0], n)]),
     st(`Höhe h = Abstand der Spitze ${S.name} zur Grundfläche (Hessesche Normalform, Ebene der Grundfläche heißt hier E):`, hnf(S.name, S.pos, n, d, "E", "h"), [{ kind: "point", p: F, label: "L" }, { kind: "seg", a: S.pos, b: F, solid: true }, rightOv(F, sub(S.pos, F), sub(P[1], P[0]))]),
     st(`Volumen der Pyramide:`, [`V = ⅓ · G · h = ⅓ · ${exact(r.G)} · ${exact(h)} = ${fmtLen(V)} VE`], P.map(q => ({ kind: "seg", a: q, b: S.pos }))),
   ];
@@ -1799,6 +2042,8 @@ function tasksFor(A0, B0) {
       const N = A.vnames && A.vnames.length === 3 ? A.vnames : null;
       const t = [];
       if (A.form !== "koord") t.push(T("koord", ["koord"], A.form === "3p" && N ? `Die Ebene ${a} enthält die Punkte ${N[0]}, ${N[1]} und ${N[2]}. Bestimmen Sie eine Gleichung von ${a} in Parameterform und in Koordinatenform.` : `Bestimmen Sie eine Gleichung der Ebene ${a} in Koordinatenform.`, "Koordinatenform"));
+      if (A.form === "koord" || A.form === "normal") t.push(T("toparam", ["toparam"], `Bestimmen Sie eine Gleichung der Ebene ${a} in Parameterform.`, "Parameterform"));
+      if (A.form === "koord" || A.form === "param") t.push(T("tonormal", ["tonormal"], `Bestimmen Sie eine Gleichung der Ebene ${a} in Normalenform.`, "Normalenform"));
       t.push(T("spur", ["spur"], `Bestimmen Sie die Spurpunkte der Ebene ${a} und zeichnen Sie die Ebene in ein Koordinatensystem.`, "Spurpunkte, zeichnen"));
       return t;
     }
@@ -1852,6 +2097,9 @@ function goalFor(A0, B0, has = () => true) {
   if (k === "vector") return { text: `Gesucht ist die Länge |${vec(A.name)}| des Vektors ${vec(A.name)}, also die Länge des Pfeils.`, ov: [segD(A.anchor || [0, 0, 0], add(A.anchor || [0, 0, 0], A.v), "|" + A.name + "|")] };
   if (k === "plane") {
     if (has("spur")) { const r = anPlane(A, () => false); return { text: `Gesucht sind die Spurpunkte von ${A.name}, also die Punkte, in denen ${A.name} die Koordinatenachsen schneidet. Mit ihnen zeichnest du die Ebene.`, ov: r.tr.map((q, i) => q && ptG(q, "S" + IDX[i])).filter(Boolean) }; }
+    if (has("toparam")) return { text: `Gesucht ist eine Parameterform ${vec("x")} = ${vec("p")} + r · ${vec("u")} + s · ${vec("v")} von ${A.name}. Dafür bestimmst du drei Punkte von ${A.name}, die nicht auf einer Geraden liegen.`, ov: [] };
+    if (has("tonormal")) return { text: `Gesucht ist eine Normalenform [${vec("x")} − ${vec("p")}] · ${vec("n")} = 0 von ${A.name}. Dafür brauchst du einen Punkt von ${A.name} und einen Normalenvektor ${vec("n")}, der senkrecht auf ${A.name} steht.`, ov: [] };
+    if (A.form === "3p") return { text: `Gesucht sind eine Parameterform und eine Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b von ${A.name}. Für die Parameterform brauchst du einen Stützvektor und zwei Richtungsvektoren, für die Koordinatenform einen Normalenvektor ${vec("n")}.`, ov: [] };
     return { text: `Gesucht ist eine Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b von ${A.name}. Dafür brauchst du einen Normalenvektor ${vec("n")}, der senkrecht auf ${A.name} steht.`, ov: [] };
   }
   if (!B) return null;
@@ -1941,11 +2189,11 @@ function goalFor(A0, B0, has = () => true) {
   }
   return null;
 }
-const CHK_TAGS = { len: ["len"], vs: ["add"], vd: ["add"], gl: ["line"], kf: ["koord"], tr0: ["spur"], tr1: ["spur"], tr2: ["spur"], gs: ["mirror"], sl: ["s"], d: ["dist"], M: ["mid"], Ps: ["mirror"], S: ["S", "mirror"], F: ["dist", "mirror"], alpha: ["angle"], sp: ["sp"], cr: ["cross"], Q: ["find"], tm: ["move"], dm: ["move"] };
+const CHK_TAGS = { len: ["len"], vs: ["add"], vd: ["add"], gl: ["line"], kf: ["koord"], pf: ["toparam"], nf: ["tonormal"], tr0: ["spur"], tr1: ["spur"], tr2: ["spur"], gs: ["mirror"], sl: ["s"], d: ["dist"], M: ["mid"], Ps: ["mirror"], S: ["S", "mirror"], F: ["dist", "mirror"], alpha: ["angle"], sp: ["sp"], cr: ["cross"], Q: ["find"], tm: ["move"], dm: ["move"] };
 function analyze(A, B, taskId, taskText, wayId) {
   const tasks = (() => { try { return A ? tasksFor(A, B) : []; } catch (e) { return []; } })();
   const task = tasks.find(t => t.id === taskId) || tasks[0] || { id: "", tags: [], text: "" };
-  const has = (...t) => t.some(x => task.tags.includes(x));
+  const has = (...t) => t.some(x => task.tags.includes(x) || x === task.id);
   const res = analyzeCore(A, B, has);
   if (res.msg) return res;
   const keep = o => !o.tags || has(...o.tags);
@@ -1959,8 +2207,17 @@ function analyze(A, B, taskId, taskText, wayId) {
   const keepWay = o => !o.way || o.way === res.way;
   res.steps = res.steps.filter(keepWay); res.hints = res.hints.filter(keepWay);
   if (res.adds) res.adds = res.adds.filter(keep);
+  if (res.lookFor && res.lookFor[res.task.id]) res.look = res.lookFor[res.task.id];
   if (!res.look) res.look = `Zieh am Regler und beobachte, wie sich das Bild verändert. Bei welchem Wert passiert etwas Besonderes?`;
   try { res.best = bestFor(A, B); } catch (e) { res.best = null; }
+  /* Beste Ansicht nur, wenn sie zur gestellten Frage passt */
+  if (res.best) {
+    const id = res.task.id, n = res.best.note, ang = /Schnittwinkel|Winkel zwischen/.test(n);
+    const ok = id === "area" || id === "vol" || (id === "angle" && ang) || (["dist", "both", "mirror"].includes(id) && !ang) || ((id === "sp" || id === "add") && A.type === "vector");
+    if (!ok) res.best = null;
+    else if (id === "add") res.best = Object.assign({}, res.best, { note: "Blick senkrecht auf beide Vektoren: So siehst du, wie sich die Pfeile zu u + v und u − v zusammensetzen." });
+    else if (id === "sp") res.best = Object.assign({}, res.best, { note: "Blick senkrecht auf beide Vektoren: Ob sie senkrecht aufeinander stehen, siehst du unverzerrt." });
+  }
   try { res.goal = goalFor(A, B, has); } catch (e) { res.goal = null; }
   try { res.rel = has("move", "find", "schar") ? null : relFor(A, B); } catch (e) { res.rel = null; }
   try {
@@ -1998,12 +2255,10 @@ function analyzeCore(A, B, has = () => true) {
 }
 function info(o) {
   switch (o.type) {
-    case "point": return `Punkt · Ortsvektor ${fmtT(o.pos)}`;
-    case "vector": return `Vektor ${fmtT(o.v)} · Länge ${fmtLen(len(o.v))}`;
-    case "line": return `Gerade · Stützpunkt ${fmtT(o.p)} · Richtungsvektor ${fmtT(o.u)}`;
-    case "plane": return o.form === "koord"
-      ? `Ebene · Normalenvektor ${fmtT(o.n)} · Parameterform: ${vec("x")} = ${fmtT(o.p)} + r·${fmtT(o.u)} + s·${fmtT(o.v)}`
-      : `Ebene · Koordinatenform: ${coordStr(o.n, o.d)}`;
+    case "point": return `Punkt`;
+    case "vector": return `Vektor · Länge ${fmtLen(len(o.v))}`;
+    case "line": return `Gerade`;
+    case "plane": return `Ebene (${{ koord: "Koordinatenform", param: "Parameterform", normal: "Normalenform", "3p": "durch drei Punkte" }[o.form] || "Ebene"})`;
     case "param": return `Scharparameter = ${numSrc(o.value).replace(".", ",").replace("-", MINUS)} · Zieh am Regler.`;
     case "segment": return `Strecke · Länge ${fmtLen(len(sub(o.b, o.a)))}`;
     case "poly": {
@@ -2027,6 +2282,7 @@ const EXAMPLES = [
   { group: "Geraden und Ebenen", name: "Ebene durch drei Punkte", rows: ["A(1|0|2)", "B(3|1|2)", "C(2|-1|4)", "E = Ebene(A,B,C)"], sel: ["E", ""], task: "koord" },
   { group: "Geraden und Ebenen", name: "Parameterform → Koordinatenform", rows: ["E: x = (1|2|1) + r*(2|1|1) + s*(0|3|-1)"], sel: ["E", ""], task: "koord" },
   { group: "Geraden und Ebenen", name: "Normalenform → Koordinatenform", rows: ["E: [x - (2|1|3)] * (1|-2|2) = 0"], sel: ["E", ""], task: "koord" },
+  { group: "Geraden und Ebenen", name: "Koordinatenform → Parameterform", rows: ["E: 2x1 - x2 + 2x3 = 6"], sel: ["E", ""], task: "toparam" },
   { group: "Geraden und Ebenen", name: "Ebene zeichnen: Spurpunkte", rows: ["E: 3x1 + 2x2 + 4x3 = 12"], sel: ["E", ""], task: "spur" },
   { group: "Geraden und Ebenen", name: "Punktprobe: Punkt auf Gerade", rows: ["P(5|0|1)", "g: x = (1|2|-1) + t*(2|-1|1)"], sel: ["P", "g"], task: "lage" },
   { group: "Geraden und Ebenen", name: "Punktprobe: Punkt in Ebene", rows: ["E: 2x1 + x2 - x3 = 4", "P(1|3|1)"], sel: ["P", "E"], task: "lage" },
@@ -2092,7 +2348,7 @@ const HELP = [
   ["Scharparameter mit Regler", "a = 2"],
   ["Ebenenschar mit Parameter a", "E_a: a*x1 + x2 + x3 = 4"],
 ];
-const SYMS = [["|", "|"], ["( | | )", "(||)", 1], ["(", "("], [")", ")"], ["+", "+"], ["−", "-"], ["·", "*"], ["=", "="], [":", ":"], ["x =", "x = "], ["t", "t"], ["r", "r"], ["s", "s"], ["x₁", "x1"], ["x₂", "x2"], ["x₃", "x3"]];
+const SYMS = [["|", "|"], ["( | | )", "(||)", 1], ["(", "("], [")", ")"], ["+", "+"], ["−", "-"], ["·", "*"], ["/", "/"], ["√", "√("], ["=", "="], [":", ":"], ["x =", "x = "], ["t", "t"], ["r", "r"], ["s", "s"], ["x₁", "x1"], ["x₂", "x2"], ["x₃", "x3"]];
 const STORE = "vektor3d.v1";
 const state = { rows: [], objs: [], env: {}, R: 5, rangeMode: "auto", selA: "", selB: "", overlays: [],
   opts: { grid: true, helpers: true, coords: true, stuetz: true, support: true, traces: false, motion: false }, time: 0 };
@@ -2129,6 +2385,8 @@ function load() {
   } catch (e) { return false; }
 }
 function loadExample(ex) {
+  curEx = ex.group ? ex : null;
+  if (guide) { guide = null; guideEl.hidden = true; guideEl.innerHTML = ""; }
   if (state.opts.motion) setMotion(false);
   objBox.open = !ex.rows.length;
   pendingTask = { key: (ex.sel[0] || "") + "|" + (ex.sel[1] || ""), id: ex.task || null, text: ex.text || null };
@@ -2261,20 +2519,22 @@ function stageOverlays() {
   if (!r || r.msg) return [];
   const g = r.goal ? r.goal.ov.map(o => Object.assign({}, o, { goal: true })) : [];
   if (learn.stage === "goal") return g;
-  if (learn.stage === "hint") return g.concat(r.hints.slice(0, learn.hints).flatMap(h => h.ov));
-  if (learn.stage === "solve") return r.steps.slice(0, learn.step + 1).flatMap(s => s.ov);
+  const old = o => Object.assign({}, o, { prev: true });
+  if (learn.stage === "hint") return g.concat(r.hints.slice(0, Math.max(0, learn.hints - 1)).flatMap(h => h.ov.map(old)), learn.hints ? r.hints[learn.hints - 1].ov : []);
+  if (learn.stage === "solve") return r.steps.slice(0, learn.step).flatMap(s => s.ov.map(old)).concat(r.steps[learn.step] ? r.steps[learn.step].ov : []);
   return r.lookOv || [];
 }
 function runAnalysis() {
   const A = state.env[state.selA], B = state.env[state.selB];
   const key = state.selA + "|" + state.selB;
   if (key !== learn.key) {
-    learn.key = key; learn.way = null; learn.motionAuto = false; learn.bestShown = false; learn.guess = null; learn.guessFb = null; learn.answers = {}; learn.stage = "look"; learn.hints = 0; learn.step = 0;
+    learn.key = key; learn.way = null; learn.motionAuto = false; learn.bestShown = false; learn.guess = null; learn.guessFb = null; learn.answers = {}; learn.stage = "solve"; learn.hints = 0; learn.step = 0;
     const pt = pendingTask && pendingTask.key === key ? pendingTask : null;
     learn.task = pt ? pt.id : null; learn.taskText = pt ? pt.text : null;
   }
   pendingTask = null;
   learn.res = null;
+  if (guide && guide.rows.some(r => !r.src || r.err || r.gdeg)) { state.overlays = []; const dg = guide.rows.find(r => r.src && !r.err && r.gdeg); resultEl.innerHTML = `<p class="hint">${dg ? esc(dg.gdeg) + " Danach siehst du hier die Lösung." : "Trag oben die Zahlen deiner Aufgabe ein. Sobald alles da ist, siehst du hier die Lösung Schritt für Schritt."}</p>`; return; }
   if (!A) { state.overlays = []; resultEl.innerHTML = state.objs.some(o => o.type !== "param") ? `<p class="hint">Wähle oben ein oder zwei Objekte aus, zum Beispiel eine Gerade und eine Ebene. Dann geht es in vier Stufen weiter: ansehen, Gesuchtes erkennen, Tipps, Lösung Schritt für Schritt im Bild.</p>`
     : `<p class="hint">Lade oben eine Beispielaufgabe oder gib unten bei „Objekte eingeben“ die Punkte, Geraden und Ebenen deiner Aufgabe ein.</p>`; return; }
   let res;
@@ -2285,6 +2545,30 @@ function runAnalysis() {
   learn.hints = Math.min(learn.hints, res.hints.length);
   learn.step = Math.min(learn.step, Math.max(0, res.steps.length - 1));
   renderLearn();
+}
+
+/* „Gegeben“: die Objekte der Aufgabe mit ihren Werten, damit die Aufgabe für sich allein lesbar ist */
+function givenItems(A, B, text = "") {
+  const out = [], seen = new Set(), env = state.env;
+  const prettySrc = src => esc(src).replace(/\*/g, "·").replace(/x_?([123])/g, (m, d) => "x" + "₁₂₃"[d - 1]).replace(/-/g, MINUS).replace(/x\s*=/, vec("x") + " =");
+  const add1 = o => {
+    if (!o || seen.has(o.name)) return; seen.add(o.name);
+    if (o.vnames) o.vnames.forEach(n => add1(env[String(n).trim()]));
+    let t = null;
+    if (o.schar && o.row) t = prettySrc(o.row.src);
+    else if (o.type === "point") t = `${esc(o.name)}(${o.pos.map(fmt).join(" | ")})`;
+    else if (o.type === "vector") t = `${vec(esc(o.name))} = ${colV(o.v)}`;
+    else if (o.type === "line") t = `${esc(o.name)}: ${vec("x")} = ${colV(o.p)} + ${o.param || "t"} · ${colV(o.u)}`;
+    else if (o.type === "plane") t = o.form === "3p" && o.vnames ? `${esc(o.name)} ist die Ebene durch ${o.vnames.map(esc).join(", ").replace(/, ([^,]*)$/, " und $1")}`
+      : o.form === "param" ? `${esc(o.name)}: ${vec("x")} = ${colV(o.p)} + r · ${colV(o.u)} + s · ${colV(o.v)}`
+      : o.form === "normal" ? `${esc(o.name)}: [${vec("x")} ${MINUS} ${colV(o.p)}] · ${colV(o.n)} = 0`
+      : `${esc(o.name)}: ${coordStr(o.n, o.d)}`;
+    if (t) out.push(t);
+  };
+  if (/Pyramide/.test(text)) state.objs.filter(o => o.type === "point").forEach(add1);
+  add1(A); add1(B);
+  for (const o of state.objs) if (o.type === "param" && out.some(t => t.includes(o.name))) out.unshift(`${esc(o.name)} = ${numSrc(o.value).replace(".", ",")} (Regler)`);
+  return out;
 }
 function renderLearn() {
   const r = learn.res;
@@ -2319,16 +2603,36 @@ function renderLearn() {
   }
   if (learn.stage !== "look") body += checksHtml(r);
   const skp = IN_WEBAPP && (learn.stage === "hint" || learn.stage === "solve") ? procFor(r, state.env[state.selA], state.env[state.selB]) : null;
+  if (learn.stage === "hint" || learn.stage === "solve") { try { body += descrHtml(r); } catch (e) {} }
   if (skp) body += `<a class="v3link" href="${SKIZZEN_URL}#${skp}" target="_blank" rel="noopener">Verfahren in Skizzen ansehen ↗</a>`;
   if (r.best && learn.stage !== "look") body += `<div class="bestbox"><button type="button" class="ghost" data-best="1">Beste Ansicht zeigen</button>${learn.bestShown ? `<p class="hint">${r.best.note}</p>` : ""}</div>`;
   const TL = { len: "Länge", add: "Addieren", line: "Gerade aufstellen", koord: "Koordinatenform", spur: "Spurpunkte", both: "Abstand und Mittelpunkt", dist: "Abstand", mid: "Mittelpunkt", mirror: "Spiegeln", find: "Punkt bestimmen", move: "Bewegung", sp: "Skalarprodukt", cross: "Vektorprodukt", lage: r.tasks && r.tasks.some(t => t.id === "lage" && !t.tags.length && /Prüfen/.test(t.text)) ? "Punktprobe" : "Lage", angle: "Schnittwinkel" };
-  const others = (r.tasks || []).length > 1 ? `<details class="taskpick"><summary>Andere Aufgabe zu diesen Objekten</summary><div class="chips">${r.tasks.map(t => `<button type="button" data-task="${t.id}" aria-pressed="${t.id === r.task.id && !learn.taskText}">${t.label || TL[t.id] || t.id}</button>`).join("")}</div></details>` : "";
-  const taskBox = r.task && r.task.text ? `<div class="taskbox"><span class="pill">Aufgabe</span><p>${r.task.text}</p>${others}</div>` : `<div class="topic"><span class="pill">${r.title}</span></div>`;
+  const others = (r.tasks || []).length > 1 ? `<details class="taskpick"${!curEx && !guide ? " open" : ""}><summary>${!curEx && !guide ? "Was willst du berechnen?" : "Andere Aufgabe zu diesen Objekten"}</summary><div class="chips">${r.tasks.map(t => `<button type="button" data-task="${t.id}" aria-pressed="${t.id === r.task.id && !learn.taskText}">${t.label || TL[t.id] || t.id}</button>`).join("")}</div></details>` : "";
+  let given = []; try { given = givenItems(state.env[state.selA], state.env[state.selB], r.task && r.task.text || ""); } catch (e) { given = []; }
+  const taskBox = r.task && r.task.text ? `<div class="taskbox"><span class="pill">Aufgabe</span>${given.length ? `<div class="given"><b>Gegeben:</b>${given.map(t => `<div class="gi">${t}</div>`).join("")}</div>` : ""}<p>${r.task.text}</p>${!guide && curEx && procOfEx(curEx) ? `<button type="button" class="newnum" data-new-ex="1">Neue Zahlen zu dieser Aufgabe</button>` : ""}${others}</div>` : `<div class="topic"><span class="pill">${r.title}</span></div>`;
   resultEl.innerHTML = `${taskBox}
-    <div class="stages" role="tablist" aria-label="Stufe">${tab("look", "1 Ansehen")}${tab("goal", "2 Gesucht")}${tab("hint", "3 Tipps")}${tab("solve", "4 Lösung")}</div>
+    <div class="stages" role="tablist" aria-label="Stufe">${tab("solve", "Lösung")}<span class="st-sep">Selbst probieren:</span>${tab("look", "Ansehen")}${tab("goal", "Gesucht")}${tab("hint", "Tipps")}</div>
     <div class="stage-body">${body}</div>`;
   rebuildScene();
 }
+function procOfEx(ex) { for (const pr of PROCS) { const i = pr.exs.findIndex(c => c.ex === ex); if (i >= 0) return { pr, i }; } return null; }
+let ckFocus = null;
+resultEl.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("descr")) learn.descrOpen = e.target.open; }, true);
+resultEl.addEventListener("click", e => {
+  if (!e.target.closest("[data-new-ex]")) return;
+  e.stopPropagation();
+  const f = curEx && procOfEx(curEx); if (!f) return;
+  startGuide(f.pr, f.i, true); guideNew();
+}, true);
+resultEl.addEventListener("focusin", e => { if (e.target.matches("[data-chk]")) ckFocus = e.target; });
+resultEl.addEventListener("pointerdown", e => { if (e.target.closest("[data-ck-key]")) e.preventDefault(); });
+resultEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-ck-key]"); if (!b) return;
+  e.stopPropagation();
+  let i = ckFocus && document.body.contains(ckFocus) ? ckFocus : resultEl.querySelector("[data-chk]"); if (!i) return;
+  const k = b.dataset.ckKey === "−" ? "-" : b.dataset.ckKey, s0 = i.selectionStart ?? i.value.length, s1 = i.selectionEnd ?? s0;
+  i.setRangeText(k, s0, s1, "end"); i.focus(); i.dispatchEvent(new Event("input", { bubbles: true }));
+}, true);
 resultEl.addEventListener("input", e => {
   const i = e.target.closest("[data-chk]");
   if (i) learn.answers[i.dataset.chk] = Object.assign(learn.answers[i.dataset.chk] || {}, { text: i.value });
@@ -2345,7 +2649,7 @@ resultEl.addEventListener("click", e => {
   else if (b.dataset.best) { setBest(learn.res.best); learn.bestShown = true; }
   else if (b.dataset.task) {
     if (learn.motionAuto && state.opts.motion) setMotion(false);
-    learn.task = b.dataset.task; learn.taskText = null; learn.way = null; learn.motionAuto = false; learn.stage = "look"; learn.hints = 0; learn.step = 0; learn.answers = {}; learn.guess = null; learn.guessFb = null;
+    learn.task = b.dataset.task; learn.taskText = null; learn.way = null; learn.motionAuto = false; learn.stage = "solve"; learn.hints = 0; learn.step = 0; learn.answers = {}; learn.guess = null; learn.guessFb = null;
     runAnalysis(); rebuildScene(); save(); return;
   }
   else if (b.dataset.guess !== undefined) { learn.guess = Number(b.dataset.guess); learn.guessFb = null; }
@@ -2394,10 +2698,87 @@ function procFor(r, A0, B0) {
   };
   if (k === "plane") {
     if (t === "koord") return A.form === "normal" ? "ebg" : w === "lgs" ? "pk2" : "pk1";
+    if (t === "toparam" || t === "tonormal") return "ebg";
     if (t === "spur") { const K = planeKF(A), z = K.n.filter(c => Math.abs(c) > 1e-12).length; return Math.abs(K.d) < 1e-12 ? "ez4" : ["", "ez3", "ez2", "ez1"][z]; }
   }
   if (k === "line-line") return { lage: ["lgg3", "lgg2", "lgg1", "lgg4"][rv] || "lgg3", angle: "wgg", dist: isZero(cross(A.u, B.u)) ? "pg" : w === "lot" ? "ws" : "wsh" }[t] || null;
   return (M[k] || {})[t] || null;
+}
+/* ================= Verfahren in Worten (Abi: „Beschreiben Sie ein Verfahren …“) ================= */
+const DESCR = {
+  lv: ["Man bildet den Verbindungsvektor der beiden Punkte: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.", "Der Abstand ist die Länge dieses Vektors: Wurzel aus der Summe der Quadrate seiner Koordinaten."],
+  len: ["Man quadriert die drei Koordinaten des Vektors und addiert sie.", "Die Länge ist die Wurzel aus dieser Summe (Satz des Pythagoras im Raum)."],
+  mp: ["Der Abstand ist die Länge des Verbindungsvektors der beiden Punkte.", "Den Mittelpunkt erhält man, indem man jeweils den Mittelwert der Koordinaten bildet: OM⃗ = ½ · (OA⃗ + OB⃗)."],
+  gz: ["Als Stützvektor nimmt man den Ortsvektor eines der beiden Punkte.", "Als Richtungsvektor nimmt man den Verbindungsvektor der beiden Punkte.", "Stützvektor und Richtungsvektor setzt man in x⃗ = p⃗ + t · u⃗ ein."],
+  va: ["Man addiert bzw. subtrahiert die Vektoren Koordinate für Koordinate.", "Im Bild hängt man den zweiten Vektor an die Spitze des ersten; für die Differenz nimmt man den Gegenvektor."],
+  skp: ["Man berechnet das Skalarprodukt: Koordinaten paarweise multiplizieren und addieren.", "Ist das Skalarprodukt 0, stehen die Vektoren senkrecht aufeinander (orthogonal), sonst nicht."],
+  vp: ["Man berechnet das Vektorprodukt mit dem Kreuzschema („über Kreuz“ multiplizieren und subtrahieren).", "Das Ergebnis steht senkrecht auf beiden Vektoren. Zur Probe bildet man die Skalarprodukte mit beiden Vektoren; sie müssen 0 sein."],
+  wv: ["Man berechnet das Skalarprodukt der beiden Vektoren und ihre Längen.", "Man setzt in cos α = (u⃗ · v⃗) / (|u⃗| · |v⃗|) ein und bestimmt α mit dem Taschenrechner."],
+  pp1: ["Man setzt den Punkt für x⃗ in die Geradengleichung ein.", "Man löst jede der drei Zeilen nach dem Parameter auf.", "Ergibt sich in allen Zeilen derselbe Wert, liegt der Punkt auf der Geraden, sonst nicht."],
+  pp2: ["Man setzt die Koordinaten des Punktes in die Koordinatenform der Ebene ein.", "Ist die Gleichung erfüllt, liegt der Punkt in der Ebene, sonst nicht."],
+  ebg: ["Man multipliziert die Normalenform aus: n⃗ · x⃗ = n⃗ · p⃗.", "Die Koordinaten von n⃗ sind die Koeffizienten vor x₁, x₂, x₃; n⃗ · p⃗ ist die rechte Seite."],
+  pk1: ["Man bestimmt einen Normalenvektor als Vektorprodukt der beiden Richtungsvektoren (bei drei Punkten: zwei Verbindungsvektoren).", "Die Koordinaten des Normalenvektors sind die Koeffizienten der Koordinatenform.", "Die rechte Seite erhält man durch Einsetzen eines Punktes der Ebene."],
+  pk2: ["Man sucht einen Normalenvektor n⃗, dessen Skalarprodukt mit beiden Richtungsvektoren 0 ist (LGS).", "Eine Koordinate von n⃗ wählt man frei, die anderen bestimmt man aus dem LGS.", "Die rechte Seite erhält man durch Einsetzen eines Punktes der Ebene."],
+  ez1: ["Für die Spurpunkte setzt man jeweils zwei Koordinaten 0 und löst nach der dritten auf.", "Man trägt die Spurpunkte auf den Achsen ein und verbindet sie zu einem Dreieck."],
+  ez2: ["Man bestimmt die beiden Spurpunkte (zwei Koordinaten 0 setzen).", "Die Ebene ist parallel zu der Achse, deren Variable fehlt. Man zeichnet durch die Spurpunkte Parallelen zu dieser Achse."],
+  ez3: ["Man bestimmt den einen Spurpunkt.", "Die Ebene ist parallel zu den beiden Achsen, deren Variablen fehlen."],
+  ez4: ["Die rechte Seite ist 0, also geht die Ebene durch den Ursprung.", "Man bestimmt die Spurgeraden in den Koordinatenebenen (jeweils eine Koordinate 0 setzen)."],
+  lgg: ["Man prüft, ob die Richtungsvektoren Vielfache voneinander sind.", "Wenn ja: Punktprobe mit dem Stützpunkt der einen Geraden in der anderen. Liegt er darauf, sind die Geraden identisch, sonst echt parallel.", "Wenn nein: Man setzt die Geradengleichungen gleich und löst das LGS. Hat es eine Lösung, schneiden sich die Geraden (Parameter einsetzen ergibt den Schnittpunkt), sonst sind sie windschief."],
+  lge: ["Man berechnet zuerst n⃗ · u⃗ (Normalenvektor der Ebene, Richtungsvektor der Geraden).", "Ist n⃗ · u⃗ ≠ 0, schneidet die Gerade die Ebene: Man setzt die Zeilen der Geraden in die Koordinatenform ein, löst nach dem Parameter auf und setzt ihn in die Gerade ein.", "Ist n⃗ · u⃗ = 0, macht man eine Punktprobe mit dem Stützpunkt: Liegt er in der Ebene, liegt die Gerade in der Ebene, sonst ist sie echt parallel."],
+  lee: ["Man prüft, ob die Normalenvektoren Vielfache voneinander sind.", "Wenn ja: Punktprobe mit einem Punkt der einen Ebene in der anderen. Erfüllt er die Gleichung, sind die Ebenen identisch, sonst echt parallel.", "Wenn nein: Die Ebenen schneiden sich in einer Geraden."],
+  sg1: ["Die beiden Koordinatenformen bilden ein LGS mit zwei Gleichungen und drei Unbekannten.", "Man setzt eine Koordinate gleich t und löst nach den beiden anderen auf.", "Aus x₁, x₂, x₃ in Abhängigkeit von t liest man Stützvektor und Richtungsvektor der Schnittgeraden ab."],
+  sg2: ["Man bestimmt zwei gemeinsame Punkte der Ebenen: eine Koordinate einmal 0 und einmal 1 setzen und jeweils das LGS lösen.", "Die Schnittgerade geht durch beide Punkte."],
+  sgv: ["Der Richtungsvektor der Schnittgeraden ist das Vektorprodukt der beiden Normalenvektoren.", "Einen gemeinsamen Punkt findet man, indem man eine Koordinate 0 setzt und das LGS löst."],
+  pg: ["Man stellt eine Hilfsebene auf, die durch den Punkt geht und senkrecht zur Geraden steht (Normalenvektor = Richtungsvektor der Geraden).", "Man schneidet die Gerade mit der Hilfsebene. Der Schnittpunkt ist der Lotfußpunkt L.", "Der Abstand ist die Länge des Vektors vom Punkt zu L."],
+  pgs: ["Ein allgemeiner Punkt L der Geraden hängt vom Parameter t ab.", "Der Vektor vom Punkt zu L muss senkrecht auf dem Richtungsvektor stehen: Skalarprodukt = 0 ergibt t und damit L.", "Der Abstand ist die Länge des Vektors vom Punkt zu L."],
+  pe: ["Man stellt die Lotgerade auf: Sie geht durch den Punkt und hat den Normalenvektor der Ebene als Richtungsvektor.", "Man schneidet die Lotgerade mit der Ebene. Der Schnittpunkt ist der Lotfußpunkt L.", "Der Abstand ist die Länge des Vektors vom Punkt zu L."],
+  peh: ["Man bringt die Ebene in Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b.", "Man setzt den Punkt in die Hessesche Normalform ein: d = |a₁r₁ + a₂r₂ + a₃r₃ − b| / √(a₁² + a₂² + a₃²).", "Bei parallelen Objekten nimmt man einen beliebigen Punkt des einen Objekts."],
+  ws: ["Man nimmt allgemeine Punkte G (auf g, Parameter t) und H (auf h, Parameter s).", "Der Vektor GH muss auf beiden Richtungsvektoren senkrecht stehen: zwei Skalarprodukte = 0 ergeben ein LGS für t und s.", "Der Abstand ist die Länge von GH."],
+  wsh: ["Man stellt eine Hilfsebene auf, die g enthält und parallel zu h ist: Normalenvektor = Vektorprodukt der Richtungsvektoren.", "Man berechnet den Abstand eines Punktes von h zu dieser Ebene mit der Hesseschen Normalform. Das ist der Abstand der Geraden."],
+  spe: ["Man stellt die Lotgerade durch den Punkt mit dem Normalenvektor der Ebene als Richtungsvektor auf.", "Man schneidet sie mit der Ebene und erhält den Parameter k (und den Lotfußpunkt L).", "Den Spiegelpunkt erhält man mit dem doppelten Parameter 2k in der Lotgeraden."],
+  spg: ["Man bestimmt den Lotfußpunkt L des Punktes auf der Geraden (z. B. mit einer Hilfsebene senkrecht zur Geraden).", "Den Spiegelpunkt erhält man, indem man vom Punkt aus zweimal den Vektor zu L abträgt."],
+  gse: ["Man bestimmt den Schnittpunkt S von Gerade und Ebene; er bleibt beim Spiegeln fest.", "Man spiegelt einen weiteren Punkt der Geraden (z. B. den Stützpunkt) an der Ebene.", "Die Spiegelgerade geht durch S und den gespiegelten Punkt."],
+  gpe: ["Die Gerade ist parallel zur Ebene (n⃗ · u⃗ = 0).", "Man spiegelt den Stützpunkt an der Ebene (Lotgerade, doppelter Parameter).", "Die Spiegelgerade geht durch den gespiegelten Punkt und hat denselben Richtungsvektor."],
+  wgg: ["Man nimmt die Richtungsvektoren der beiden Geraden.", "Man setzt in cos α = |u⃗ · v⃗| / (|u⃗| · |v⃗|) ein. Der Betrag sorgt dafür, dass α höchstens 90° ist."],
+  wge: ["Man nimmt den Richtungsvektor der Geraden und den Normalenvektor der Ebene.", "Man setzt in sin α = |n⃗ · u⃗| / (|n⃗| · |u⃗|) ein. Sinus, weil n⃗ senkrecht auf der Ebene steht."],
+  wee: ["Man nimmt die Normalenvektoren der beiden Ebenen.", "Man setzt in cos α = |n⃗₁ · n⃗₂| / (|n⃗₁| · |n⃗₂|) ein."],
+  vpf1: ["Man prüft, dass ABCD ein Parallelogramm ist (gleiche gegenüberliegende Seitenvektoren).", "Man bildet zwei Seitenvektoren von einem Eckpunkt aus und berechnet ihr Vektorprodukt.", "Der Flächeninhalt ist die Länge des Vektorprodukts."],
+  vpf2: ["Man bildet zwei Seitenvektoren von einem Eckpunkt aus und berechnet ihr Vektorprodukt.", "Die Länge des Vektorprodukts ist der Flächeninhalt des Parallelogramms; das Dreieck hat die Hälfte davon."],
+  pyr4: ["Man berechnet die Grundfläche G (Länge des Vektorprodukts zweier Seitenvektoren).", "Man bestimmt die Ebene der Grundfläche und den Abstand der Spitze zu dieser Ebene. Das ist die Höhe h.", "Man setzt in V = ⅓ · G · h ein."],
+  pyr3: ["Man berechnet die Grundfläche G (halbe Länge des Vektorprodukts zweier Seitenvektoren).", "Man bestimmt die Höhe h als Abstand der Spitze zur Ebene der Grundfläche.", "Man setzt in V = ⅓ · G · h ein. Kontrolle: V = ⅙ · |(AB⃗ × AC⃗) · AS⃗|."],
+  tonormal_koord: ["Die Koeffizienten vor x₁, x₂, x₃ sind die Koordinaten des Normalenvektors n⃗.", "Man bestimmt einen Punkt P der Ebene: zwei Koordinaten frei wählen, die dritte aus der Koordinatenform berechnen.", "Normalenform: [x⃗ − p⃗] · n⃗ = 0 mit dem Ortsvektor p⃗ von P."],
+  tonormal_param: ["Man berechnet einen Normalenvektor n⃗ als Vektorprodukt der beiden Richtungsvektoren.", "Den Stützvektor p⃗ übernimmt man aus der Parameterform.", "Normalenform: [x⃗ − p⃗] · n⃗ = 0."],
+  toparam_koord: ["Man bestimmt drei Punkte A, B, C der Ebene, die nicht auf einer Geraden liegen: jeweils zwei Koordinaten wählen, die dritte aus der Koordinatenform berechnen.", "Richtungsvektoren sind die Verbindungsvektoren AB⃗ und AC⃗ (Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt).", "Parameterform: x⃗ = OA⃗ + r · AB⃗ + s · AC⃗."],
+  toparam_normal: ["Man multipliziert die Normalenform aus und erhält die Koordinatenform.", "Man bestimmt drei Punkte A, B, C der Ebene, die nicht auf einer Geraden liegen (z. B. A = Stützpunkt, B und C durch Einsetzen in die Koordinatenform).", "Mit AB⃗ und AC⃗ als Richtungsvektoren: x⃗ = OA⃗ + r · AB⃗ + s · AC⃗."],
+  pgpar: ["Die Geraden sind parallel. Man nimmt den Stützpunkt der einen Geraden.", "Man berechnet seinen Abstand zur anderen Geraden: Hilfsebene senkrecht zur Geraden durch den Punkt, mit der Geraden schneiden ergibt den Lotfußpunkt L.", "Der Abstand ist die Länge des Vektors vom Punkt zu L."],
+  find: ["Man beschreibt einen allgemeinen Punkt der Geraden mit dem Parameter t.", "Man stellt den Abstand dieses Punktes in Abhängigkeit von t auf und setzt ihn gleich dem vorgegebenen Wert.", "Man löst die Gleichung (meist zwei Lösungen) und setzt die Werte in die Gerade ein."],
+  move: ["Man bestimmt die Orte beider Flugzeuge zur Zeit t und ihren Verbindungsvektor.", "Der Abstand d(t) ist die Länge dieses Vektors. Er ist minimal, wenn der Term unter der Wurzel minimal ist (Ableitung null oder Scheitelpunkt).", "Man setzt den Zeitpunkt ein und berechnet den kleinsten Abstand."],
+  schar: ["Man stellt die Bedingung mit dem Parameter a auf (z. B. n⃗ · u⃗ = 0 für parallel).", "Man löst nach a auf und prüft das Ergebnis, z. B. mit einer Punktprobe."],
+};
+function descrKey(r, A, B) {
+  if (!r || !r.task) return null;
+  const t = r.task.id;
+  if (t === "find" || t === "move" || t === "schar") return t;
+  if (t === "toparam" || t === "tonormal") return t + "_" + (A.form === "3p" ? "param" : A.form);
+  if (t === "len") return "len";
+  const pk = A && B ? [A.type, B.type].sort().join("-") : "";
+  const rv0 = ["line-line", "line-plane", "plane-plane"].includes(pk) ? (relFor(A, B) || {}).val : -1;
+  if (t === "dist" && ((pk === "line-line" && (rv0 === 0 || rv0 === 2)) || ((pk === "line-plane" || pk === "plane-plane") && rv0 !== 1))) return null;
+  if (t === "mirror" && pk === "line-plane" && rv0 === 2) return null;
+  let id = null; try { id = procFor(r, A, B); } catch (e) { id = null; }
+  if (!id) return null;
+  if (/^lgg/.test(id)) return "lgg"; if (/^lge/.test(id)) return "lge";
+  if (/^lee/.test(id) || /^sg/.test(id)) { const rv = (relFor(A, B) || {}).val; return rv === 0 ? (r.way === "elias" ? "sg2" : r.way === "vp" ? "sgv" : "sg1") : "lee"; }
+  if (id === "pg" && r.way === "skal") return "pgs";
+  if (id === "pg" && A && B && A.type === "line" && B.type === "line") return "pgpar";
+  if (id === "ebg") return "ebg";
+  return DESCR[id] ? id : null;
+}
+function descrHtml(r) {
+  const k = descrKey(r, state.env[state.selA], state.env[state.selB]); if (!k) return "";
+  let items = DESCR[k];
+  if (k === "lee" || (k.startsWith("sg") && r.task.id === "lage")) items = DESCR.lee.concat(k === "lee" ? [] : ["Für die Schnittgerade: " + DESCR[k][0]].concat(DESCR[k].slice(1)));
+  return `<details class="descr"${learn.descrOpen ? " open" : ""}><summary>Verfahren in Worten <span>(Abi: „Beschreiben Sie …“)</span></summary><p class="hint">So kannst du das Verfahren ohne Zahlen beschreiben:</p><ol>${items.map(x => `<li>${x}</li>`).join("")}</ol></details>`;
 }
 /* ================= Vermuten und eigenes Ergebnis prüfen ================= */
 function relFor(A, B) {
@@ -2447,6 +2828,8 @@ function checksFor(A, B, has = () => false) {
   if (!B && A.type === "plane") {
     const K = planeKF(A);
     out.push({ key: "kf", label: "Koordinatenform", type: "plane", val: K, alts: [] });
+    out.push({ key: "pf", label: "Parameterform", type: "plane", form: "param", val: K, alts: [] });
+    out.push({ key: "nf", label: "Normalenform", type: "plane", form: "normal", val: K, alts: [] });
     if (Math.abs(K.d) > 1e-12) K.n.forEach((c, i) => { if (Math.abs(c) > 1e-12) { const q = [0, 0, 0]; q[i] = K.d / c; pt("tr" + i, `Spurpunkt S${IDX[i]} auf der x${IDX[i]}-Achse`, q); } });
     return out;
   }
@@ -2538,7 +2921,7 @@ function parseAnswer(text, type) {
   if (type === "line" || type === "plane") {
     let o;
     try { o = parseLine(t, {}); } catch (e) { o = null; }
-    if (!o || o.type !== type) throw new Error(type === "line" ? "Bitte eine Geradengleichung eintippen, z. B. x = (1|2|3) + t*(4|5|6)." : "Bitte eine Koordinatenform eintippen, z. B. 2x1 + 3x2 - x3 = 6.");
+    if (!o || o.type !== type) throw new Error(type === "line" ? "Bitte eine Geradengleichung eintippen, z. B. x = (1|2|3) + t*(4|5|6)." : "Bitte eine Ebenengleichung eintippen, z. B. 2x1 + 3x2 - x3 = 6.");
     return o;
   }
   if (type === "num") {
@@ -2567,9 +2950,10 @@ function judge(chk, text) {
   if (chk.type === "plane") {
     const K = chk.val, par0 = len(cross(x.n, K.n)) <= 1e-6 * len(x.n) * len(K.n);
     const k = K.n.findIndex(c => Math.abs(c) > 1e-12), p0 = [0, 0, 0]; p0[k] = K.d / K.n[k];
-    if (par0 && Math.abs(dot(x.n, p0) - x.d) <= 1e-6 * Math.max(1, Math.abs(x.d))) return { ok: true, msg: "Stimmt! (Jedes Vielfache der Gleichung ist auch richtig.)" };
-    if (par0) return { ok: false, msg: "Der Normalenvektor stimmt, aber die rechte Seite b nicht. Setze den Stützpunkt noch einmal ein." };
-    return { ok: false, msg: "Der Normalenvektor stimmt noch nicht. Prüfe das Vektorprodukt und mach die Probe n⃗ · u⃗ = 0." };
+    const wantF = chk.form || "koord", FN = { koord: "Koordinatenform", param: "Parameterform", normal: "Normalenform" };
+    if (par0 && Math.abs(dot(x.n, p0) - x.d) <= 1e-6 * Math.max(1, Math.abs(x.d))) return x.form !== wantF && FN[x.form] ? { ok: false, msg: `Die Ebene stimmt, aber gefragt ist die ${FN[wantF]}.` } : { ok: true, msg: wantF === "koord" ? "Stimmt! (Jedes Vielfache der Gleichung ist auch richtig.)" : "Stimmt! (Es gibt viele richtige Gleichungen.)" };
+    if (par0) return { ok: false, msg: wantF === "koord" ? "Der Normalenvektor stimmt, aber die rechte Seite b nicht. Setze den Stützpunkt noch einmal ein." : "Die Richtung stimmt, aber dein Stützpunkt liegt nicht in der Ebene." };
+    return { ok: false, msg: wantF === "param" ? "Deine Richtungsvektoren liegen noch nicht in der Ebene. Prüfe: n⃗ · u⃗ = 0 und n⃗ · v⃗ = 0." : "Der Normalenvektor stimmt noch nicht. Prüfe das Vektorprodukt und mach die Probe n⃗ · u⃗ = 0." };
   }
   if (chk.type === "num") {
     if (Math.abs(x - chk.val) <= NUM_TOL(chk.val)) return { ok: true, msg: "Stimmt!" };
@@ -2597,9 +2981,10 @@ function checksHtml(r) {
   if (!r.checks || !r.checks.length) return "";
   return `<div class="checks"><p class="q"><strong>Dein Ergebnis prüfen</strong></p>
     <p class="hint">Rechne im Heft und tippe nur dein Ergebnis ein. Punkte so: (1|2|3). Zahlen z. B. als 3, 1,41, 20/3 oder √2.${r.checks.some(c => c.type === "line") ? " Geraden so: x = (1|2|3) + t*(4|5|6)." : ""}</p>
+    <div class="g-keys ck-keys" aria-label="Zeichen einfügen">${["−", "/", "√", "|", "(", ")"].map(k => `<button type="button" data-ck-key="${k}">${k}</button>`).join("")}</div>
     ${r.checks.map(c => { const a = learn.answers[c.key] || {}; return `<div class="chk">
       <label for="chk-${c.key}">${c.label}</label>
-      <div class="chk-row"><input id="chk-${c.key}" data-chk="${c.key}" type="text" inputmode="${c.type === "line" || c.type === "plane" ? "text" : "decimal"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(a.text || "")}" placeholder="${c.type === "pt" ? "(…|…|…)" : c.type === "line" ? "x = (…|…|…) + t*(…|…|…)" : c.type === "plane" ? "…x1 + …x2 + …x3 = …" : "Zahl"}"><button type="button" data-chk-go="${c.key}">Prüfen</button></div>
+      <div class="chk-row"><input id="chk-${c.key}" data-chk="${c.key}" type="text" inputmode="${c.type === "line" || c.type === "plane" ? "text" : "decimal"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(a.text || "")}" placeholder="${c.type === "pt" ? "(…|…|…)" : c.type === "line" ? "x = (…|…|…) + t*(…|…|…)" : c.type === "plane" ? (c.form === "param" ? "x = (…|…|…) + r*(…|…|…) + s*(…|…|…)" : c.form === "normal" ? "[x - (…|…|…)] * (…|…|…) = 0" : "…x1 + …x2 + …x3 = …") : "Zahl"}"><button type="button" data-chk-go="${c.key}">Prüfen</button></div>
       ${a.fb ? `<p class="fb ${a.fb.ok ? "ok" : "no"}">${esc(a.fb.msg)}</p>` : ""}</div>`; }).join("")}</div>`;
 }
 
@@ -2620,7 +3005,7 @@ const T = p => new THREE.Vector3(p[1], p[2], p[0]); // Schule (x1|x2|x3) -> thre
 function readTheme() {
   const cs = getComputedStyle(document.documentElement);
   const g = n => cs.getPropertyValue(n).trim() || "#888888";
-  theme = { scene: g("--scene"), axis: g("--axis"), tick: g("--tick"), gridline: g("--gridline"), hi: g("--hi"), goal: g("--goal"), pt: g("--pt"), rv: g("--rv"), ln: [1, 2, 3].map(i => g("--ln" + i)), c: [1, 2, 3, 4, 5, 6].map(i => g("--c" + i)) };
+  theme = { scene: g("--scene"), axis: g("--axis"), tick: g("--tick"), gridline: g("--gridline"), hi: g("--hi"), hiOld: g("--hi-old"), goal: g("--goal"), pt: g("--pt"), rv: g("--rv"), ln: [1, 2, 3].map(i => g("--ln" + i)), c: [1, 2, 3, 4, 5, 6].map(i => g("--c" + i)) };
   scene.background = new THREE.Color(theme.scene);
 }
 const matCache = new Map();
@@ -2827,16 +3212,16 @@ function drawObj(ob, col, R, s) {
   }
 }
 function drawOverlay(ov, R, s, goal = !!ov.goal) {
-  const c = goal ? theme.goal : theme.hi;
-  if (ov.kind === "point") { sphere(ov.p, 0.14 * s, c); if (ov.label) addLabel(ov.p, ov.plain ? esc(ov.label) : ptLabel(ov.label, ov.p), goal ? "goal" : "hi"); }
-  else if (ov.kind === "seg") { if (ov.solid) put(cyl(ov.a, ov.b, (ov.label ? 0.045 : 0.03) * s, c)); else dashed(ov.a, ov.b, c, s, 1); if (ov.label) addLabel(mid(ov.a, ov.b), esc(ov.label), goal ? "goal big" : "hi big"); }
-  else if (ov.kind === "arrow") { const k = ov.obj ? objColor(ov.obj) : c; arrow(ov.a, ov.b, s, k, 1.15); if (ov.label) addLabel(add(ov.a, mul(sub(ov.b, ov.a), 0.6)), ov.label, ov.obj ? "" : goal ? "goal" : "hi", ov.obj ? k : undefined); }
-  else if (ov.kind === "line") { const cl = clipLine(ov.p, ov.u, R); if (state.opts.stuetz && !ov.thin && !isZero(ov.p)) { const k = goal ? c : theme.pt; sphere(ov.p, 0.075 * s, k); arrow([0, 0, 0], ov.p, s, k, 0.8); } if (cl) { if (ov.thin) dashed(cl[0], cl[1], c, s, 0.9); else put(cyl(cl[0], cl[1], 0.04 * s, c)); if (ov.label) addLabel(add(cl[0], mul(sub(cl[1], cl[0]), 0.12)), esc(ov.label), goal ? "goal" : "hi"); } }
+  const c = goal ? theme.goal : ov.prev ? theme.hiOld : theme.hi, HI = ov.prev ? "hi old" : "hi";
+  if (ov.kind === "point") { sphere(ov.p, 0.14 * s, c); if (ov.label) addLabel(ov.p, ov.plain ? esc(ov.label) : ptLabel(ov.label, ov.p), goal ? "goal" : HI); }
+  else if (ov.kind === "seg") { if (ov.solid) put(cyl(ov.a, ov.b, (ov.label ? 0.045 : 0.03) * s, c)); else dashed(ov.a, ov.b, c, s, 1); if (ov.label) addLabel(mid(ov.a, ov.b), esc(ov.label), goal ? "goal big" : HI + " big"); }
+  else if (ov.kind === "arrow") { const k = ov.obj ? objColor(ov.obj) : c; arrow(ov.a, ov.b, s, k, 1.15); if (ov.label) addLabel(add(ov.a, mul(sub(ov.b, ov.a), 0.6)), ov.label, ov.obj ? "" : goal ? "goal" : HI, ov.obj ? k : undefined); }
+  else if (ov.kind === "line") { const cl = clipLine(ov.p, ov.u, R); if (state.opts.stuetz && !ov.thin && !isZero(ov.p)) { const k = goal ? c : theme.pt; sphere(ov.p, 0.075 * s, k); arrow([0, 0, 0], ov.p, s, k, 0.8); } if (cl) { if (ov.thin) dashed(cl[0], cl[1], c, s, 0.9); else put(cyl(cl[0], cl[1], 0.04 * s, c)); if (ov.label) addLabel(add(cl[0], mul(sub(cl[1], cl[0]), 0.12)), esc(ov.label), goal ? "goal" : HI); } }
   else if (ov.kind === "para") { const d = add(ov.b, sub(ov.c, ov.a)); fan([ov.a, ov.b, d, ov.c], c, 0.22); dashed(ov.b, d, c, s, 1); dashed(ov.c, d, c, s, 1); }
-  else if (ov.kind === "plane") { const cp = clipPlane(ov.n, ov.d, R * 0.85); if (cp) { fan(cp.pts, c, 0.18); loop(cp.pts, c); if (ov.label) addLabel(add(cp.c, mul(sub(cp.pts[0], cp.c), 0.7)), esc(ov.label), goal ? "goal big" : "hi big"); } }
-  else if (ov.kind === "text") addLabel(ov.p, ov.label, goal ? "goal big" : "hi big");
+  else if (ov.kind === "plane") { const cp = clipPlane(ov.n, ov.d, R * 0.85); if (cp) { fan(cp.pts, c, 0.18); loop(cp.pts, c); if (ov.label) addLabel(add(cp.c, mul(sub(cp.pts[0], cp.c), 0.7)), esc(ov.label), goal ? "goal big" : HI + " big"); } }
+  else if (ov.kind === "text") addLabel(ov.p, ov.label, goal ? "goal big" : HI + " big");
   else if (ov.kind === "angle3") {
-    const a = 0.42 * R, C = ov.c, cls = goal ? "goal" : "hi", q = 0.11 * R, r = 0.24 * R;
+    const a = 0.42 * R, C = ov.c, cls = goal ? "goal" : HI, q = 0.11 * R, r = 0.24 * R;
     [ov.g, ov.h].forEach((w, i) => {
       put(cyl(sub(C, mul(w, a)), add(C, mul(w, a)), 0.032 * s, c));
       addLabel(add(C, mul(w, a * 1.08)), esc(ov.labels[i]), cls);
@@ -2846,7 +3231,7 @@ function drawOverlay(ov, R, s, goal = !!ov.goal) {
     const cg = Math.max(-1, Math.min(1, dot(ov.g, ov.h))), ang = Math.acos(cg), e2 = (() => { const t = sub(ov.h, mul(ov.g, cg)); return mul(t, 1 / len(t)); })();
     const pt = t => add(C, add(mul(ov.g, r * Math.cos(t)), mul(e2, r * Math.sin(t))));
     for (let i = 0; i < 24; i++) put(cyl(pt(ang * i / 24), pt(ang * (i + 1) / 24), 0.026 * s, c));
-    addLabel(add(C, add(mul(ov.g, 1.45 * r * Math.cos(ang / 2)), mul(e2, 1.45 * r * Math.sin(ang / 2)))), "α", goal ? "goal big" : "hi big");
+    addLabel(add(C, add(mul(ov.g, 1.45 * r * Math.cos(ang / 2)), mul(e2, 1.45 * r * Math.sin(ang / 2)))), "α", goal ? "goal big" : HI + " big");
   }
   else if (ov.kind === "angle") {
     const r = 0.26 * R, C = ov.c, cg = Math.max(-1, Math.min(1, dot(ov.a, ov.b))), ang = Math.acos(cg);
@@ -2854,7 +3239,7 @@ function drawOverlay(ov, R, s, goal = !!ov.goal) {
     const pt = x => add(C, add(mul(ov.a, r * Math.cos(x)), mul(e2, r * Math.sin(x))));
     for (let i = 0; i < 24; i++) put(cyl(pt(ang * i / 24), pt(ang * (i + 1) / 24), 0.03 * s, c));
     fan([C].concat(Array.from({ length: 25 }, (_, i) => pt(ang * i / 24))), c, 0.25);
-    addLabel(add(C, add(mul(ov.a, 1.45 * r * Math.cos(ang / 2)), mul(e2, 1.45 * r * Math.sin(ang / 2)))), "α", goal ? "goal big" : "hi big");
+    addLabel(add(C, add(mul(ov.a, 1.45 * r * Math.cos(ang / 2)), mul(e2, 1.45 * r * Math.sin(ang / 2)))), "α", goal ? "goal big" : HI + " big");
   }
   else if (ov.kind === "right") {
     const a = mul(ov.a, 1 / len(ov.a)); let b = sub(ov.b, mul(a, dot(ov.b, a)));
@@ -2863,7 +3248,7 @@ function drawOverlay(ov, R, s, goal = !!ov.goal) {
     for (let i = 0; i < 10; i++) put(cyl(pt(Math.PI / 2 * i / 10), pt(Math.PI / 2 * (i + 1) / 10), 0.016 * s, c));
     sphere(add(C, mul(add(a, b), r * 0.38)), 0.028 * s, c);
   }
-  else if (ov.kind === "fill") { fan(ov.pts, c, 0.3); if (ov.label) addLabel(mul(ov.pts.reduce(add, [0, 0, 0]), 1 / ov.pts.length), esc(ov.label), goal ? "goal big" : "hi big"); }
+  else if (ov.kind === "fill") { fan(ov.pts, c, 0.3); if (ov.label) addLabel(mul(ov.pts.reduce(add, [0, 0, 0]), 1 / ov.pts.length), esc(ov.label), goal ? "goal big" : HI + " big"); }
 }
 
 /* Kamera und Ansichten */
@@ -2960,7 +3345,7 @@ const TPL = {
   normal: { label: "Ebene: Normalenform", type: "plane", html: n => `${nameIn(n)}${tx("[ " + vec("x") + " −")}${col("p")}${tx("] ·")}${col("n")}${tx("= 0")}`,
     build: v => `${v.name}: [x - (${v.p1}|${v.p2}|${v.p3})] * (${v.n1}|${v.n2}|${v.n3}) = 0` },
   koord: { label: "Ebene: Koordinatenform", type: "plane", html: n => `${nameIn(n)}${box("a1")}${tx("x₁ +")}${box("a2")}${tx("x₂ +")}${box("a3")}${tx("x₃ =")}${box("b")}`,
-    build: v => { const t = [[v.a1, "x1"], [v.a2, "x2"], [v.a3, "x3"]].filter(([a]) => Number(evalExpr(a, {}).v) !== 0).map(([a, x]) => `${a}*${x}`); return `${v.name}: ${t.join(" + ") || "0*x1"} = ${v.b}`.replace(/\+ -/g, "- "); } },
+    build: v => { const t = [[v.a1, "x1"], [v.a2, "x2"], [v.a3, "x3"]].filter(([a]) => Number(evalExpr(a, {}).v) !== 0).map(([a, x]) => `${a === "1" ? "" : a === "-1" ? "-" : a + "*"}${x}`); return `${v.name}: ${t.join(" + ") || "0*x1"} = ${v.b}`.replace(/\+ -/g, "- "); } },
 };
 let tplKind = null, tplFocus = null;
 function openTpl(kind) {
@@ -3027,6 +3412,390 @@ tplEl.addEventListener("click", e => {
   }
 });
 
+/* ================= Themen: Übersicht und geführte Eingabe ================= */
+/* Jede Beispielaufgabe gehört zu einem Verfahren. Gleiche Eingabe (gleiche Objektarten, gleiche Aufgabe) = ein Verfahren mit mehreren Beispielen. */
+TPL.vector = { label: "Vektor", type: "vector", build: v => `${v.name} = (${v.p1}|${v.p2}|${v.p3})` };
+const TOPIC_INFO = {
+  "Grundlagen": "Punkte, Vektoren, Länge, Skalarprodukt, Vektorprodukt",
+  "Geraden und Ebenen": "Gleichungen aufstellen und umformen, Spurpunkte, Punktprobe",
+  "Lagebeziehungen": "Wie liegen Geraden und Ebenen zueinander?",
+  "Abstände": "Punkt, Gerade, Ebene, windschiefe Geraden, Pyramidenhöhe",
+  "Spiegeln": "Punkte und Geraden spiegeln",
+  "Winkel": "Zwischen Vektoren, Geraden und Ebenen",
+  "Flächen und Volumen": "Dreieck, Parallelogramm, Pyramide",
+  "Punkte bestimmen, Scharen, Bewegung": "Punkt mit Bedingung, Bewegung im Raum",
+};
+const PROC_TITLE = {
+  "lage|line,line": "Lage zweier Geraden",
+  "lage|line,plane": "Lage Gerade – Ebene",
+  "lage|plane,plane": "Lage zweier Ebenen",
+  "koord|plane": "Koordinatenform bestimmen",
+  "mirror|line,plane": "Gerade an Ebene spiegeln",
+};
+const SLOT_WORD = { point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene" };
+const PLANE_FORMS = [["koord", "Koordinatenform"], ["param", "Parameterform"], ["normal", "Normalenform"]];
+const NUM = "(-?[0-9.,/]+)";
+function slotOf(src) {
+  let m;
+  const P = (o, k) => ({ [k + "1"]: numSrc(o[0]), [k + "2"]: numSrc(o[1]), [k + "3"]: numSrc(o[2]) });
+  if ((m = src.match(new RegExp(`^([A-Z][A-Za-z0-9_']*)\\(${NUM}\\|${NUM}\\|${NUM}\\)$`)))) return { kind: "point", name: m[1], vals: { p1: m[2], p2: m[3], p3: m[4] } };
+  if ((m = src.match(new RegExp(`^([a-z][A-Za-z0-9_']*) = \\(${NUM}\\|${NUM}\\|${NUM}\\)$`)))) return { kind: "vector", name: m[1], vals: { p1: m[2], p2: m[3], p3: m[4] } };
+  if (/Ebene\(|Vieleck\(|Strecke\(|^a = /.test(src)) return null;
+  let o; try { o = parseLine(src, {}); } catch (e) { return null; }
+  if (o.type === "line" && o.form === "param") return { kind: "line", name: o.name, param: o.param, vals: Object.assign(P(o.p, "p"), P(o.u, "u")) };
+  if (o.type === "plane" && o.form === "param") return { kind: "plane", form: "param", name: o.name, vals: Object.assign(P(o.p, "p"), P(o.u, "u"), P(o.v, "v")) };
+  if (o.type === "plane" && o.form === "normal") return { kind: "plane", form: "normal", name: o.name, vals: Object.assign(P(o.p, "p"), P(o.n, "n")) };
+  if (o.type === "plane") { const m2 = src.match(/:\s*(.*)=\s*(.+)$/), co = { a1: "0", a2: "0", a3: "0" };
+    for (const t of (m2[1].replace(/\s/g, "").replace(/^(?=[^+-])/, "+").match(/[+-][^+-]*/g) || [])) { const q = t.match(/^([+-])([0-9.,/]*)\*?x([123])$/); if (q) co["a" + q[3]] = (q[1] === "-" ? "-" : "") + (q[2] || "1"); }
+    return { kind: "plane", form: "koord", name: o.name, vals: Object.assign(co, { b: m2[2].trim() }) }; }
+  return null;
+}
+const PROCS = [];
+for (const ex of EXAMPLES) {
+  if (!ex.group || ex.task === "schar") continue;
+  const slots = [], fixed = [];
+  for (const r of ex.rows) { const sl = slotOf(r); if (sl) slots.push(sl); else fixed.push(r); }
+  if (slots.length === 2 && slots[1].name === ex.sel[0]) slots.reverse();
+  const kinds = ex.sel.filter(Boolean).map(n => (slots.find(x => x.name === n) || { kind: "obj" }).kind);
+  const conv = ["koord", "toparam", "tonormal"].includes(ex.task) && kinds.join(",") === "plane" && slots.length === 1;
+  const sig = conv ? "conv|plane" : (ex.task || "") + "|" + kinds.join(",") + "|" + slots.map(x => x.kind + x.name).join(",") + "|" + fixed.join(";");
+  let pr = PROCS.find(x => x.sig === sig && x.group === ex.group);
+  if (!pr) { pr = { sig, conv, group: ex.group, title: conv ? "Ebenengleichung umwandeln" : PROC_TITLE[(ex.task || "") + "|" + kinds.join(",")] || ex.name, exs: [] }; PROCS.push(pr); }
+  pr.exs.push({ ex, slots });
+}
+const TOPIC_GROUPS = [...new Set(PROCS.map(x => x.group))];
+/* Farben und Bilder der Rubriken wie in „Verfahren verstehen“ */
+const TCOL = {"Grundlagen":["#e9f1ff","#9fbcf2"],"Geraden und Ebenen":["#e4f6fa","#8fd0de"],"Lagebeziehungen":["#fff9dc","#e9d27a"],"Abstände":["#fff3e2","#f2c58a"],"Spiegeln":["#e6f6ee","#93d3b0"],"Winkel":["#fdecf2","#eeaac3"],"Flächen und Volumen":["#efeefe","#b9b5f0"],"Punkte bestimmen, Scharen, Bewegung":["#eef6e4","#b5d58f"]};
+const TICON = {
+  "Grundlagen":`<svg viewBox="0 0 92 72"><g stroke="#3c4352" stroke-width="2" fill="none"><path d="M30 52V8M30 52H86M30 52L8 68"/></g><path d="M30 52L64 22" stroke="#1f3fbf" stroke-width="4"/><path d="M64 22l-11 2 6 6z" fill="#1f3fbf"/><circle cx="30" cy="52" r="3" fill="#222"/></svg>`,
+  "Abstände":`<svg viewBox="0 0 92 72"><path d="M6 54L30 38H88L64 54Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M48 12V46" stroke="#c026d3" stroke-width="3.5" stroke-dasharray="6 4"/><circle cx="48" cy="12" r="4.5" fill="#222"/><circle cx="48" cy="46" r="3.5" fill="#f57c00"/></svg>`,
+  "Spiegeln":`<svg viewBox="0 0 92 72"><path d="M46 4V68" stroke="#1f3fbf" stroke-width="3"/><path d="M20 36H72" stroke="#f57c00" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="20" cy="36" r="5" fill="#222"/><circle cx="72" cy="36" r="5" fill="#c026d3"/></svg>`,
+  "Winkel":`<svg viewBox="0 0 92 72"><path d="M8 60L86 44" stroke="#1f3fbf" stroke-width="3.5"/><path d="M14 66L74 8" stroke="#2e9e3a" stroke-width="3.5"/><path d="M58 49A16 16 0 0 0 52 30" fill="none" stroke="#c026d3" stroke-width="3.5"/></svg>`,
+  "Geraden und Ebenen":`<svg viewBox="0 0 92 72"><path d="M6 50L30 32H86L62 50Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M10 14L84 62" stroke="#2e9e3a" stroke-width="3.5"/><path d="M28 26l12 8" stroke="#0b6b2e" stroke-width="5"/></svg>`,
+  "Lagebeziehungen":`<svg viewBox="0 0 92 72"><path d="M6 58L86 26" stroke="#1f3fbf" stroke-width="3.5"/><path d="M14 10L70 66" stroke="#2e9e3a" stroke-width="3.5"/><circle cx="44" cy="43" r="5" fill="#c026d3"/></svg>`,
+  "Flächen und Volumen":`<svg viewBox="0 0 92 72"><path d="M10 58L58 64L82 46L34 40Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M48 6L10 58M48 6L58 64M48 6L82 46" stroke="#222" stroke-width="2.2" fill="none"/><path d="M48 6L34 40" stroke="#222" stroke-width="1.6" stroke-dasharray="3 4"/></svg>`,
+  "Punkte bestimmen, Scharen, Bewegung":`<svg viewBox="0 0 92 72"><path d="M6 60L86 14" stroke="#1f3fbf" stroke-width="3.5"/><circle cx="32" cy="45" r="5" fill="#c026d3"/><circle cx="62" cy="28" r="5" fill="#c026d3"/><path d="M40 58h26" stroke="#f57c00" stroke-width="3"/><path d="M66 58l-7-4v8z" fill="#f57c00"/></svg>`,
+};
+
+const topicsEl = document.getElementById("topics"), tpWrap = document.getElementById("tpWrap"), guideEl = document.getElementById("guide");
+function showTopics(group) {
+  topicsEl.hidden = false; topicsEl.scrollTop = 0;
+  const col = g => (TCOL[g] || ["#fff", "#cfe0ff"]);
+  if (!group) {
+    tpWrap.innerHTML = `<div class="tp-head"><h2>Themen</h2><button class="btn" type="button" data-tp-close="1">Schließen</button></div>
+      <p class="tp-sub">Wähle ein Thema und dann ein Verfahren. Du bekommst passende Kästchen für deine Aufgabe und siehst alles sofort in 3D.</p>
+      <div class="tp-grid">${TOPIC_GROUPS.map((g, i) => { const n = PROCS.filter(x => x.group === g).length;
+        return `<button class="tp-tile" type="button" data-tp-group="${i}" style="--tc:${col(g)[0]}"><span class="ic">${TICON[g] || ""}</span><span><span class="ttl">${esc(g)}</span><br><span class="txt">${n} Verfahren</span></span></button>`; }).join("")}</div>`;
+    return;
+  }
+  const list = PROCS.filter(x => x.group === group), [c0, c1] = col(group);
+  tpWrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="tp-back" type="button" data-tp-home="1">← Alle Themen</button><button class="btn" type="button" data-tp-close="1">Schließen</button></div>
+    <div class="tp-ghead"><span class="ic">${TICON[group] || ""}</span><div><h2>${esc(group)}</h2><p>${list.length} Verfahren · ${esc(TOPIC_INFO[group] || "")}</p></div></div>
+    <div class="tp-grid procs" style="--tc:${c0};--tcs:${c1}">${list.map((pr, k) => { const i = PROCS.indexOf(pr), sl = pr.exs[0].slots;
+      const what = sl.map(x => SLOT_WORD[x.kind] + " " + x.name).join(", ");
+      return `<button class="tp-proc" type="button" data-tp-proc="${i}"><span class="chev">›</span><span class="n">${k + 1}</span><span class="ttl">${esc(pr.title)}</span><span class="txt">Eingabe: ${esc(what)}</span>${pr.exs.length > 1 ? `<span class="chip">${pr.exs.length} Fälle</span>` : ""}</button>`; }).join("")}</div>`;
+}
+topicsEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tpClose) { topicsEl.hidden = true; if (topicsFromHome && !guide) homeEl.hidden = false; }
+  else if (b.dataset.tpHome) showTopics();
+  else if (b.dataset.tpGroup) showTopics(TOPIC_GROUPS[Number(b.dataset.tpGroup)]);
+  else if (b.dataset.tpProc) { topicsEl.hidden = true; topicsFromHome = false; startGuide(PROCS[Number(b.dataset.tpProc)]); }
+});
+document.getElementById("topicBtn").addEventListener("click", () => { topicsFromHome = false; showTopics(guide ? guide.pr.group : null); });
+/* Startseite: zwei Wege */
+const homeEl = document.getElementById("home"); let topicsFromHome = false;
+homeEl.addEventListener("click", e => {
+  const b = e.target.closest("[data-home]"); if (!b) return;
+  if (b.dataset.home === "topics") { topicsFromHome = true; showTopics(); requestAnimationFrame(() => { homeEl.hidden = true; }); }
+  else { if (guide) closeGuide(); homeEl.hidden = true; objBox.open = true; window.scrollTo(0, 0); const pn = document.querySelector(".panel"); if (pn) pn.scrollTop = 0; setTimeout(() => { if (typeof onResize === "function") onResize(); }, 50); }
+});
+document.getElementById("homeBtn").addEventListener("click", () => { topicsEl.hidden = true; homeEl.hidden = false; homeEl.scrollTop = 0; });
+
+/* ================= Neue Zahlen: neue Aufgabe zum gleichen Verfahren ================= */
+/* Erzeugt Zahlen in allgemeiner Lage mit demselben Fall wie das Beispiel (z. B. „schneiden sich“) und glatten Ergebnissen. */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rpick = a => a[Math.floor(Math.random() * a.length)];
+function rvec(m) { for (;;) { const v = [ri(-m, m), ri(-m, m), ri(-m, m)]; if (v.every(x => x !== 0)) return v; } }
+function rpt(m = 3) { return [ri(-m, m), ri(-m, m), ri(-m, m)]; }
+const NICE_S = [[1, 2, 2], [2, 1, 2], [2, 2, 1], [2, 3, 6], [3, 2, 6], [6, 2, 3], [2, 6, 3], [3, 6, 2], [6, 3, 2]];
+function niceS() { return rpick(NICE_S).map(x => Math.random() < 0.5 ? -x : x); }
+const NICE_N = [[1, 2, 2], [2, 1, 2], [2, 2, 1], [2, 3, 6], [3, 2, 6], [6, 2, 3], [1, 4, 8], [4, 4, 7], [2, 6, 9], [4, 1, 8], [8, 4, 1]];
+function niceN() { const n = rpick(NICE_N).slice(); return n.map(x => Math.random() < 0.5 ? -x : x); }
+function perpInt(n) { // ganzzahliger Vektor senkrecht zu n (allgemeine Lage)
+  for (let i = 0; i < 40; i++) { const w = niceInt(clean(cross(n, rvec(2)))); if (w.every(x => x !== 0 && Math.abs(x) <= 6)) return w; }
+  return niceInt(clean(cross(n, [1, 0, 0])));
+}
+const S3 = v => v.map(numSrc);
+function planeVals(form, n, d, P) {
+  if (form === "koord" && n.find(x => x !== 0) < 0) { n = mul(n, -1); d = -d; }
+  if (form === "normal") { const [p1, p2, p3] = S3(P), [n1, n2, n3] = S3(n); return { p1, p2, p3, n1, n2, n3 }; }
+  if (form === "param") { const u = perpInt(n), v = niceInt(clean(cross(n, u))); const [p1, p2, p3] = S3(P), [u1, u2, u3] = S3(u), [v1, v2, v3] = S3(v.every(x => Math.abs(x) <= 6) ? v : perpInt(n)); return { p1, p2, p3, u1, u2, u3, v1, v2, v3 }; }
+  const [a1, a2, a3] = S3(n); return { a1, a2, a3, b: numSrc(d) };
+}
+/* Baut neue Werte für die Kästchen. Gibt null zurück, wenn diese Art Aufgabe nicht unterstützt wird. */
+function genCandidate(pr, ex, slots) {
+  const env0 = {}; for (const r of ex.rows) { try { const o = parseLine(r, env0); o.name = o.name || autoName(o.type, env0); env0[o.name] = o; } catch (e) { return "none"; } }
+  const A0 = env0[ex.sel[0]], B0 = env0[ex.sel[1]];
+  const rel = A0 && B0 ? (relFor(A0, B0) || {}).val : -1;
+  const task = ex.task || "", wantNiceN = ["dist", "mirror", "find"].includes(task);
+  const out = {}; // name -> {pos} | {v} | {p,u} | {n,d,P}
+  const names = slots.map(s => s.name), kind = n => slots.find(s => s.name === n).kind;
+  const kinds = slots.map(s => s.kind).join(",");
+  const planeRand = () => { const n = wantNiceN ? niceN() : rvec(3), P = rpt(2); return { n, d: dot(n, P), P }; };
+  if (slots.every(s => s.kind === "point")) {
+    for (const s of slots) out[s.name] = { pos: rpt(3) };
+    if (names.includes("D") && ex.rows.some(r => /Vieleck\(A,\s*B,\s*C,\s*D\)/.test(r))) { // Parallelogramm ABCD
+      const pyr = /Pyramide|Volumen/.test(ex.name || "");
+      const A = pyr ? [ri(-1, 2), ri(-3, 0), 0] : rpt(2), a = pyr ? [ri(-3, -1), ri(1, 3), 0] : rvec(3), b = pyr ? [ri(1, 3), ri(0, 2), 0] : rvec(3);
+      if (len(cross(a, b)) < 2) return null;
+      out.A = { pos: A }; out.B = { pos: add(A, a) }; out.D = { pos: add(A, b) }; out.C = { pos: add(add(A, a), b) };
+      if (out.S) out.S = { pos: [ri(-2, 2), ri(-1, 2), ri(3, 5)] };
+    }
+    if (task === "line" && sub(out.A.pos, out.B.pos).some(x => x === 0)) return null;
+    if (/Pyramide/.test(ex.name || "") && !names.includes("D") && out.S) { // dreiseitige Pyramide: Grundfläche in der x1x2-Ebene
+      for (const n of ["A", "B", "C"]) out[n] = { pos: [ri(-3, 3), ri(-3, 3), 0] }; out.S = { pos: [ri(-1, 1), ri(-1, 1), ri(3, 5)] }; }
+    if ((task === "both" || task === "dist") && names.length === 2 && kinds === "point,point") out[names[1]] = { pos: add(out[names[0]].pos, niceS()) };
+  } else if (kinds === "vector" || kinds === "vector,vector") {
+    for (const s of slots) out[s.name] = { v: task === "len" ? niceS() : rvec(4) };
+  } else if (kinds === "plane") {
+    const s = slots[0];
+    if (task === "spur") { const ic = [rpick([2, 3, 4, 6]), rpick([2, 3, 4, 6]), rpick([2, 3, 4, 6])].map(x => Math.random() < 0.3 ? -x : x), L = ic.reduce((a, b) => lcm(a, Math.abs(b)), 1); const n = ic.map(x => L / x); const g = n.reduce((a, b) => gcd(a, Math.abs(b)), L); out[s.name] = { n: n.map(x => x / g), d: L / g, P: [ic[0], 0, 0] }; }
+    else out[s.name] = planeRand();
+  } else {
+    const [nA, nB] = ex.sel, kA = kind(nA), kB = kind(nB), A = nA, B = nB;
+    const key = kA + "-" + kB;
+    if (key === "point-line" || key === "line-point") {
+      const P = key === "point-line" ? A : B, g = key === "point-line" ? B : A;
+      const p = rpt(3), u = rvec(2); out[g] = { p, u };
+      out[P] = { pos: rel === 0 ? add(p, mul(u, rpick([-1, 1, 2]))) : task === "find" ? rpt(3) : add(add(p, mul(u, rpick([-1, 1, 2]))), perpInt(u)) };
+    } else if (key === "point-plane" || key === "plane-point") {
+      const P = key === "point-plane" ? A : B, E = key === "point-plane" ? B : A, pl = planeRand(); out[E] = pl;
+      out[P] = { pos: rel === 0 ? add(pl.P, perpInt(pl.n)) : wantNiceN ? add(add(pl.P, perpInt(pl.n)), mul(pl.n, rpick([-1, 1]))) : rpt(3) };
+    } else if (key === "line-line") {
+      const u = rvec(2);
+      if (task === "move") { out[A] = { p: rpt(3), u }; out[B] = { p: rpt(4), u: rvec(2) }; }
+      else if (rel === 1 || rel === 2) { const p = rpt(2), k = rpick([-2, -1, 2]); out[A] = { p, u }; out[B] = { p: rel === 2 ? add(p, mul(u, rpick([1, 2, -1]))) : add(add(p, mul(u, ri(-1, 1))), perpInt(u)), u: mul(u, k) }; }
+      else if (rel === 0) { const S = rpt(2), v = rvec(2); out[A] = { p: sub(S, mul(u, rpick([-1, 1]))), u }; out[B] = { p: sub(S, mul(v, rpick([-1, 1, 2]))), u: v }; }
+      else { out[A] = { p: rpt(3), u }; out[B] = { p: rpt(4), u: rvec(2) }; }
+    } else if (key === "line-plane" || key === "plane-line") {
+      const g = key === "line-plane" ? A : B, E = key === "line-plane" ? B : A, pl = planeRand(); out[E] = pl;
+      if (rel === 0 || rel === -1) { const S = add(pl.P, perpInt(pl.n)); let u; do { u = rvec(2); } while (Math.abs(dot(u, pl.n)) < 1e-9); out[g] = { p: sub(S, mul(u, rpick([-1, 1, 2]))), u }; }
+      else { const u = perpInt(pl.n); out[g] = { p: rel === 2 ? add(pl.P, perpInt(pl.n)) : add(pl.P, mul(pl.n, rpick([-1, 1]))), u }; }
+      if (task === "find") out[g].p = rpt(3);
+    } else if (key === "plane-plane") {
+      const a = planeRand();
+      out[A] = a;
+      if (rel === 0) { let n; do { n = wantNiceN ? niceN() : rvec(3); } while (isZero(cross(n, a.n))); out[B] = { n, d: dot(n, a.P), P: a.P.slice() }; }
+      else if (rel === 2) out[B] = { n: a.n.slice(), d: a.d, P: add(a.P, perpInt(a.n)) };
+      else { const k = rpick([1, 2]), P2 = add(a.P, mul(a.n, rpick([-1, 1, 2]))); out[B] = { n: mul(a.n, k), d: dot(mul(a.n, k), P2), P: P2 }; }
+    } else return "none";
+  }
+  // in Kästchenwerte umwandeln
+  return slots.map(s => {
+    const o = out[s.name]; if (!o) return null;
+    if (s.kind === "point") { const [p1, p2, p3] = S3(o.pos); return { p1, p2, p3 }; }
+    if (s.kind === "vector") { const [p1, p2, p3] = S3(o.v); return { p1, p2, p3 }; }
+    if (s.kind === "line") { const [p1, p2, p3] = S3(o.p), [u1, u2, u3] = S3(o.u); return { p1, p2, p3, u1, u2, u3 }; }
+    return planeVals(s.form, o.n, o.d, o.P);
+  });
+}
+/* Sind die Ergebnisse „glatt“ und das Bild übersichtlich? */
+function niceResult(res, task, ex = {}) {
+  if (!res || res.msg) return false;
+  const v = String(typeof res.verdict === "string" ? res.verdict : "").replace(/<[^>]*>/g, "");
+  if (!v) return false;
+  if (/\d+\/\d{2,}/.test(v) || /\d+\/[5-9]\b/.test(v)) return false;
+  if (/≈/.test(v) && !/√/.test(v) && task !== "angle") return false;
+  if (/\d+,\d/.test(v.replace(/≈\s*[−-]?\d+,\d+/g, "")) && task !== "angle") return false;
+  const nums = (v.match(/\(([^()]*\|[^()]*)\)/g) || []).flatMap(t => t.slice(1, -1).split("|").map(x => Math.abs(parseFloat(x.replace("−", "-").replace(",", ".")))));
+  if (nums.some(x => !(x <= 5))) return false;
+  if (/\/\s*[3-9]\b/.test(v.replace(/V\w*|\d+\/3 VE/g, "")) && task !== "vol") return false;
+  if (task === "koord" && /\d{2,}x|= [−-]?\d{2,}/.test(v)) return false;
+  if (task === "area") { const m = v.match(/≈\s*([\d,]+)\s*FE/) || v.match(/:\s*([\d,]+)\s*FE/); if (m && parseFloat(m[1].replace(",", ".")) > 12) return false; }
+  if (["dist", "both", "area", "find"].includes(task) && !/Seitenfläche/.test(ex.name || "") && (/\/√/.test(v) || /√\d+\/\d/.test(v))) return false;
+  const ab = v.match(/Abstand:?\s*(?:d = )?([\d,]+)/); if (ab && parseFloat(ab[1].replace(",", ".")) > 6) return false;
+  if (task === "move") { const m = v.match(/t = (\d+)\b(?!\/)/); if (!m || +m[1] < 1 || +m[1] > 4 || /t = [−-]|t = \d+\//.test(v)) return false; }
+  if (task === "angle") { const m = v.match(/α\s*[=≈]\s*([\d,]+)/); if (m && (parseFloat(m[1].replace(",", ".")) < 20 || parseFloat(m[1].replace(",", ".")) > 85)) return false; }
+  return true;
+}
+function newNumbers(pr, ex, slots) {
+  for (let i = 0; i < 600; i++) {
+    const vals = genCandidate(pr, ex, slots); if (vals === "none") return null; if (!vals || vals.some(v => !v)) continue;
+    const env = {}; let ok = true;
+    const rows = slots.map((sl, k) => { const kindT = sl.kind === "plane" ? sl.form : sl.kind; let src = TPL[kindT].build(Object.assign({ name: sl.name }, vals[k])); if (sl.kind === "line" && sl.param !== "t") src = src.replace("+ t*", `+ ${sl.param}*`); return src; })
+      .concat(ex.rows.filter(r => !slotOf(r)));
+    for (const r of rows) { try { const o = parseLine(r, env); o.name = o.name || autoName(o.type, env); if (o.type === "poly" && o.pts.length === 3 && isZero(cross(sub(o.pts[1], o.pts[0]), sub(o.pts[2], o.pts[0])))) ok = false; env[o.name] = o; } catch (e) { ok = false; break; } }
+    if (!ok) continue;
+    const pyr = /Pyramide|Volumen/.test(ex.name || "");
+    const bad = Object.values(env).some(o => (o.type === "point" && o.pos.some(x => Math.abs(x) > 5)) || (o.type === "line" && (o.p.some(x => Math.abs(x) > 5) || (!pyr && o.u.some(x => x === 0)))) ||
+      (o.type === "plane" && !pyr && (o.n.some(x => Math.abs(x) < 1e-9) || Math.abs(o.d) < 1e-9)) || (o.type === "vector" && o.v.some(x => x === 0)));
+    if (bad) continue;
+    const A = env[ex.sel[0]], B = env[ex.sel[1]];
+    try {
+      const A0env = {}; for (const r of ex.rows) { const o = parseLine(r, A0env); o.name = o.name || autoName(o.type, A0env); A0env[o.name] = o; }
+      const r0 = A && B ? relFor(A0env[ex.sel[0]], A0env[ex.sel[1]]) : null, r1 = A && B ? relFor(A, B) : null;
+      if (r0 && r1 && r0.val !== r1.val) continue;
+      const res = analyze(A, B, ex.task || null, ex.text || null, null);
+      if (!niceResult(res, res.task ? res.task.id : ex.task, ex)) continue;
+      const gv = []; Object.values(env).forEach(o => { if (o.pos) gv.push(o.pos); if (o.p) gv.push(o.p); if (o.pts) gv.push(...o.pts); });
+      const tup = [...String(res.verdict || "").replace(/<[^>]+>/g, "").replace(/−/g, "-").matchAll(/[A-Z][′'’]?\s*\(\s*(-?[\d.,\/]+)\s*\|\s*(-?[\d.,\/]+)\s*\|\s*(-?[\d.,\/]+)\s*\)/g)]
+        .map(m => m.slice(1, 4).map(z => { const q = z.replace(",", ".").split("/"); return q.length > 1 ? q[0] / q[1] : +q[0]; }));
+      (res.adds || []).forEach(a => { try { const m = String(a.src("Z")).match(/^Z\(([^|:]+)\|([^|]+)\|([^)]+)\)$/); if (m) tup.push(m.slice(1, 4).map(z => { const q = z.replace(",", ".").replace(/−/g, "-").split("/"); return q.length > 1 ? q[0] / q[1] : +q[0]; })); } catch (e) {} });
+      if (!/Punktprobe/.test(ex.name || "") && tup.some(t => gv.some(g => g.every((c, j) => Math.abs(c - t[j]) < 1e-9)))) continue;
+      return vals;
+    } catch (e) { continue; }
+  }
+  return null;
+}
+
+let guide = null, curEx = null;
+function slotHtml(sl, i) {
+  const b = (k) => `<input class="tbox" data-s="${i}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="0" aria-label="${sl.name} ${k}" value="${esc(sl.vals[k] || "")}">`;
+  const cv = k => `<span class="colvec">${b(k + "1")}${b(k + "2")}${b(k + "3")}</span>`;
+  const nm = `<span class="tx"><b>${sl.kind === "vector" ? vec(esc(sl.name)) : esc(sl.name)}</b></span>`;
+  let f;
+  if (sl.kind === "point") f = `${nm}${tx("(")}${b("p1")}${tx("|")}${b("p2")}${tx("|")}${b("p3")}${tx(")")}`;
+  else if (sl.kind === "vector") f = `${nm}${tx("=")}${cv("p")}`;
+  else if (sl.kind === "line") f = `${nm}${tx(": " + vec("x") + " =")}${cv("p")}${tx(`+ ${sl.param} ·`)}${cv("u")}`;
+  else if (sl.form === "param") f = `${nm}${tx(": " + vec("x") + " =")}${cv("p")}${tx("+ r ·")}${cv("u")}${tx("+ s ·")}${cv("v")}`;
+  else if (sl.form === "normal") f = `${nm}${tx(": [ " + vec("x") + " −")}${cv("p")}${tx("] ·")}${cv("n")}${tx("= 0")}`;
+  else f = `${nm}${tx(":")}${b("a1")}${tx("x₁ +")}${b("a2")}${tx("x₂ +")}${b("a3")}${tx("x₃ =")}${b("b")}`;
+  const forms = sl.kind === "plane" ? `<span class="g-forms">${PLANE_FORMS.map(([k, l]) => `<button type="button" data-g-form="${i}|${k}" aria-pressed="${sl.form === k}">${l}</button>`).join("")}</span>` : "";
+  return `<div class="g-slot"><div class="g-lab">${SLOT_WORD[sl.kind]} ${sl.kind === "vector" ? vec(esc(sl.name)) : esc(sl.name)} ${forms}</div><div class="tpl-form">${f}</div><div class="g-msg" data-g-msg="${i}"></div></div>`;
+}
+function startGuide(pr, caseIdx = 0, keepForms = false) {
+  if (state.opts.motion) setMotion(false);
+  curEx = null;
+  const first = pr.exs[caseIdx] || pr.exs[0];
+  guide = { pr, ex: first.ex, slots: first.slots.map(x => ({ kind: x.kind, name: x.name, param: x.param, form: !keepForms && x.kind === "plane" && !pr.conv ? "koord" : x.form, vals: {} })), rows: [] };
+  if (pr.conv) guide.target = first.ex.task;
+  guide.rows = guide.slots.map(() => newRow(""));
+  guide.fixedRows = first.ex.rows.filter(r => !slotOf(r)).map(r => newRow(r));
+  colorCounter = 0;
+  objBox.open = false;
+  pendingTask = { key: (first.ex.sel[0] || "") + "|" + (first.ex.sel[1] || ""), id: first.ex.task || null, text: first.ex.text || null };
+  learn.key = "";
+  state.selA = first.ex.sel[0] || ""; state.selB = first.ex.sel[1] || "";
+  renderGuide();
+  guideApply();
+  setView("schraeg", true);
+  document.querySelector(".panel").scrollTop = 0; window.scrollTo(0, 0);
+}
+function renderGuide() {
+  const g = guide, cases = g.pr.exs;
+  guideEl.hidden = false; document.getElementById("work").classList.add("guided");
+  guideEl.innerHTML = `<div class="g-top"><button type="button" data-g-topics="1">← ${esc(g.pr.group)}</button><button type="button" data-g-close="1">Fertig</button></div>
+    <h3>${esc(g.pr.title)}</h3>
+    <p class="g-hint">Trag die Zahlen aus deiner Aufgabe ein. Leere Kästchen zählen als 0. Das Bild zeigt sofort, was du eingibst.</p>
+    ${g.pr.conv ? slotHtml(g.slots[0], 0).replace('</div><div class="tpl-form">', `</div>${convTargetHtml(g)}<div class="tpl-form">`).replace('<div class="g-lab">Ebene E ', '<div class="g-lab">Ebene E gegeben in ') : g.slots.map(slotHtml).join("")}
+    ${g.fixedRows.length ? `<div class="g-fixed">Dazu automatisch: ${g.fixedRows.map(r => `<code>${esc(r.src)}</code>`).join(", ")}</div>` : ""}
+    <div class="g-keys" aria-label="Zeichen einfügen"><button type="button" data-g-key="±">±</button><button type="button" data-g-key="/">/</button><button type="button" data-g-key="√">√</button></div>
+        <div class="g-nav"><button type="button" class="go" data-g-new="1">Neue Zahlen</button>${g.pr.conv ? `<button type="button" data-g-ex="${convCase(g)}">Beispielzahlen einsetzen</button>` : cases.map((c, i) => `<button type="button" data-g-ex="${i}">${cases.length > 1 ? "Beispiel: " + esc(caseName(c.ex.name, g.pr.title)) : "Beispielzahlen einsetzen"}</button>`).join("")}<button type="button" data-g-clear="1">Leeren</button></div>`;
+  guideEl.querySelectorAll(".tbox").forEach(i => i.addEventListener("keydown", e => {
+    if (e.key !== "Enter") return; e.preventDefault();
+    const all = [...guideEl.querySelectorAll(".tbox")], nx = all[all.indexOf(i) + 1]; if (nx) nx.focus(); else i.blur();
+  }));
+}
+/* Ebenengleichung umwandeln: Zielform wählen */
+const CONV_T = { koord: "koord", param: "toparam", normal: "tonormal" };
+function convCase(g) { const f = g.slots[0].form; const i = g.pr.exs.findIndex(c => c.slots[0].form === f); return i < 0 ? 0 : i; }
+function convFix(g) { const f = g.slots[0].form; if (!g.target || g.target === CONV_T[f]) g.target = f === "koord" ? "toparam" : "koord"; }
+function convTargetHtml(g) {
+  convFix(g); const f = g.slots[0].form;
+  return `<div class="g-lab g-target">umwandeln in <span class="g-forms">${PLANE_FORMS.filter(([k]) => k !== f).map(([k, l]) => `<button type="button" data-g-target="${CONV_T[k]}" aria-pressed="${g.target === CONV_T[k]}">${l}</button>`).join("")}</span></div>`;
+}
+function convTask(g) { pendingTask = { key: "E|", id: g.target, text: null }; learn.key = ""; }
+function caseName(n, title) {
+  const m = n.match(/\(([^)]*)\)\s*$/); if (m) return m[1];
+  return n.replace(/^Zwei (Geraden|Ebenen)(:| sind)?\s*/, "").replace(/^Gerade\s*/, "").replace(/^(Parameterform|Normalenform) → Koordinatenform$/, "$1") || n;
+}
+let guideTimer = 0;
+function guideApply() {
+  const g = guide; if (!g) return;
+  g.slots.forEach((sl, i) => {
+    const filled = Object.values(sl.vals).some(v => String(v).trim());
+    if (!filled) { g.rows[i].src = ""; return; }
+    const v = { name: sl.name };
+    const keys = sl.kind === "plane" && sl.form === "koord" ? ["a1", "a2", "a3", "b"] : (sl.kind === "line" ? ["p", "u"] : sl.kind === "plane" && sl.form === "param" ? ["p", "u", "v"] : sl.kind === "plane" ? ["p", "n"] : ["p"]).flatMap(k => [k + "1", k + "2", k + "3"]);
+    let bad = false;
+    for (const k of keys) { let x = String(sl.vals[k] ?? "").trim().replace(/[−–]/g, "-").replace(",", "."); if (!x) x = "0"; try { if (evalExpr(x, {}).k !== "n") bad = true; } catch (e) { bad = true; } v[k] = x; }
+    if (bad) { g.rows[i].src = ""; g.rows[i].gbad = true; return; }
+    g.rows[i].gbad = false;
+    const kind = sl.kind === "plane" ? sl.form : sl.kind;
+    let src = TPL[kind].build(v);
+    if (sl.kind === "line" && sl.param !== "t") src = src.replace("+ t*", `+ ${sl.param}*`);
+    g.rows[i].src = src;
+    g.rows[i].gdeg = "";
+    try { const o = parseLine(src, {}); if (o.type !== sl.kind) g.rows[i].gdeg = sl.kind === "plane" ? "Der zweite Richtungsvektor fehlt noch oder ist der Nullvektor. Erst mit zwei Richtungsvektoren entsteht eine Ebene." : sl.kind === "line" ? "Der Richtungsvektor fehlt noch oder ist der Nullvektor. Erst damit entsteht eine Gerade." : ""; } catch (e) {}
+  });
+  const all = g.slots.every((sl, i) => g.rows[i].src);
+  state.rows = g.rows.filter(r => r.src).concat(all ? g.fixedRows : []);
+  renderRows();
+  guideMsgs();
+}
+function guideMsgs() {
+  const g = guide; if (!g) return;
+  const act = document.activeElement && document.activeElement.matches(".tbox") ? Number(document.activeElement.dataset.s) : -1;
+  g.slots.forEach((sl, i) => {
+    const el = guideEl.querySelector(`[data-g-msg="${i}"]`), r = g.rows[i]; if (!el) return;
+    if (i === act) { el.className = "g-msg"; el.textContent = ""; return; }
+    el.className = "g-msg";
+    if (r.gbad) { el.classList.add("g-err"); el.textContent = "Ein Kästchen kann ich nicht lesen. Bitte nur Zahlen, z. B. 3, -2, 1,5, 1/2 oder √2."; }
+    else if (r.err) { el.classList.add("g-err"); el.textContent = r.err; }
+    else if (r.gdeg) { el.classList.add("g-err"); el.textContent = r.gdeg; }
+    else el.textContent = "";
+  });
+}
+/* Neue Zahlen für den aktuellen Fall (z. B. „schneiden sich“) */
+function guideNew() {
+  const g = guide; if (!g) return;
+  let c = g.pr.exs.find(x => x.ex === g.ex) || g.pr.exs[0];
+  if (g.pr.conv) { convFix(g); c = { ex: Object.assign({}, g.pr.exs[convCase(g)].ex, { task: g.target }), slots: g.pr.exs[convCase(g)].slots }; }
+  const vals = newNumbers(g.pr, c.ex, g.slots);
+  if (!vals) { const el = guideEl.querySelector(".g-hint"); if (el) el.textContent = "Für diese Aufgabe konnte ich gerade keine glatten Zahlen finden. Tippe noch einmal."; return; }
+  g.slots.forEach((sl, i) => { sl.vals = vals[i]; });
+  pendingTask = { key: (c.ex.sel[0] || "") + "|" + (c.ex.sel[1] || ""), id: c.ex.task || null, text: c.ex.text || null }; learn.key = "";
+  if (g.pr.conv) convTask(g);
+  renderGuide(); guideApply();
+  setView("schraeg", true);
+}
+function closeGuide() { guide = null; guideEl.hidden = true; document.getElementById("work").classList.remove("guided"); guideEl.innerHTML = ""; renderRows(); }
+guideEl.addEventListener("input", e => {
+  const i = e.target.closest(".tbox"); if (!i || !guide) return;
+  guide.slots[Number(i.dataset.s)].vals[i.dataset.k] = i.value;
+  clearTimeout(guideTimer); guideTimer = setTimeout(guideApply, 200);
+});
+document.getElementById("rows").addEventListener("input", e => { if (e.target.matches(".src")) curEx = null; if (guide && e.target.matches(".src")) { guide = null; guideEl.hidden = true; guideEl.innerHTML = ""; document.getElementById("work").classList.remove("guided"); } });
+let gFocus = null;
+guideEl.addEventListener("focusin", e => { if (e.target.matches(".tbox")) { gFocus = e.target; guideMsgs(); } });
+guideEl.addEventListener("focusout", () => setTimeout(guideMsgs, 60));
+guideEl.addEventListener("pointerdown", e => { if (e.target.closest("[data-g-key]")) e.preventDefault(); });
+guideEl.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !guide) return;
+  if (b.dataset.gKey) {
+    const i = gFocus; if (!i || !document.body.contains(i)) return;
+    if (b.dataset.gKey === "±") { const v = i.value.trim(); i.value = v.startsWith("-") ? v.slice(1) : "-" + v; }
+    else { const s0 = i.selectionStart ?? i.value.length, s1 = i.selectionEnd ?? s0; i.setRangeText(b.dataset.gKey, s0, s1, "end"); }
+    i.focus(); i.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  else if (b.dataset.gForm) { const [k, f] = b.dataset.gForm.split("|"), sl = guide.slots[Number(k)]; if (sl.form !== f) { sl.form = f; sl.vals = {}; if (guide.pr.conv) { convFix(guide); convTask(guide); } renderGuide(); guideApply(); } }
+  else if (b.dataset.gTarget) { guide.target = b.dataset.gTarget; convTask(guide); renderGuide(); guideApply(); }
+  else if (b.dataset.gEx) {
+    const c = guide.pr.exs[Number(b.dataset.gEx)];
+    guide.ex = c.ex;
+    guide.slots.forEach((sl, i) => { const src = c.slots[i]; sl.form = src.form; sl.vals = Object.assign({}, src.vals); });
+    pendingTask = { key: (c.ex.sel[0] || "") + "|" + (c.ex.sel[1] || ""), id: c.ex.task || null, text: c.ex.text || null }; learn.key = "";
+    if (guide.pr.conv) { convFix(guide); convTask(guide); }
+    renderGuide(); guideApply();
+    if (c.ex.best && learn.res && learn.res.best) setBest(learn.res.best);
+  }
+  else if (b.dataset.gNew) guideNew();
+  else if (b.dataset.gClear) { guide.slots.forEach(sl => { sl.vals = {}; }); renderGuide(); guideApply(); }
+  else if (b.dataset.gTopics) showTopics(guide.pr.group);
+  else if (b.dataset.gClose) closeGuide();
+});
+
 const exSel = document.getElementById("examples");
 { const groups = [...new Set([""].concat(EXAMPLES.map(e => e.group)))];
   exSel.innerHTML = `<option value="">Beispielaufgabe laden …</option>` + groups.map(g => {
@@ -3065,8 +3834,8 @@ const optBtn = document.getElementById("optBtn"), optPanel = document.getElement
 optBtn.addEventListener("click", () => { const open = optPanel.hidden; optPanel.hidden = !open; optBtn.setAttribute("aria-expanded", String(open)); });
 /* Beim Tippen: Sonderzeichen zeigen, Bild im Hochformat nicht anheften */
 let typingOff = 0;
-document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches(".src")) { clearTimeout(typingOff); document.body.classList.add("typing"); } });
-document.addEventListener("focusout", e => { if (e.target.matches && e.target.matches(".src")) { clearTimeout(typingOff); typingOff = setTimeout(() => { if (!document.activeElement || !document.activeElement.matches(".src")) document.body.classList.remove("typing"); }, 250); } });
+document.addEventListener("focusin", e => { if (e.target.matches && e.target.matches(".src, .tbox")) { clearTimeout(typingOff); document.body.classList.add("typing"); } });
+document.addEventListener("focusout", e => { if (e.target.matches && e.target.matches(".src, .tbox")) { clearTimeout(typingOff); typingOff = setTimeout(() => { if (!document.activeElement || !document.activeElement.matches(".src, .tbox")) document.body.classList.remove("typing"); }, 250); } });
 const objBox = document.getElementById("objBox"), objCnt = document.getElementById("objCnt");
 const optMap = { optGrid: "grid", optHelpers: "helpers", optCoords: "coords", optStuetz: "stuetz", optSupport: "support", optTraces: "traces" };
 for (const [id, key] of Object.entries(optMap)) {
@@ -3126,7 +3895,7 @@ try {
 } catch (e) {}
 setView("schraeg", false);
 requestAnimationFrame(frame);
-window.__v3d = { parseLine, analyze, tasksFor, state, recompute, EXAMPLES };
+window.__v3d = { parseLine, analyze, tasksFor, state, recompute, EXAMPLES, descrKey, DESCR };
 </script>
 
 <!-- Web-App (automatisch ergänzt): Offline-Speicher -->
