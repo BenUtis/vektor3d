@@ -232,6 +232,9 @@ select.btn { padding-right: 8px; max-width: 100%; }
 .tname { width: 3em; }
 .tbox:focus, .tname:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .tbox.bad, .tname.bad { border-color: var(--bad); background: var(--bad-soft); }
+.cv { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; text-indent: 0; line-height: 1.25; padding: 1px 6px; margin: 2px 1px; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 9px; white-space: nowrap; }
+.cv > span { text-indent: 0; display: block; }
+.cv .h { display: none; }
 .colvec { display: inline-flex; flex-direction: column; gap: 4px; padding: 4px 8px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); border-radius: 14px; }
 .colvec .tbox { width: 2.9em; height: 36px; font-size: 17px; }
 .tpl-err { color: var(--bad); font-size: 0.85rem; }
@@ -1622,6 +1625,10 @@ const par = x => (x < -1e-10 ? "(" + fmt(x) + ")" : fmt(x));
 const sq = x => { const f = fmt(x); return (x < -1e-10 || /[\/·√]/.test(f) ? "(" + f + ")" : f) + "²"; };
 const sqSum = v => v.map(sq).join(" + ");
 const fmtT = v => "(" + v.map(fmt).join(" | ") + ")";
+const fmtP = fmtT; /* Punkt in einer Zeile: A(1 | 2 | 3) */
+/* Vektor als Spalte; versteckte Trenner, damit reiner Text (1 | 2 | 3) bleibt */
+const colS = a => `<span class="cv"><i class="h">(</i>${a.map((x, i) => `<span>${x}</span>${i < a.length - 1 ? '<i class="h"> | </i>' : ""}`).join("")}<i class="h">)</i></span>`;
+const colV = v => colS(v.map(fmt));
 function fmtLen(l) {
   if (near(l, Math.round(l))) return fmt(Math.round(l));
   const f = frac(l * l, 2000);
@@ -1677,7 +1684,7 @@ function coordStr(n, d) {
 }
 const vec = n => `<span class="vec">${n}</span>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const paramStr = (p, u, t = "t") => `${vec("x")} = ${fmtT(p)} + ${t} · ${fmtT(u)}`;
+const paramStr = (p, u, t = "t") => `${vec("x")} = ${colV(p)} + ${t} · ${colV(u)}`;
 function srcNum(x) {
   if (Math.abs(x) < 1e-10) return "0";
   const f = frac(x);
@@ -2152,9 +2159,9 @@ const mid = (a, b) => clean(mul(add(a, b), 0.5));
 /* Vektorprodukt mit Rechnung (Koordinate für Koordinate) */
 function crossLines(An, Bn, x, y, res = null) {
   const c = clean(cross(x, y));
-  return [`${An} × ${Bn} = ${fmtT(x)} × ${fmtT(y)}`,
-    `${An} × ${Bn} = (${par(x[1])}·${par(y[2])} − ${par(x[2])}·${par(y[1])} | ${par(x[2])}·${par(y[0])} − ${par(x[0])}·${par(y[2])} | ${par(x[0])}·${par(y[1])} − ${par(x[1])}·${par(y[0])})`,
-    `${An} × ${Bn} = ${fmtT(c)}`];
+  return [`${An} × ${Bn} = ${colV(x)} × ${colV(y)}`,
+    `${An} × ${Bn} = ${colS([`${par(x[1])}·${par(y[2])} − ${par(x[2])}·${par(y[1])}`, `${par(x[2])}·${par(y[0])} − ${par(x[0])}·${par(y[2])}`, `${par(x[0])}·${par(y[1])} − ${par(x[1])}·${par(y[0])}`])}`,
+    `${An} × ${Bn} = ${colV(c)}`];
 }
 /* Winkel mit Formel zuerst, dann Skalarprodukt und Längen */
 function angleLines(fn, A, B, a, b, ang) {
@@ -2173,7 +2180,7 @@ function anPP(A, B) {
   const AB = vec(A.name + B.name);
   return {
     title: "Zwei Punkte", tone: "meet",
-    verdict: has => [has("line") ? `Gerade durch ${A.name} und ${B.name}: g: ${paramStr(A.pos, v)}.` : "", has("dist") ? `Abstand: ${fmtLen(l)} LE.` : "", has("mid") ? `Mittelpunkt der Strecke ${A.name}${B.name}: M${fmtT(M)}.` : ""].filter(Boolean).join(" "),
+    verdict: has => [has("line") ? `Gerade durch ${A.name} und ${B.name}: g: ${paramStr(A.pos, v)}.` : "", has("dist") ? `Abstand: ${fmtLen(l)} LE.` : "", has("mid") ? `Mittelpunkt der Strecke ${A.name}${B.name}: M${fmtP(M)}.` : ""].filter(Boolean).join(" "),
     look: `Wo liegen ${A.name} und ${B.name}? Folge den gestrichelten Hilfslinien bis zu den Achsen. Schätze, wo die Mitte der Strecke liegt und wie weit die Punkte voneinander entfernt sind.`,
     lookFor: { line: `Wo liegen ${A.name} und ${B.name}? Stell dir die Gerade durch beide Punkte vor. In welche Richtung zeigt sie?` },
     hints: [
@@ -2183,20 +2190,21 @@ function anPP(A, B) {
       tg(H(`Eine Gerade braucht einen Stützvektor (Ortsvektor eines Punktes) und einen Richtungsvektor (Verbindungsvektor der beiden Punkte).`, [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "line"),
     ],
     steps: [
-      tg(st(`Verbindungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${AB} = ${B.name} − ${A.name} = ${fmtT(B.pos)} − ${fmtT(A.pos)} = ${fmtT(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "dist"),
+      tg(st(`Verbindungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${AB} = ${colV(B.pos)} − ${colV(A.pos)} = ${colV(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "dist"),
       tg(st(`Der Abstand ist die Länge des Verbindungsvektors:`, [`d = |${AB}| = √(${sqSum(v)}) = ${fmtLen(l)}`]), "dist"),
-      tg(st(`Stützvektor: der Ortsvektor von ${A.name}.`, [`${vec("O" + A.name)} = ${fmtT(A.pos)}`], [{ kind: "arrow", a: [0, 0, 0], b: A.pos, label: vec("p") }]), "line"),
-      tg(st(`Richtungsvektor: der Verbindungsvektor ${AB}. Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt:`, [`${AB} = ${fmtT(B.pos)} − ${fmtT(A.pos)} = ${fmtT(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "line"),
+      tg(st(`Stützvektor: der Ortsvektor von ${A.name}.`, [`${vec("O" + A.name)} = ${colV(A.pos)}`], [{ kind: "arrow", a: [0, 0, 0], b: A.pos, label: vec("p") }]), "line"),
+      tg(st(`Richtungsvektor: der Verbindungsvektor ${AB}. Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt:`, [`${AB} = ${colV(B.pos)} − ${colV(A.pos)} = ${colV(v)}`], [{ kind: "arrow", a: A.pos, b: B.pos, label: AB }]), "line"),
       tg(st(`Geradengleichung notieren:`, [`g: ${paramStr(A.pos, v)}`], [{ kind: "line", p: A.pos, u: v, label: "g" }]), "line"),
-      tg(st(`Probe: Für t = 1 muss ${B.name} herauskommen.`, [`${fmtT(A.pos)} + 1 · ${fmtT(v)} = ${fmtT(clean(add(A.pos, v)))} = ${B.name} ✓`]), "line"),
-      tg(st(`Mittelpunkt der Strecke: Mittelwert der Koordinaten.`, [`M = ½·(${A.name} + ${B.name}) = ${fmtT(M)}`], [{ kind: "point", p: M, label: "M" }]), "mid"),
+      tg(st(`Probe: Für t = 1 muss ${B.name} herauskommen.`, [`${colV(A.pos)} + 1 · ${colV(v)} = ${colV(clean(add(A.pos, v)))} = ${B.name} ✓`]), "line"),
+      tg(st(`Mittelpunkt der Strecke: Mittelwert der Koordinaten.`, [`${vec("OM")} = ½ · (${vec("O" + A.name)} + ${vec("O" + B.name)}) = ½ · (${colV(A.pos)} + ${colV(B.pos)}) = ${colV(M)}`, `M${fmtP(M)}`], [{ kind: "point", p: M, label: "M" }]), "mid"),
     ],
     adds: [tg({ label: "M", src: n => `${n}${srcT(M)}` }, "mid"), tg({ label: "Gerade g", base: "g", src: n => `${n}: x = ${srcT(A.pos)} + t*${srcT(v)}` }, "line")],
   };
 }
 /* Lösungswege: Ein Schritt oder Tipp mit way erscheint nur beim gewählten Lösungsweg. */
 const wy = (o, w) => (o.way = w, o);
-const lin3 = (p, u, v = "t") => "(" + p.map((c, i) => linStr(c, u[i], v)).join(" | ") + ")";
+const lin3P = (p, u, v = "t") => "(" + p.map((c, i) => linStr(c, u[i], v)).join(" | ") + ")";
+const lin3 = (p, u, v = "t") => colS(p.map((c, i) => linStr(c, u[i], v)));
 function lin2(c, a, b, va = "s", vb = "t") {
   const s = joinTerms([[a, va], [b, vb]]).replace(/·/g, "");
   if (s === "0") return fmt(c);
@@ -2238,15 +2246,15 @@ function anPG(P, g) {
   const foot = [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F }, rightOv(F, sub(P.pos, F), u)];
   steps.push(wy(tg(st(`Hilfsebene H durch ${R}, senkrecht zu ${g.name}. Der Richtungsvektor ${vec("u")} ist ihr Normalenvektor. ${R} einsetzen ergibt b:`, [`b = ${u.map((x, i) => par(x) + "·" + par(P.pos[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(u, b)}`], [{ kind: "plane", n: u, d: b, label: "H" }, nArrow(P.pos, u, vec("u"))]), "dist", "mirror"), "hilf"));
   steps.push(wy(tg(st(`${g.name} in H einsetzen und nach t auflösen:`, [`${substLine(u, g.p, u)} = ${fmt(b)}`, `${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`]), "dist", "mirror"), "hilf"));
-  steps.push(wy(tg(st(`t in ${g.name} einsetzen. Der Durchstoßpunkt von ${g.name} durch H ist der Lotfußpunkt:`, [`${fn} = ${fmtT(F)}`], foot), "dist", "mirror"), "hilf"));
-  steps.push(wy(tg(st(`${fn} liegt auf ${g.name}, also ${fn} = ${lin3(g.p, u)}. Der Vektor ${vec(R + fn)} steht senkrecht auf ${vec("u")}:`,
-    [`${vec(R + fn)} = ${lin3(sub(g.p, P.pos), u)}`, `${vec(R + fn)} · ${vec("u")} = 0  ⇒  ${linStr(up - b, uu, "t")} = 0  ⇒  t = ${fmt(t0)}`, `${fn} = ${fmtT(F)}`], foot), "dist", "mirror"), "skal"));
-  steps.push(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${fmtT(RF)}`, `d = |${vec(R + fn)}| = √(${sqSum(RF)}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P.pos, b: F, solid: true }]), "dist"));
-  steps.push(tg(st(`Spiegelpunkt: Gehe von ${R} aus zweimal den Weg bis ${fn}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2·${vec(R + fn)} = ${fmtT(P.pos)} + 2·${fmtT(RF)} = ${fmtT(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
+  steps.push(wy(tg(st(`t in ${g.name} einsetzen. Der Durchstoßpunkt von ${g.name} durch H ist der Lotfußpunkt:`, [`${fn}${fmtP(F)}`], foot), "dist", "mirror"), "hilf"));
+  steps.push(wy(tg(st(`${fn} liegt auf ${g.name}, also ${fn}${lin3P(g.p, u)}. Der Vektor ${vec(R + fn)} steht senkrecht auf ${vec("u")}:`,
+    [`${vec(R + fn)} = ${lin3(sub(g.p, P.pos), u)}`, `${vec(R + fn)} · ${vec("u")} = 0  ⇒  ${linStr(up - b, uu, "t")} = 0  ⇒  t = ${fmt(t0)}`, `${fn}${fmtP(F)}`], foot), "dist", "mirror"), "skal"));
+  steps.push(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${colV(RF)}`, `d = |${vec(R + fn)}| = √(${sqSum(RF)}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P.pos, b: F, solid: true }]), "dist"));
+  steps.push(tg(st(`Spiegelpunkt: Gehe von ${R} aus zweimal den Weg bis ${fn}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2·${vec(R + fn)} = ${colV(P.pos)} + 2·${colV(RF)} = ${colV(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
   return {
     title: "Punkt und Gerade", tone: "meet", look, hints, steps,
     ways: [{ id: "hilf", label: "Hilfsebene H" }, { id: "skal", label: "Skalarprodukt" }],
-    verdict: has => ((has("lage") ? `${R} liegt nicht auf ${g.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : "")).trim(),
+    verdict: has => ((has("lage") ? `${R} liegt nicht auf ${g.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtP(Ps)}.` : "")).trim(),
     adds: [tg({ label: fn, src: n => `${n}${srcT(F)}` }, "dist", "mirror"), tg({ label: "Spiegelpunkt", base: R + "s", src: n => `${n}${srcT(Ps)}` }, "mirror")],
   };
 }
@@ -2259,10 +2267,10 @@ function kfDerive(E) {
     [`${vec("n")} · ${vec("p")} = ${n.map((x, i) => par(x) + "·" + par(E.p[i])).join(" + ")} = ${fmt(d)}`, kf])];
   const N = E.form === "3p" && E.vnames && E.vnames.length === 3 ? E.vnames : null;
   const uN = N ? vec(N[0] + N[1]) : vec("u"), vN = N ? vec(N[0] + N[2]) : vec("v"), raw = clean(cross(E.u, E.v));
-  const lines = (N ? [`${uN} = ${fmtT(add(E.p, E.u))} − ${fmtT(E.p)} = ${fmtT(E.u)}`, `${vN} = ${fmtT(add(E.p, E.v))} − ${fmtT(E.p)} = ${fmtT(E.v)}`] : [])
+  const lines = (N ? [`${uN} = ${colV(add(E.p, E.u))} − ${colV(E.p)} = ${colV(E.u)}`, `${vN} = ${colV(add(E.p, E.v))} − ${colV(E.p)} = ${colV(E.v)}`] : [])
     .concat(crossLines(uN, vN, E.u, E.v))
-    .concat([isZero(sub(raw, n)) ? `${vec("n")} = ${fmtT(n)}` : `Gekürzt: ${vec("n")} = ${fmtT(n)}`])
-    .concat([`b = ${vec("n")} · ${fmtT(E.p)} = ${fmt(d)}`, kf]);
+    .concat([isZero(sub(raw, n)) ? `${vec("n")} = ${colV(n)}` : `Gekürzt: ${vec("n")} = ${colV(n)}`])
+    .concat([`b = ${vec("n")} · ${colV(E.p)} = ${fmt(d)}`, kf]);
   return [st(`Koordinatenform von ${E.name}: ${N ? `Richtungsvektoren ${uN} und ${vN}, ` : ""}Normalenvektor mit dem Vektorprodukt, dann b durch Einsetzen des Punktes ${N ? N[0] : "(Stützpunkt)"}.`, lines, [nArrow(E.p, n)])];
 }
 function anPE(P, E) {
@@ -2285,16 +2293,16 @@ function anPE(P, E) {
   steps.push(tg(st(`${fmt(val)} ≠ ${fmt(E.d)}, also liegt ${R} nicht in ${E.name}.`), "lage"));
   const nn = dot(E.n, E.n), dist = Math.abs(val - E.d) / len(E.n), k = (E.d - val) / nn;
   const F = clean(add(P.pos, mul(E.n, k))), Ps = clean(add(P.pos, mul(E.n, 2 * k))), RL = clean(sub(F, P.pos));
-  steps.push(wy(tg(st(`Lotgerade l durch ${R} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${fmtT(P.pos)} + k · ${fmtT(E.n)}`], [{ kind: "line", p: P.pos, u: E.n, label: "l", thin: true }, nArrow(P.pos, E.n)]), "dist", "mirror"), "lot"));
+  steps.push(wy(tg(st(`Lotgerade l durch ${R} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${colV(P.pos)} + k · ${colV(E.n)}`], [{ kind: "line", p: P.pos, u: E.n, label: "l", thin: true }, nArrow(P.pos, E.n)]), "dist", "mirror"), "lot"));
   steps.push(wy(tg(st(`l in ${E.name} einsetzen und nach k auflösen:`, [`${substLine(E.n, P.pos, E.n, "k")} = ${fmt(E.d)}`, `${linStr(val, nn, "k")} = ${fmt(E.d)}  ⇒  k = ${fmt(k)}`]), "dist", "mirror"), "lot"));
-  steps.push(wy(tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`${fn} = ${fmtT(F)}`], [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F, solid: true }, rightOv(F, sub(P.pos, F), E.u)]), "dist", "mirror"), "lot"));
-  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${fmtT(RL)}`, `d = |${vec(R + fn)}| = √(${sqSum(RL)}) = ${fmtLen(dist)}`]), "dist"), "lot"));
+  steps.push(wy(tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`${fn}${fmtP(F)}`], [{ kind: "point", p: F, label: fn }, { kind: "seg", a: P.pos, b: F, solid: true }, rightOv(F, sub(P.pos, F), E.u)]), "dist", "mirror"), "lot"));
+  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec(R + fn)}:`, [`${vec(R + fn)} = ${colV(RL)}`, `d = |${vec(R + fn)}| = √(${sqSum(RL)}) = ${fmtLen(dist)}`]), "dist"), "lot"));
   steps.push(wy(tg(st(`Abstand mit der Hesseschen Normalform:`, hnf(R, P.pos, E.n, E.d, E.name), [{ kind: "seg", a: P.pos, b: F, solid: true }, rightOv(F, sub(P.pos, F), E.u)]), "dist"), "hnf"));
-  steps.push(tg(st(`Spiegelpunkt an ${E.name}: Gehe zweimal den Weg von ${R} nach ${fn}, also Parameter 2k = ${fmt(2 * k)}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2k·${vec("n")} = ${fmtT(P.pos)} + ${par(2 * k)}·${fmtT(E.n)} = ${fmtT(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
+  steps.push(tg(st(`Spiegelpunkt an ${E.name}: Gehe zweimal den Weg von ${R} nach ${fn}, also Parameter 2k = ${fmt(2 * k)}.`, [`${vec("O" + R + "'")} = ${vec("O" + R)} + 2k·${vec("n")} = ${colV(P.pos)} + ${par(2 * k)}·${colV(E.n)} = ${colV(Ps)}`], [{ kind: "seg", a: F, b: Ps }, { kind: "point", p: Ps, label: R + "'" }]), "mirror"));
   return {
     title: "Punkt und Ebene", tone: "meet", look, hints, steps,
     ways: [{ id: "lot", label: "Lotfußpunkt " + fn }, { id: "hnf", label: "Hessesche Normalform" }],
-    verdict: has => ((has("lage") ? `${R} liegt nicht in ${E.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtT(Ps)}.` : "")).trim(),
+    verdict: has => ((has("lage") ? `${R} liegt nicht in ${E.name}.` : "") + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelpunkt: ${R}'${fmtP(Ps)}.` : "")).trim(),
     adds: [tg({ label: fn, src: n => `${n}${srcT(F)}` }, "dist", "mirror"), tg({ label: "Spiegelpunkt", base: R + "s", src: n => `${n}${srcT(Ps)}` }, "mirror")],
   };
 }
@@ -2310,14 +2318,14 @@ function anGG(g, h) {
     wy(tg(H(`Hilfsebene H: Sie enthält ${g.name} und ist parallel zu ${h.name}. Ihr Normalenvektor ${vec("n")} = ${vec("u")} × ${vec("v")} steht auf beiden Richtungsvektoren senkrecht. Der Abstand eines Punktes von ${h.name} zu H ist der gesuchte Abstand.`), "dist"), "hilf"),
     wy(tg(H(`Lotfußpunkte: Nimm allgemeine Punkte Gₜ auf ${g.name} und Hₛ auf ${h.name}. Der Verbindungsvektor ${vec("GₜHₛ")} steht auf ${vec("u")} und auf ${vec("v")} senkrecht.`), "dist"), "lot"),
   ];
-  const steps = [st(`Richtungsvektoren vergleichen:`, [`${vec("u")} = ${fmtT(g.u)},  ${vec("v")} = ${fmtT(h.u)}`], dirOv)];
+  const steps = [st(`Richtungsvektoren vergleichen:`, [`${vec("u")} = ${colV(g.u)},  ${vec("v")} = ${colV(h.u)}`], dirOv)];
   const c = cross(g.u, h.u);
   const title = "Lage zweier Geraden";
   if (isZero(c)) {
     let i = 0; while (Math.abs(g.u[i]) < 1e-12) i++;
     steps.push(st(`${vec("v")} = ${fmt(h.u[i] / g.u[i])} · ${vec("u")}. Die Richtungsvektoren sind Vielfache voneinander, also sind die Geraden parallel oder identisch.`));
     const rc = rowsCheck(h.p, g.p, g.u);
-    steps.push(st(`Punktprobe mit dem Stützpunkt ${fmtT(h.p)} von ${h.name} in ${g.name}:`, rc.out, [{ kind: "point", p: h.p, label: "" }]));
+    steps.push(st(`Punktprobe mit dem Stützpunkt ${fmtP(h.p)} von ${h.name} in ${g.name}:`, rc.out, [{ kind: "point", p: h.p, label: "" }]));
     if (rc.ok) {
       steps.push(st(`Der Stützpunkt liegt auf ${g.name}.`));
       return { title, tone: "on", verdict: `${g.name} und ${h.name} sind identisch.`, look, hints, steps };
@@ -2325,9 +2333,9 @@ function anGG(g, h) {
     const Q = h.p, uu = dot(g.u, g.u), up = dot(g.u, g.p), b = dot(g.u, Q), t0 = (b - up) / uu;
     const Lf = clean(add(g.p, mul(g.u, t0))), QL = clean(sub(Lf, Q)), dist = len(QL);
     steps.push(st(`Der Stützpunkt liegt nicht auf ${g.name}. Die Geraden sind echt parallel.`));
-    steps.push(tg(st(`Abstand: Nimm den Stützpunkt Q${fmtT(Q)} von ${h.name}. Hilfsebene H durch Q, senkrecht zu ${g.name} (Normalenvektor ${vec("u")}, Q einsetzen ergibt b):`, [`b = ${g.u.map((x, i) => par(x) + "·" + par(Q[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(g.u, b)}`], [{ kind: "point", p: Q, label: "Q" }, { kind: "plane", n: g.u, d: b, label: "H" }]), "dist"));
-    steps.push(tg(st(`${g.name} in H einsetzen und nach t auflösen. Der Durchstoßpunkt ist der Lotfußpunkt L:`, [`${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`, `L = ${fmtT(Lf)}`], [{ kind: "point", p: Lf, label: "L" }, { kind: "seg", a: Q, b: Lf }, rightOv(Lf, sub(Q, Lf), g.u)]), "dist"));
-    steps.push(tg(st(`Der Abstand ist die Länge von ${vec("QL")}:`, [`d = |${fmtT(QL)}| = ${fmtLen(dist)}`], [{ kind: "seg", a: Q, b: Lf, solid: true }]), "dist"));
+    steps.push(tg(st(`Abstand: Nimm den Stützpunkt Q${fmtP(Q)} von ${h.name}. Hilfsebene H durch Q, senkrecht zu ${g.name} (Normalenvektor ${vec("u")}, Q einsetzen ergibt b):`, [`b = ${g.u.map((x, i) => par(x) + "·" + par(Q[i])).join(" + ")} = ${fmt(b)}`, `H: ${coordStr(g.u, b)}`], [{ kind: "point", p: Q, label: "Q" }, { kind: "plane", n: g.u, d: b, label: "H" }]), "dist"));
+    steps.push(tg(st(`${g.name} in H einsetzen und nach t auflösen. Der Durchstoßpunkt ist der Lotfußpunkt L:`, [`${linStr(up, uu, "t")} = ${fmt(b)}  ⇒  t = ${fmt(t0)}`, `L${fmtP(Lf)}`], [{ kind: "point", p: Lf, label: "L" }, { kind: "seg", a: Q, b: Lf }, rightOv(Lf, sub(Q, Lf), g.u)]), "dist"));
+    steps.push(tg(st(`Der Abstand ist die Länge von ${vec("QL")}:`, [`d = |${colV(QL)}| = ${fmtLen(dist)}`], [{ kind: "seg", a: Q, b: Lf, solid: true }]), "dist"));
     return { title, tone: "meet", verdict: has => `${g.name} und ${h.name} sind parallel.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : ""), look, hints, steps };
   }
   steps.push(st(`Die Richtungsvektoren sind keine Vielfachen voneinander. Die Geraden sind also nicht parallel.`));
@@ -2349,26 +2357,26 @@ function anGG(g, h) {
     [`${LB[pk]}: ${insStr([rws[pk].a, rws[pk].b], [t2, s2])} = ${fmt(lhsK)}  ${okK ? "✓" : "≠ " + fmt(rws[pk].r[0])}`]));
   if (len(sub(P1, P2)) < 1e-7) {
     const ang = Math.acos(Math.min(1, Math.abs(dot(g.u, h.u)) / (len(g.u) * len(h.u))));
-    steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S = ${fmtT(P1)}`], [{ kind: "point", p: P1, label: "S" }]), "S"));
+    steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S${fmtP(P1)}`], [{ kind: "point", p: P1, label: "S" }]), "S"));
     steps.push(tg(st(`Schnittwinkel zweier Geraden (mit den Richtungsvektoren):`, angleLines("cos", vec("u"), vec("v"), g.u, h.u, ang), [angOv(P1, g.u, h.u)]), "angle"));
     return {
       title, tone: "hit", look, hints, steps,
-      verdict: has => `${g.name} und ${h.name} schneiden sich${has("S") ? ` in S${fmtT(P1)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : ""),
+      verdict: has => `${g.name} und ${h.name} schneiden sich${has("S") ? ` in S${fmtP(P1)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : ""),
       adds: [tg({ label: "S", src: n => `${n}${srcT(P1)}` }, "S")],
     };
   }
   const dist = Math.abs(dot(w, c)) / Math.sqrt(nn), n = niceInt(c), nd = dot(n, g.p);
   steps.push(st(`Nicht parallel und kein Schnittpunkt: Die Geraden sind windschief.`));
   const lotOv = [{ kind: "point", p: P1, label: "" }, { kind: "point", p: P2, label: "" }, { kind: "seg", a: P1, b: P2, solid: true }, rightOv(P1, sub(P2, P1), g.u), rightOv(P2, sub(P1, P2), h.u)];
-  steps.push(wy(tg(st(`Normalenvektor ${vec("n")}: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(vec("u"), vec("v"), g.u, h.u).concat(len(sub(n, c)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${fmtT(n)}`] : [`${vec("n")} = ${fmtT(n)}`])), "dist"), "hilf"));
-  steps.push(wy(tg(st(`Hilfsebene H: Sie enthält ${g.name} (Stützpunkt ${fmtT(g.p)}) und hat den Normalenvektor ${vec("n")}. Damit ist sie parallel zu ${h.name}.`, [`H: ${coordStr(n, nd)}`], [{ kind: "plane", n, d: nd, label: "H" }]), "dist"), "hilf"));
-  steps.push(wy(tg(st(`Abstand: Setze den Stützpunkt Q${fmtT(h.p)} von ${h.name} in die Hessesche Normalform von H ein.`, hnf("Q", h.p, n, nd, "H"), [{ kind: "point", p: h.p, label: "Q" }]), "dist"), "hilf"));
+  steps.push(wy(tg(st(`Normalenvektor ${vec("n")}: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(vec("u"), vec("v"), g.u, h.u).concat(len(sub(n, c)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${colV(n)}`] : [`${vec("n")} = ${colV(n)}`])), "dist"), "hilf"));
+  steps.push(wy(tg(st(`Hilfsebene H: Sie enthält ${g.name} (Stützpunkt ${fmtP(g.p)}) und hat den Normalenvektor ${vec("n")}. Damit ist sie parallel zu ${h.name}.`, [`H: ${coordStr(n, nd)}`], [{ kind: "plane", n, d: nd, label: "H" }]), "dist"), "hilf"));
+  steps.push(wy(tg(st(`Abstand: Setze den Stützpunkt Q${fmtP(h.p)} von ${h.name} in die Hessesche Normalform von H ein.`, hnf("Q", h.p, n, nd, "H"), [{ kind: "point", p: h.p, label: "Q" }]), "dist"), "hilf"));
   steps.push(wy(tg(st(`Die kürzeste Verbindung steht auf beiden Geraden senkrecht. Sie ist orange eingezeichnet.`, null, lotOv), "dist"), "hilf"));
   const uu = dot(g.u, g.u), vv = dot(h.u, h.u), uv = dot(g.u, h.u), wu = dot(w, g.u), wv = dot(w, h.u);
-  steps.push(wy(tg(st(`Allgemeine Punkte auf den Geraden und ihr Verbindungsvektor:`, [`Gₜ = ${lin3(g.p, g.u)}`, `Hₛ = ${lin3(h.p, h.u, "s")}`, `${vec("GₜHₛ")} = Hₛ − Gₜ = (${[0, 1, 2].map(i => lin2(w[i], h.u[i], -g.u[i])).join(" | ")})`]), "dist"), "lot"));
+  steps.push(wy(tg(st(`Allgemeine Punkte auf den Geraden und ihr Verbindungsvektor:`, [`Gₜ${lin3P(g.p, g.u)}`, `Hₛ${lin3P(h.p, h.u, "s")}`, `${vec("GₜHₛ")} = ${lin3(h.p, h.u, "s")} − ${lin3(g.p, g.u)} = ${colS([0, 1, 2].map(i => lin2(w[i], h.u[i], -g.u[i])))}`]), "dist"), "lot"));
   steps.push(wy(tg(st(`${vec("GₜHₛ")} steht auf beiden Richtungsvektoren senkrecht. Das ergibt ein LGS:`, [`${vec("GₜHₛ")} · ${vec("u")} = 0  ⇒  ${lin2(0, uv, -uu)} = ${fmt(-wu)}`, `${vec("GₜHₛ")} · ${vec("v")} = 0  ⇒  ${lin2(0, vv, -uv)} = ${fmt(-wv)}`]), "dist"), "lot"));
-  steps.push(wy(tg(st(`LGS lösen und t und s einsetzen. Das sind die Lotfußpunkte:`, [`t = ${fmt(t)},  s = ${fmt(s)}`, `G = ${fmtT(P1)},  H = ${fmtT(P2)}`], [{ kind: "point", p: P1, label: "G" }, { kind: "point", p: P2, label: "H" }, { kind: "seg", a: P1, b: P2 }]), "dist"), "lot"));
-  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec("GH")}:`, [`${vec("GH")} = ${fmtT(clean(sub(P2, P1)))}`, `d = |${vec("GH")}| = √(${sqSum(clean(sub(P2, P1)))}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P1, b: P2, solid: true }, rightOv(P1, sub(P2, P1), g.u), rightOv(P2, sub(P1, P2), h.u)]), "dist"), "lot"));
+  steps.push(wy(tg(st(`LGS lösen und t und s einsetzen. Das sind die Lotfußpunkte:`, [`t = ${fmt(t)},  s = ${fmt(s)}`, `G${fmtP(P1)},  H${fmtP(P2)}`], [{ kind: "point", p: P1, label: "G" }, { kind: "point", p: P2, label: "H" }, { kind: "seg", a: P1, b: P2 }]), "dist"), "lot"));
+  steps.push(wy(tg(st(`Der Abstand ist die Länge von ${vec("GH")}:`, [`${vec("GH")} = ${colV(clean(sub(P2, P1)))}`, `d = |${vec("GH")}| = √(${sqSum(clean(sub(P2, P1)))}) = ${fmtLen(dist)}`], [{ kind: "seg", a: P1, b: P2, solid: true }, rightOv(P1, sub(P2, P1), g.u), rightOv(P2, sub(P1, P2), h.u)]), "dist"), "lot"));
   return { title, tone: "meet", look, hints, steps, ways: [{ id: "hilf", label: "Hilfsebene H" }, { id: "lot", label: "Lotfußpunkte G und H" }],
     verdict: has => `${g.name} und ${h.name} sind windschief.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") };
 }
@@ -2394,10 +2402,10 @@ function mirrorPtSteps(Qn, Q, E, tag) {
   const val = dot(E.n, Q), nn = dot(E.n, E.n), k = (E.d - val) / nn;
   const F = clean(add(Q, mul(E.n, k))), Qs = clean(add(Q, mul(E.n, 2 * k)));
   return { F, Qs, k, steps: [
-    tg(st(`Lotgerade l durch ${Qn} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${fmtT(Q)} + k · ${fmtT(E.n)}`], [{ kind: "line", p: Q, u: E.n, label: "l", thin: true }, nArrow(Q, E.n)]), tag),
+    tg(st(`Lotgerade l durch ${Qn} in Richtung ${vec("n")}:`, [`l: ${vec("x")} = ${colV(Q)} + k · ${colV(E.n)}`], [{ kind: "line", p: Q, u: E.n, label: "l", thin: true }, nArrow(Q, E.n)]), tag),
     tg(st(`l in ${E.name} einsetzen und nach k auflösen:`, [`${substLine(E.n, Q, E.n, "k")} = ${fmt(E.d)}`, `${linStr(val, nn, "k")} = ${fmt(E.d)}  ⇒  k = ${fmt(k)}`]), tag),
-    tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`L = ${fmtT(F)}`], [{ kind: "point", p: F, label: "L" }, { kind: "seg", a: Q, b: F, solid: true }, rightOv(F, mul(E.n, -Math.sign(k) || 1), E.u)]), tag),
-    tg(st(`Spiegelpunkt: doppelter Parameter 2k = ${fmt(2 * k)} in l einsetzen.`, [`${vec("O" + Qn + "'")} = ${fmtT(Q)} + ${par(2 * k)}·${fmtT(E.n)} = ${fmtT(Qs)}`], [{ kind: "seg", a: F, b: Qs }, { kind: "point", p: Qs, label: Qn + "'" }]), tag),
+    tg(st(`k in l einsetzen. Das ist der Lotfußpunkt:`, [`L${fmtP(F)}`], [{ kind: "point", p: F, label: "L" }, { kind: "seg", a: Q, b: F, solid: true }, rightOv(F, mul(E.n, -Math.sign(k) || 1), E.u)]), tag),
+    tg(st(`Spiegelpunkt: doppelter Parameter 2k = ${fmt(2 * k)} in l einsetzen.`, [`${vec("O" + Qn + "'")} = ${colV(Q)} + ${par(2 * k)}·${colV(E.n)} = ${colV(Qs)}`], [{ kind: "seg", a: F, b: Qs }, { kind: "point", p: Qs, label: Qn + "'" }]), tag),
   ] };
 }
 function anGE(g, E) {
@@ -2411,7 +2419,7 @@ function anGE(g, E) {
     tg(H(`Zum Spiegeln der Geraden spiegelst du einen ihrer Punkte an ${E.name}. Schneidet ${g.name} die Ebene, geht die Spiegelgerade auch durch den Schnittpunkt S.`), "mirror"),
   ];
   const np = dot(E.n, g.p), nu = dot(E.n, g.u);
-  const steps = kfDerive(E).concat([st(`Koordinatenform von ${E.name}, Normalenvektor und Richtungsvektor:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${vec("n")} = ${fmtT(E.n)},  ${vec("u")} = ${fmtT(g.u)}`], nuOv)]);
+  const steps = kfDerive(E).concat([st(`Koordinatenform von ${E.name}, Normalenvektor und Richtungsvektor:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `${vec("n")} = ${colV(E.n)},  ${vec("u")} = ${colV(g.u)}`], nuOv)]);
   steps.push(st(`Zunächst ${vec("n")} und ${vec("u")} betrachten:`, [`${vec("n")} · ${vec("u")} = ${E.n.map((x, i) => par(x) + "·" + par(g.u[i])).join(" + ")} = ${fmt(nu)}`]));
   const mirror = Q => {
     const k = (E.d - dot(E.n, Q)) / dot(E.n, E.n);
@@ -2419,7 +2427,7 @@ function anGE(g, E) {
   };
   const title = "Gerade und Ebene";
   if (Math.abs(nu) < 1e-12) {
-    steps.push(st(`${vec("n")} · ${vec("u")} = 0: ${vec("u")} steht senkrecht auf ${vec("n")}. ${g.name} ist also parallel zu ${E.name} oder liegt in ${E.name}. Punktprobe mit dem Stützpunkt R${fmtT(g.p)}:`,
+    steps.push(st(`${vec("n")} · ${vec("u")} = 0: ${vec("u")} steht senkrecht auf ${vec("n")}. ${g.name} ist also parallel zu ${E.name} oder liegt in ${E.name}. Punktprobe mit dem Stützpunkt R${fmtP(g.p)}:`,
       [`${insStr(E.n, g.p)} = ${fmt(np)}`], [{ kind: "point", p: g.p, label: "R" }]));
     if (near(np, E.d)) {
       steps.push(st(`${fmt(np)} = ${fmt(E.d)} stimmt. R liegt in ${E.name}, also liegt die ganze Gerade in ${E.name}.`));
@@ -2431,7 +2439,7 @@ function anGE(g, E) {
     const m = mirrorPtSteps("R", g.p, E, "mirror");
     steps.push(tg(st(`Spiegelgerade: Da ${g.name} parallel zu ${E.name} ist, spiegelst du den Stützpunkt R an ${E.name}. Die Richtung bleibt gleich.`, null, [{ kind: "point", p: g.p, label: "R" }]), "mirror"));
     steps.push(...m.steps);
-    steps.push(tg(st(`Spiegelgerade durch R' mit demselben Richtungsvektor ${vec("u")}:`, [`${g.name}': ${vec("x")} = ${fmtT(m.Qs)} + t · ${fmtT(g.u)}`], [{ kind: "line", p: m.Qs, u: g.u, label: g.name + "'" }]), "mirror"));
+    steps.push(tg(st(`Spiegelgerade durch R' mit demselben Richtungsvektor ${vec("u")}:`, [`${g.name}': ${vec("x")} = ${colV(m.Qs)} + t · ${colV(g.u)}`], [{ kind: "line", p: m.Qs, u: g.u, label: g.name + "'" }]), "mirror"));
     return {
       title, tone: "meet", look, hints, steps,
       verdict: has => `${g.name} ist parallel zu ${E.name}.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : "") + (has("mirror") ? ` Spiegelgerade ${g.name}': ${paramStr(m.Qs, g.u)}.` : ""),
@@ -2442,16 +2450,16 @@ function anGE(g, E) {
   const ang = Math.asin(Math.min(1, Math.abs(nu) / (len(E.n) * len(g.u))));
   steps.push(st(`${vec("n")} · ${vec("u")} ≠ 0: ${vec("u")} steht nicht senkrecht auf ${vec("n")}. ${g.name} schneidet ${E.name} also in genau einem Punkt.`));
   steps.push(tg(st(`Die Zeilen von ${g.name} in die Koordinatenform einsetzen und nach t auflösen:`, [`${substLine(E.n, g.p, g.u)} = ${fmt(E.d)}`, `${linStr(np, nu, "t")} = ${fmt(E.d)}  ⇒  t = ${fmt(t)}`]), "S", "mirror"));
-  steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S = ${fmtT(S)}`], [{ kind: "point", p: S, label: "S" }]), "S", "mirror"));
+  steps.push(tg(st(`Schnittpunkt: t in ${g.name} einsetzen.`, [`S${fmtP(S)}`], [{ kind: "point", p: S, label: "S" }]), "S", "mirror"));
   steps.push(tg(st(`Schnittwinkel zwischen Gerade und Ebene (mit Sinus, weil ${vec("n")} senkrecht auf der Ebene steht):`, angleLines("sin", vec("n"), vec("u"), E.n, g.u, ang), geAngleOv(g, E, S)), "angle"));
   const Q = len(sub(g.p, S)) > 1e-7 ? g.p : clean(add(g.p, g.u));
   const m = mirrorPtSteps("Q", Q, E, "mirror"), dq = clean(sub(m.Qs, S)), du = niceInt(dq);
-  steps.push(tg(st(`Spiegelgerade: S liegt in ${E.name} und bleibt beim Spiegeln fest. Spiegele noch ${Q === g.p ? "den Stützpunkt" : "einen zweiten Punkt"} Q von ${g.name} an ${E.name}.`, [`Q = ${fmtT(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "mirror"));
+  steps.push(tg(st(`Spiegelgerade: S liegt in ${E.name} und bleibt beim Spiegeln fest. Spiegele noch ${Q === g.p ? "den Stützpunkt" : "einen zweiten Punkt"} Q von ${g.name} an ${E.name}.`, [`Q${fmtP(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "mirror"));
   steps.push(...m.steps);
-  steps.push(tg(st(`Spiegelgerade durch S und Q'. Richtungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${vec("SQ'")} = ${fmtT(m.Qs)} − ${fmtT(S)} = ${fmtT(dq)}`].concat(len(sub(du, dq)) > 1e-9 ? [`Gekürzt: ${fmtT(du)}`] : [], [`${g.name}': ${vec("x")} = ${fmtT(S)} + t · ${fmtT(du)}`]), [{ kind: "line", p: S, u: du, label: g.name + "'" }]), "mirror"));
+  steps.push(tg(st(`Spiegelgerade durch S und Q'. Richtungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${vec("SQ'")} = ${colV(m.Qs)} − ${colV(S)} = ${colV(dq)}`].concat(len(sub(du, dq)) > 1e-9 ? [`Gekürzt: ${colV(du)}`] : [], [`${g.name}': ${vec("x")} = ${colV(S)} + t · ${colV(du)}`]), [{ kind: "line", p: S, u: du, label: g.name + "'" }]), "mirror"));
   return {
     title, tone: "hit", look, hints, steps,
-    verdict: has => `${g.name} schneidet ${E.name}${has("S", "mirror") ? ` in S${fmtT(S)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Spiegelgerade ${g.name}': ${paramStr(S, du)}.` : ""),
+    verdict: has => `${g.name} schneidet ${E.name}${has("S", "mirror") ? ` in S${fmtP(S)}` : ""}.` + (has("angle") ? ` Schnittwinkel: ${angTxt(ang)}.` : "") + (has("dist") ? " Der Abstand ist 0." : "") + (has("mirror") ? ` Spiegelgerade ${g.name}': ${paramStr(S, du)}.` : ""),
     adds: [tg({ label: "S", src: n => `${n}${srcT(S)}` }, "S", "mirror"), tg({ label: `Spiegelgerade ${g.name}'`, base: g.name + "s", src: n => `${n}: x = ${srcT(S)} + t*${srcT(du)}` }, "mirror")],
   };
 }
@@ -2487,13 +2495,13 @@ function anEE(E, F) {
     steps.push(st(`Die Normalenvektoren sind Vielfache voneinander. Die Ebenen sind parallel oder identisch.`));
     const val = dot(E.n, F.p);
     if (near(val, E.d)) {
-      steps.push(st(`Ein Punkt ${fmtT(F.p)} von ${F.name} erfüllt auch die Gleichung von ${E.name}.`, null, [{ kind: "point", p: F.p, label: "" }]));
+      steps.push(st(`Ein Punkt ${fmtP(F.p)} von ${F.name} erfüllt auch die Gleichung von ${E.name}.`, null, [{ kind: "point", p: F.p, label: "" }]));
       return { title, tone: "on", verdict: `${E.name} und ${F.name} sind identisch.`, look, hints, steps };
     }
     const dist = Math.abs(val - E.d) / len(E.n);
     const k = (E.d - val) / dot(E.n, E.n), Fp = clean(add(F.p, mul(E.n, k)));
-    steps.push(st(`Ein Punkt ${fmtT(F.p)} von ${F.name} liegt nicht in ${E.name}. Die Ebenen sind echt parallel.`, null, [{ kind: "point", p: F.p, label: "" }]));
-    steps.push(tg(st(`Abstand mit der Hesseschen Normalform, R${fmtT(F.p)}:`, hnf("R", F.p, E.n, E.d, E.name), [{ kind: "point", p: F.p, label: "" }, { kind: "seg", a: F.p, b: Fp, solid: true }]), "dist"));
+    steps.push(st(`Ein Punkt ${fmtP(F.p)} von ${F.name} liegt nicht in ${E.name}. Die Ebenen sind echt parallel.`, null, [{ kind: "point", p: F.p, label: "" }]));
+    steps.push(tg(st(`Abstand mit der Hesseschen Normalform, R${fmtP(F.p)}:`, hnf("R", F.p, E.n, E.d, E.name), [{ kind: "point", p: F.p, label: "" }, { kind: "seg", a: F.p, b: Fp, solid: true }]), "dist"));
     return { title, tone: "meet", verdict: has => `${E.name} und ${F.name} sind parallel.` + (has("dist") ? ` Abstand: ${fmtLen(dist)} LE.` : ""), look, hints, steps };
   }
   steps.push(st(`Die Normalenvektoren sind keine Vielfachen voneinander. Die Ebenen schneiden sich in einer Geraden.`));
@@ -2508,11 +2516,11 @@ function anEE(E, F) {
     const nd = niceInt(dv);
     steps.push(wy(tg(st(`Schnittgerade ablesen:`, [`s: ${paramStr(p, dv)}`].concat(len(sub(nd, dv)) > 1e-9 ? [`oder mit ganzzahligem Richtungsvektor: s: ${paramStr(p, nd)}`] : []), [sLine]), "s"), "lgs"));
     const Q = clean(add(p, dv));
-    steps.push(wy(tg(st(`Erster Punkt: Setze ${x(k)} = 0 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d))}`, `⇒ P = ${fmtT(p)}`], [{ kind: "point", p, label: "P" }]), "s"), "elias"));
-    steps.push(wy(tg(st(`Zweiter Punkt: Setze ${x(k)} = 1 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d - E.n[k]))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d - F.n[k]))}`, `⇒ Q = ${fmtT(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "s"), "elias"));
-    steps.push(wy(tg(st(`Die Schnittgerade geht durch P und Q:`, [`${vec("PQ")} = ${fmtT(dv)}`, `s: ${paramStr(p, dv)}`], [sLine]), "s"), "elias"));
+    steps.push(wy(tg(st(`Erster Punkt: Setze ${x(k)} = 0 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d))}`, `⇒ P${fmtP(p)}`], [{ kind: "point", p, label: "P" }]), "s"), "elias"));
+    steps.push(wy(tg(st(`Zweiter Punkt: Setze ${x(k)} = 1 und löse das LGS.`, [`${eq2(E.n, E.d, Z, i, j, fmt(E.d - E.n[k]))}`, `${eq2(F.n, F.d, Z, i, j, fmt(F.d - F.n[k]))}`, `⇒ Q${fmtP(Q)}`], [{ kind: "point", p: Q, label: "Q" }]), "s"), "elias"));
+    steps.push(wy(tg(st(`Die Schnittgerade geht durch P und Q:`, [`${vec("PQ")} = ${colV(dv)}`, `s: ${paramStr(p, dv)}`], [sLine]), "s"), "elias"));
   }
-  steps.push(wy(tg(st(`Richtungsvektor der Schnittgeraden: Er steht auf beiden Normalenvektoren senkrecht (Vektorprodukt):`, crossLines(vec("n") + "₁", vec("n") + "₂", E.n, F.n).concat(len(sub(L.u, clean(cross(E.n, F.n)))) > 1e-9 ? [`Gekürzt: ${vec("u")} = ${fmtT(L.u)}`] : [`${vec("u")} = ${fmtT(L.u)}`])), "s"), "vp"));
+  steps.push(wy(tg(st(`Richtungsvektor der Schnittgeraden: Er steht auf beiden Normalenvektoren senkrecht (Vektorprodukt):`, crossLines(vec("n") + "₁", vec("n") + "₂", E.n, F.n).concat(len(sub(L.u, clean(cross(E.n, F.n)))) > 1e-9 ? [`Gekürzt: ${vec("u")} = ${colV(L.u)}`] : [`${vec("u")} = ${colV(L.u)}`])), "s"), "vp"));
   steps.push(wy(tg(st(`Einen gemeinsamen Punkt finden: Setze ${x(L.k)} = 0 und löse das LGS.`, [eq2(E.n, E.d, L, L.i, L.j, fmt(E.d)), eq2(F.n, F.d, L, L.i, L.j, fmt(F.d)), `⇒ ${x(L.i)} = ${fmt(L.p[L.i])}, ${x(L.j)} = ${fmt(L.p[L.j])}`], [{ kind: "point", p: L.p, label: "P" }]), "s"), "vp"));
   steps.push(wy(tg(st(`Schnittgerade:`, [`s: ${paramStr(L.p, L.u)}`], [{ kind: "line", p: L.p, u: L.u, label: "s" }]), "s"), "vp"));
   const ang = Math.acos(Math.min(1, Math.abs(dot(E.n, F.n)) / (len(E.n) * len(F.n))));
@@ -2534,10 +2542,10 @@ function anVV(a, b) {
   return {
     title: "Zwei Vektoren", tone: "meet",
     verdict: has => [
-      has("add") ? `${A} + ${B} = ${fmtT(clean(add(x, y)))},  ${A} − ${B} = ${fmtT(clean(sub(x, y)))}.` : "",
+      has("add") ? `${A} + ${B} = ${colV(clean(add(x, y)))},  ${A} − ${B} = ${colV(clean(sub(x, y)))}.` : "",
       has("sp") ? `Skalarprodukt: ${A} · ${B} = ${fmt(d)}. ${orth ? "Die Vektoren sind orthogonal." : "Die Vektoren sind nicht orthogonal."}` : "",
       has("angle") ? `Winkel: ${angTxt(ang)}.` : "",
-      has("cross") ? `Vektorprodukt: ${A} × ${B} = ${fmtT(c)}.${coll ? " Die Vektoren sind kollinear." : ""}` : "",
+      has("cross") ? `Vektorprodukt: ${A} × ${B} = ${colV(c)}.${coll ? " Die Vektoren sind kollinear." : ""}` : "",
     ].filter(Boolean).join(" "),
     look: `Schätze den Winkel zwischen ${A} und ${B}. Stehen sie senkrecht aufeinander? Zeigen sie in dieselbe Richtung?`,
     lookFor: { add: `Wohin zeigt ${A} + ${B} ungefähr? Stell dir vor, du hängst ${B} an die Spitze von ${A}.`, cross: `Der gesuchte Vektor steht senkrecht auf ${A} und ${B}. In welche Richtung könnte er zeigen? Dreh das Bild.` },
@@ -2549,9 +2557,9 @@ function anVV(a, b) {
       tg(H(`Das Vektorprodukt ${A} × ${B} ist ein Vektor, der auf ${A} und ${B} senkrecht steht. Merkhilfe: Schreib die Koordinaten zweimal untereinander und rechne „über Kreuz“.`), "cross"),
     ],
     steps: [
-      tg(st(`Summe: Addiere die Vektoren Koordinate für Koordinate. Im Bild setzt du ${B} an die Spitze von ${A} an.`, [`${A} + ${B} = ${fmtT(x)} + ${fmtT(y)} = ${fmtT(clean(add(x, y)))}`],
+      tg(st(`Summe: Addiere die Vektoren Koordinate für Koordinate. Im Bild setzt du ${B} an die Spitze von ${A} an.`, [`${A} + ${B} = ${colV(x)} + ${colV(y)} = ${colV(clean(add(x, y)))}`],
         [{ kind: "arrow", a: x, b: add(x, y), label: B }, { kind: "arrow", a: [0, 0, 0], b: add(x, y), label: A + " + " + B }]), "add"),
-      tg(st(`Differenz: ${A} − ${B} = ${A} + (−1)·${B}. Der Gegenvektor −${B} zeigt in die Gegenrichtung.`, [`−${B} = ${fmtT(clean(mul(y, -1)))}`, `${A} − ${B} = ${fmtT(x)} − ${fmtT(y)} = ${fmtT(clean(sub(x, y)))}`],
+      tg(st(`Differenz: ${A} − ${B} = ${A} + (−1)·${B}. Der Gegenvektor −${B} zeigt in die Gegenrichtung.`, [`−${B} = ${colV(clean(mul(y, -1)))}`, `${A} − ${B} = ${colV(x)} − ${colV(y)} = ${colV(clean(sub(x, y)))}`],
         [{ kind: "arrow", a: x, b: sub(x, y), label: "−" + B }, { kind: "arrow", a: [0, 0, 0], b: sub(x, y), label: A + " − " + B }]), "add"),
       tg(st(`Formel für den Winkel zwischen zwei Vektoren:`, [`cos α = (${A} · ${B}) / (|${A}| · |${B}|)`]), "angle"),
       tg(st(`Skalarprodukt:`, [`${A} · ${B} = ${x.map((v, i) => par(v) + "·" + par(y[i])).join(" + ")} = ${fmt(d)}`]), "sp", "angle"),
@@ -2559,7 +2567,7 @@ function anVV(a, b) {
       tg(st(`Längen der Vektoren:`, [`|${A}| = √(${sqSum(x)}) = ${fmtLen(la)}`, `|${B}| = √(${sqSum(y)}) = ${fmtLen(lb)}`]), "angle"),
       tg(st(`Winkel zwischen den Vektoren. Beide Vektoren sind dafür im Ursprung angesetzt:`, [`cos α = ${fmt(d)} / (${exact(la)} · ${exact(lb)})`, angEq(ang)], vvAngleOv(a, b)), "angle"),
       tg(st(`Vektorprodukt, Koordinate für Koordinate (über Kreuz):`, crossLines(A, B, x, y), coll ? [] : [{ kind: "arrow", a: [0, 0, 0], b: c, label: A + "×" + B }, rightOv([0, 0, 0], c, x), rightOv([0, 0, 0], c, y)]), "cross"),
-      tg(st(coll ? `Das Vektorprodukt ist der Nullvektor. Die Vektoren sind kollinear (Vielfache voneinander).` : `Probe: Das Vektorprodukt steht auf beiden Vektoren senkrecht.`, coll ? null : [`${fmtT(c)} · ${fmtT(x)} = ${fmt(dot(c, x))} ✓`, `${fmtT(c)} · ${fmtT(y)} = ${fmt(dot(c, y))} ✓`]), "cross"),
+      tg(st(coll ? `Das Vektorprodukt ist der Nullvektor. Die Vektoren sind kollinear (Vielfache voneinander).` : `Probe: Das Vektorprodukt steht auf beiden Vektoren senkrecht.`, coll ? null : [`${colV(c)} · ${colV(x)} = ${fmt(dot(c, x))} ✓`, `${colV(c)} · ${colV(y)} = ${fmt(dot(c, y))} ✓`]), "cross"),
     ],
   };
 }
@@ -2599,7 +2607,7 @@ function anPlane(E, has) {
   const steps = [], hints = [];
   const uN = N ? vec(N[0] + N[1]) : vec("u"), vN = N ? vec(N[0] + N[2]) : vec("v");
   if (E.form === "3p" && N) steps.push(tg(st(`Parameterform aus den drei Punkten: Stützvektor ${vec("O" + N[0])}, Richtungsvektoren ${uN} und ${vN} (Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt):`,
-    [`${uN} = ${fmtT(add(E.p, E.u))} − ${fmtT(E.p)} = ${fmtT(E.u)}`, `${vN} = ${fmtT(add(E.p, E.v))} − ${fmtT(E.p)} = ${fmtT(E.v)}`, `${E.name}: ${vec("x")} = ${fmtT(E.p)} + r · ${fmtT(E.u)} + s · ${fmtT(E.v)}`],
+    [`${uN} = ${colV(add(E.p, E.u))} − ${colV(E.p)} = ${colV(E.u)}`, `${vN} = ${colV(add(E.p, E.v))} − ${colV(E.p)} = ${colV(E.v)}`, `${E.name}: ${vec("x")} = ${colV(E.p)} + r · ${colV(E.u)} + s · ${colV(E.v)}`],
     [{ kind: "arrow", a: E.p, b: add(E.p, E.u), label: uN }, { kind: "arrow", a: E.p, b: add(E.p, E.v), label: vN }]), "koord"));
   if (E.form === "normal") {
     steps.push(tg(st(`Normalenform ausmultiplizieren: [${vec("x")} − ${vec("p")}] · ${vec("n")} = 0  ⇔  ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}`,
@@ -2608,9 +2616,9 @@ function anPlane(E, has) {
     const raw = clean(cross(E.u, E.v));
     hints.push(wy(tg(H(`Der Normalenvektor steht auf beiden Richtungsvektoren senkrecht. Du bekommst ihn mit dem Vektorprodukt ${uN} × ${vN}.`), "koord"), "vp"));
     hints.push(wy(tg(H(`Schreib die Parameterform zeilenweise als LGS und eliminiere zuerst r, dann s. Übrig bleibt eine Gleichung mit x₁, x₂, x₃.`), "koord"), "lgs"));
-    steps.push(wy(tg(st(`Normalenvektor: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(uN, vN, E.u, E.v).concat(len(sub(K.n, raw)) > 1e-9 ? [`${len(sub(K.n, mul(raw, -1))) < 1e-9 ? "Mit −1 multipliziert" : "Gekürzt"}: ${vec("n")} = ${fmtT(K.n)}`] : [`${vec("n")} = ${fmtT(K.n)}`],
+    steps.push(wy(tg(st(`Normalenvektor: Er steht auf beiden Richtungsvektoren senkrecht (Vektorprodukt):`, crossLines(uN, vN, E.u, E.v).concat(len(sub(K.n, raw)) > 1e-9 ? [`${len(sub(K.n, mul(raw, -1))) < 1e-9 ? "Mit −1 multipliziert" : "Gekürzt"}: ${vec("n")} = ${colV(K.n)}`] : [`${vec("n")} = ${colV(K.n)}`],
       [`Probe: ${vec("n")} · ${uN} = ${fmt(dot(K.n, E.u))} ✓,  ${vec("n")} · ${vN} = ${fmt(dot(K.n, E.v))} ✓`]), [nArrow(E.p, K.n)]), "koord"), "vp"));
-    steps.push(wy(tg(st(`Ansatz ${joinTerms(K.n.map((c, i) => [c, XN[i]])).replace(/·/g, "")} = b. Den Stützpunkt ${fmtT(E.p)} einsetzen ergibt b:`, [`b = ${K.n.map((c, i) => par(c) + "·" + par(E.p[i])).join(" + ")} = ${fmt(K.d)}`, `${E.name}: ${kf}`]), "koord"), "vp"));
+    steps.push(wy(tg(st(`Ansatz ${joinTerms(K.n.map((c, i) => [c, XN[i]])).replace(/·/g, "")} = b. Den Stützpunkt ${fmtP(E.p)} einsetzen ergibt b:`, [`b = ${K.n.map((c, i) => par(c) + "·" + par(E.p[i])).join(" + ")} = ${fmt(K.d)}`, `${E.name}: ${kf}`]), "koord"), "vp"));
     // LGS-Weg
     const LB = ["I", "II", "III", "IV", "V"];
     const R0 = [0, 1, 2].map(i => ({ c: [i === 0 ? 1 : 0, i === 1 ? 1 : 0, i === 2 ? 1 : 0, -E.u[i], -E.v[i]], rhs: E.p[i] }));
@@ -2639,12 +2647,12 @@ function anPlane(E, has) {
         const [i, j] = [0, 1, 2].filter(x => x !== k); const dv = [0, 0, 0]; dv[i] = -K.n[j]; dv[j] = K.n[i];
         if (!isZero(dv)) lines.push({ k, i, j, dv: niceInt(dv) });
       }
-      steps.push(tg(st(`Zum Zeichnen nimmst du die Spurgeraden in den Koordinatenebenen (eine Koordinate 0 setzen):`, lines.map(L => `${XN[L.k]} = 0: ${joinTerms([[K.n[L.i], XN[L.i]], [K.n[L.j], XN[L.j]]]).replace(/·/g, "")} = 0, z. B. Punkt ${fmtT(L.dv)}`),
+      steps.push(tg(st(`Zum Zeichnen nimmst du die Spurgeraden in den Koordinatenebenen (eine Koordinate 0 setzen):`, lines.map(L => `${XN[L.k]} = 0: ${joinTerms([[K.n[L.i], XN[L.i]], [K.n[L.j], XN[L.j]]]).replace(/·/g, "")} = 0, z. B. Punkt ${fmtP(L.dv)}`),
         lines.map(L => ({ kind: "line", p: [0, 0, 0], u: L.dv, label: "", thin: true }))), "spur"));
     } else {
       tr.forEach((q, i) => {
         const [j, k] = [0, 1, 2].filter(x => x !== i);
-        steps.push(tg(q ? st(`Spurpunkt auf der ${XN[i]}-Achse: ${XN[j]} = ${XN[k]} = 0 setzen.`, [near(K.n[i], 1) ? `${XN[i]} = ${fmt(K.d)}` : `${joinTerms([[K.n[i], XN[i]]]).replace(/·/g, "")} = ${fmt(K.d)}  ⇒  ${XN[i]} = ${fmt(q[i])}`, `S${IDX[i]}${fmtT(q)}`], [trOv.find(o => o.label === "S" + IDX[i])])
+        steps.push(tg(q ? st(`Spurpunkt auf der ${XN[i]}-Achse: ${XN[j]} = ${XN[k]} = 0 setzen.`, [near(K.n[i], 1) ? `${XN[i]} = ${fmt(K.d)}` : `${joinTerms([[K.n[i], XN[i]]]).replace(/·/g, "")} = ${fmt(K.d)}  ⇒  ${XN[i]} = ${fmt(q[i])}`, `S${IDX[i]}${fmtP(q)}`], [trOv.find(o => o.label === "S" + IDX[i])])
           : st(`Kein Spurpunkt auf der ${XN[i]}-Achse: In der Gleichung fehlt ${XN[i]}. ${E.name} ist parallel zur ${XN[i]}-Achse.`), "spur"));
       });
       const P = tr.filter(Boolean), ov = [];
@@ -2659,7 +2667,7 @@ function anPlane(E, has) {
     lookFor: { koord: `Wie liegt die Ebene ${E.name} im Koordinatensystem? Ein Normalenvektor steht senkrecht auf ${E.name}. In welche Richtung zeigt er ungefähr?` },
     hints: hints.concat(E.form === "normal" ? [tg(H(`Multipliziere die Normalenform aus: ${vec("n")} · ${vec("x")} = ${vec("n")} · ${vec("p")}.`), "koord")] : []),
     steps, ways: [{ id: "vp", label: "Vektorprodukt" }, { id: "lgs", label: "Gleichungssystem" }],
-    verdict: has => [has("koord") && E.form === "3p" ? `Parameterform: ${E.name}: ${vec("x")} = ${fmtT(E.p)} + r · ${fmtT(E.u)} + s · ${fmtT(E.v)}.` : "", has("koord") ? `Koordinatenform: ${E.name}: ${kf}.` : "", has("spur") ? (Math.abs(K.d) < 1e-12 ? `${E.name} geht durch den Ursprung.` : `Spurpunkte: ${tr.map((q, i) => q ? `S${IDX[i]}${fmtT(q)}` : "").filter(Boolean).join(", ")}.`) : ""].filter(Boolean).join(" "),
+    verdict: has => [has("koord") && E.form === "3p" ? `Parameterform: ${E.name}: ${vec("x")} = ${colV(E.p)} + r · ${colV(E.u)} + s · ${colV(E.v)}.` : "", has("koord") ? `Koordinatenform: ${E.name}: ${kf}.` : "", has("spur") ? (Math.abs(K.d) < 1e-12 ? `${E.name} geht durch den Ursprung.` : `Spurpunkte: ${tr.map((q, i) => q ? `S${IDX[i]}${fmtP(q)}` : "").filter(Boolean).join(", ")}.`) : ""].filter(Boolean).join(" "),
     tr, K };
 }
 /* Bewegungsaufgaben: t ist die Zeit, beide Objekte haben dasselbe t */
@@ -2679,8 +2687,8 @@ function anMove(g, h) {
     H(`d(t) ist am kleinsten, wenn der Term unter der Wurzel am kleinsten ist. Das ist eine Parabel: Ableitung null setzen oder Scheitelpunkt bestimmen.`),
   ];
   const steps = [
-    st(`Orte zur Zeit t:`, [`${G} = ${lin3(g.p, g.u)}`, `${Hx} = ${lin3(h.p, h.u)}`]),
-    st(`Verbindungsvektor zur Zeit t:`, [`${vec(G + Hx)} = ${Hx} − ${G} = ${lin3(m.w, m.dl)}`]),
+    st(`Orte zur Zeit t:`, [`${G}${lin3P(g.p, g.u)}`, `${Hx}${lin3P(h.p, h.u)}`]),
+    st(`Verbindungsvektor zur Zeit t:`, [`${vec(G + Hx)} = ${lin3(h.p, h.u)} − ${lin3(g.p, g.u)} = ${lin3(m.w, m.dl)}`]),
   ];
   const title = "Bewegung zweier Objekte";
   if (m.same) {
@@ -2689,7 +2697,7 @@ function anMove(g, h) {
   }
   steps.push(st(`Abstand zur Zeit t:`, [`d(t) = |${vec(G + Hx)}| = √(${sqTerms(m.w, m.dl)})`, `d(t) = √(${quadStr(m.a, m.b, m.c)})`]));
   steps.push(st(`d(t) ist minimal, wenn f(t) = ${quadStr(m.a, m.b, m.c)} minimal ist:`, [`f'(t) = ${linStr(m.b, 2 * m.a, "t")} = 0  ⇒  t = ${fmt(m.t0)}`]));
-  steps.push(st(`Orte zu diesem Zeitpunkt und kleinster Abstand:`, [`${G[0]} = ${fmtT(m.G)},  ${Hx[0]} = ${fmtT(m.H)}`, `d(${fmt(m.t0)}) = ${fmtLen(m.dmin)}`],
+  steps.push(st(`Orte zu diesem Zeitpunkt und kleinster Abstand:`, [`${G[0]}${fmtP(m.G)},  ${Hx[0]}${fmtP(m.H)}`, `d(${fmt(m.t0)}) = ${fmtLen(m.dmin)}`],
     [{ kind: "point", p: m.G, label: G[0] }, { kind: "point", p: m.H, label: Hx[0] }, { kind: "seg", a: m.G, b: m.H, solid: true }]));
   if (m.t0 < -1e-9) steps.push(st(`Achtung: t = ${fmt(m.t0)} ist negativ. Der kleinste Abstand lag also vor dem Beobachtungsbeginn.`));
   return { title, tone: "meet", look, hints, steps,
@@ -2727,7 +2735,7 @@ function scharParam(A, B) {
 function anSchar(A, B) {
   const pn = scharParam(A, B), names = [A.name, B.name], at = v => objsAt(names, pn, v);
   const vecPoly = get => { const qs = [0, 1, 2].map(i => polyIn(v => { const o = at(v); return o[0] && o[1] ? get(o)[i] : null; })); return qs.every(q => q && Math.abs(q[2]) < 1e-12) ? qs : null; };
-  const vstr = qs => "(" + qs.map(q => linStr(q[0], q[1], pn)).join(" | ") + ")";
+  const vstr = qs => colS(qs.map(q => linStr(q[0], q[1], pn)));
   const isPt = A.type === "point", E = B, title = "Schar: Parameter bestimmen";
   const nq = vecPoly(o => o[1].n), steps = [], hints = [];
   if (isPt) {
@@ -2747,7 +2755,7 @@ function anSchar(A, B) {
   if (!fq) return { msg: "Diese Schar kann ich nicht allgemein lösen. Nutze den Regler." };
   hints.push(H(`${g.name} ist parallel zu ${E.name} oder liegt in ${E.name}, wenn der Richtungsvektor senkrecht auf dem Normalenvektor steht: ${vec("n")} · ${vec("u")} = 0.`));
   hints.push(H(`Für die gefundenen Werte von ${pn} machst du eine Punktprobe mit dem Stützpunkt. Liegt er in der Ebene, liegt die ganze Gerade darin.`));
-  steps.push(st(`Normalenvektor und Richtungsvektor in Abhängigkeit von ${pn}:`, [`${vec("n")} = ${nq ? vstr(nq) : "…"},  ${vec("u")} = ${uq ? vstr(uq) : fmtT(g.u)}`]));
+  steps.push(st(`Normalenvektor und Richtungsvektor in Abhängigkeit von ${pn}:`, [`${vec("n")} = ${nq ? vstr(nq) : "…"},  ${vec("u")} = ${uq ? vstr(uq) : colV(g.u)}`]));
   steps.push(st(`${g.name} ist parallel zu ${E.name} oder liegt darin, wenn ${vec("n")} · ${vec("u")} = 0:`, [`${vec("n")} · ${vec("u")} = ${polyStr(fq, pn)} = 0`]));
   const rs = rootsOf(fq);
   if (rs === "all") {
@@ -2761,7 +2769,7 @@ function anSchar(A, B) {
   steps.push(st(`Nach ${pn} auflösen:`, rs.map(r => `${pn} = ${fmt(r)}`)));
   const res = rs.map(r => {
     const [gg, EE] = at(r), val = dot(EE.n, gg.p);
-    steps.push(st(`Punktprobe für ${pn} = ${fmt(r)}: Stützpunkt R${fmtT(gg.p)} in ${EE.name} einsetzen.`, [`${EE.name} mit ${pn} = ${fmt(r)}: ${coordStr(EE.n, EE.d)}`, `${insStr(EE.n, gg.p)} = ${fmt(val)} ${near(val, EE.d) ? "=" : "≠"} ${fmt(EE.d)}`]));
+    steps.push(st(`Punktprobe für ${pn} = ${fmt(r)}: Stützpunkt R${fmtP(gg.p)} in ${EE.name} einsetzen.`, [`${EE.name} mit ${pn} = ${fmt(r)}: ${coordStr(EE.n, EE.d)}`, `${insStr(EE.n, gg.p)} = ${fmt(val)} ${near(val, EE.d) ? "=" : "≠"} ${fmt(EE.d)}`]));
     return { r, inside: near(val, EE.d) };
   });
   const txt = res.map(o => `Für ${pn} = ${fmt(o.r)} ${o.inside ? `liegt ${g.name} in ${E.name}` : `ist ${g.name} echt parallel zu ${E.name}`}.`).join(" ");
@@ -2787,7 +2795,7 @@ function anFindPG(P, g) {
     H(`Es entsteht eine quadratische Gleichung für t. Meist hat sie zwei Lösungen, also gibt es zwei Punkte.`),
   ];
   const steps = [
-    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ = ${lin3(g.p, u)}`]),
+    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ${lin3P(g.p, u)}`]),
     st(`Verbindungsvektor von ${R} nach Qₜ:`, [`${vec(R + "Qₜ")} = ${lin3(f.w, u)}`]),
     st(`Der Abstand soll ${fmt(f.k)} sein. Beide Seiten quadrieren:`, [`|${vec(R + "Qₜ")}| = ${fmt(f.k)}`, `${sqTerms(f.w, u)} = ${fmt(f.k * f.k)}`]),
     st(`Ausmultiplizieren und zusammenfassen:`, [`${quadStr(f.a, f.b, f.c)} = 0`]),
@@ -2798,10 +2806,10 @@ function anFindPG(P, g) {
     return { title, tone: "meet", look, hints, steps, verdict: `Es gibt keinen solchen Punkt.` };
   }
   steps.push(st(`Mitternachtsformel (abc-Formel):`, [`t₁,₂ = (−b ± √(b² − 4ac)) / (2a) = (${fmt(-f.b)} ± √${fmt(f.disc)}) / ${fmt(2 * f.a)}`, `t₁ = ${fmt(f.t1)},  t₂ = ${fmt(f.t2)}`]));
-  steps.push(st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁ = ${fmtT(f.Q1)}`, `Q₂ = ${fmtT(f.Q2)}`],
+  steps.push(st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁${fmtP(f.Q1)}`, `Q₂${fmtP(f.Q2)}`],
     [{ kind: "point", p: f.Q1, label: "Q₁" }, { kind: "point", p: f.Q2, label: "Q₂" }, { kind: "seg", a: P.pos, b: f.Q1, solid: true }, { kind: "seg", a: P.pos, b: f.Q2, solid: true }]));
   return { title, tone: "meet", look, hints, steps,
-    verdict: `Die Punkte Q₁${fmtT(f.Q1)} und Q₂${fmtT(f.Q2)} auf ${g.name} haben von ${R} den Abstand ${fmt(f.k)} LE.`,
+    verdict: `Die Punkte Q₁${fmtP(f.Q1)} und Q₂${fmtP(f.Q2)} auf ${g.name} haben von ${R} den Abstand ${fmt(f.k)} LE.`,
     adds: [{ label: "Q₁", base: "Q1", src: n => `${n}${srcT(f.Q1)}` }, { label: "Q₂", base: "Q2", src: n => `${n}${srcT(f.Q2)}` }] };
 }
 function findGE(g, E) {
@@ -2820,15 +2828,15 @@ function anFindGE(g, E) {
   ];
   const feet = [f.Q1, f.Q2].map(Q => footPlane(Q, E.n, E.d));
   const steps = [
-    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ = ${lin3(g.p, g.u)}`]),
+    st(`Allgemeiner Punkt auf ${g.name}:`, [`Qₜ${lin3P(g.p, g.u)}`]),
     st(`Abstand von Qₜ zu ${E.name} mit der Hesseschen Normalform:`, [`${E.name}: ${coordStr(E.n, E.d)}`, `d(Qₜ; ${E.name}) = 1/${exact(f.nl)} · |${substLine(E.n, g.p, g.u)} − ${par(E.d)}|`, `d(Qₜ; ${E.name}) = 1/${exact(f.nl)} · |${lhs}|`]),
     st(`Der Abstand soll ${K} sein. Mit ${exact(f.nl)} multiplizieren:`, [`|${lhs}| = ${exact(f.k * f.nl)}`]),
     st(`Ein Betrag hat zwei Fälle:`, [`${lhs} = ${exact(f.k * f.nl)}  ⇒  t₁ = ${fmt(f.t1)}`, `${lhs} = ${MINUS}${exact(f.k * f.nl)}  ⇒  t₂ = ${fmt(f.t2)}`]),
-    st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁ = ${fmtT(f.Q1)}`, `Q₂ = ${fmtT(f.Q2)}`],
+    st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁${fmtP(f.Q1)}`, `Q₂${fmtP(f.Q2)}`],
       [{ kind: "point", p: f.Q1, label: "Q₁" }, { kind: "point", p: f.Q2, label: "Q₂" }, { kind: "seg", a: f.Q1, b: feet[0], solid: true }, { kind: "seg", a: f.Q2, b: feet[1], solid: true }]),
   ];
   return { title: "Punkte auf einer Geraden bestimmen", tone: "meet", look, hints, steps,
-    verdict: `Die Punkte Q₁${fmtT(f.Q1)} und Q₂${fmtT(f.Q2)} auf ${g.name} haben von ${E.name} den Abstand ${K} LE.`,
+    verdict: `Die Punkte Q₁${fmtP(f.Q1)} und Q₂${fmtP(f.Q2)} auf ${g.name} haben von ${E.name} den Abstand ${K} LE.`,
     adds: [{ label: "Q₁", base: "Q1", src: n => `${n}${srcT(f.Q1)}` }, { label: "Q₂", base: "Q2", src: n => `${n}${srcT(f.Q2)}` }] };
 }
 /* Flächeninhalt und Volumen */
@@ -2840,7 +2848,7 @@ function areaSteps(o) {
   if (n === 3) {
     const c = cross(e(0, 1), e(0, 2)), G = 0.5 * len(c);
     return { G, kind: "Dreieck", steps: [
-      st(`Zwei Seitenvektoren vom selben Eckpunkt ${N[0]} aus:`, [`${ve(0, 1)} = ${fmtT(e(0, 1))},  ${ve(0, 2)} = ${fmtT(e(0, 2))}`], [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[0], b: P[2] }]),
+      st(`Zwei Seitenvektoren vom selben Eckpunkt ${N[0]} aus:`, [`${ve(0, 1)} = ${colV(e(0, 1))},  ${ve(0, 2)} = ${colV(e(0, 2))}`], [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[0], b: P[2] }]),
       st(`Vektorprodukt: Seine Länge ist der Flächeninhalt des Parallelogramms, das die beiden Vektoren aufspannen.`, crossLines(ve(0, 1), ve(0, 2), e(0, 1), e(0, 2)).concat([`|${ve(0, 1)} × ${ve(0, 2)}| = √(${sqSum(clean(c))}) = ${fmtLen(len(c))}`]),
         [{ kind: "para", a: P[0], b: P[1], c: P[2] }]),
       st(`Das Dreieck ist die Hälfte des Parallelogramms:`, [`A = ½ · ${exact(len(c))} = ${fmtLen(G)} FE`]),
@@ -2852,8 +2860,8 @@ function areaSteps(o) {
   if (n === 4 && isZero(sub(add(P[0], P[2]), add(P[1], P[3])))) {
     const c = cross(e(0, 1), e(0, 3)), G = len(c);
     return { G, kind: "Parallelogramm", steps: [
-      st(`${N.join("")} ist ein Parallelogramm, denn ${ve(0, 1)} = ${vec(N[3] + N[2])} = ${fmtT(e(0, 1))}.`, null, [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[3], b: P[2] }]),
-      st(`Zwei Seitenvektoren von ${N[0]} aus:`, [`${ve(0, 1)} = ${fmtT(e(0, 1))},  ${ve(0, 3)} = ${fmtT(e(0, 3))}`], [{ kind: "arrow", a: P[0], b: P[3] }]),
+      st(`${N.join("")} ist ein Parallelogramm, denn ${ve(0, 1)} = ${vec(N[3] + N[2])} = ${colV(e(0, 1))}.`, null, [{ kind: "arrow", a: P[0], b: P[1] }, { kind: "arrow", a: P[3], b: P[2] }]),
+      st(`Zwei Seitenvektoren von ${N[0]} aus:`, [`${ve(0, 1)} = ${colV(e(0, 1))},  ${ve(0, 3)} = ${colV(e(0, 3))}`], [{ kind: "arrow", a: P[0], b: P[3] }]),
       st(`Flächeninhalt = Länge des Vektorprodukts:`, crossLines(ve(0, 1), ve(0, 3), e(0, 1), e(0, 3)).concat([`A = |${ve(0, 1)} × ${ve(0, 3)}| = √(${sqSum(clean(c))}) = ${fmtLen(G)} FE`]), [{ kind: "fill", pts: P }]),
     ] };
   }
@@ -2897,8 +2905,8 @@ function anVolume(o, S) {
     st(`Volumen einer Pyramide: V = ⅓ · G · h. Zuerst die Grundfläche ${o.name} (${r.kind}).`, null, [{ kind: "fill", pts: P }]),
     ...r.steps.map(x => Object.assign({}, x, { h: x.h.replace(/A = /g, "G = ") })),
     st(`Ebene der Grundfläche: Ihr Normalenvektor ist ${vec(N[0] + N[1])} × ${vec(N[0] + N[2])}${r.kind === "Dreieck" ? " (oben schon berechnet)" : ""}.`,
-      (r.kind === "Dreieck" ? [`${vec(N[0] + N[1])} × ${vec(N[0] + N[2])} = ${fmtT(nRaw)}`] : crossLines(vec(N[0] + N[1]), vec(N[0] + N[2]), sub(P[1], P[0]), sub(P[2], P[0])))
-        .concat(len(sub(n, nRaw)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${fmtT(n)}`] : [], [`Einsetzen von ${N[0]}: E: ${coordStr(n, d)}`]), [nArrow(P[0], n)]),
+      (r.kind === "Dreieck" ? [`${vec(N[0] + N[1])} × ${vec(N[0] + N[2])} = ${colV(nRaw)}`] : crossLines(vec(N[0] + N[1]), vec(N[0] + N[2]), sub(P[1], P[0]), sub(P[2], P[0])))
+        .concat(len(sub(n, nRaw)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${colV(n)}`] : [], [`Einsetzen von ${N[0]}: E: ${coordStr(n, d)}`]), [nArrow(P[0], n)]),
     st(`Höhe h = Abstand der Spitze ${S.name} zur Grundfläche (Hessesche Normalform, Ebene der Grundfläche heißt hier E):`, hnf(S.name, S.pos, n, d, "E", "h"), [{ kind: "point", p: F, label: "L" }, { kind: "seg", a: S.pos, b: F, solid: true }, rightOv(F, sub(S.pos, F), sub(P[1], P[0]))]),
     st(`Volumen der Pyramide:`, [`V = ⅓ · G · h = ⅓ · ${exact(r.G)} · ${exact(h)} = ${fmtLen(V)} VE`], P.map(q => ({ kind: "seg", a: q, b: S.pos }))),
   ];
@@ -3194,11 +3202,11 @@ function analyzeCore(A, B, has = () => true) {
 }
 function info(o) {
   switch (o.type) {
-    case "point": return `Punkt · Ortsvektor ${fmtT(o.pos)}`;
-    case "vector": return `Vektor ${fmtT(o.v)} · Länge ${fmtLen(len(o.v))}`;
-    case "line": return `Gerade · Stützpunkt ${fmtT(o.p)} · Richtungsvektor ${fmtT(o.u)}`;
+    case "point": return `Punkt · Ortsvektor ${colV(o.pos)}`;
+    case "vector": return `Vektor ${colV(o.v)} · Länge ${fmtLen(len(o.v))}`;
+    case "line": return `Gerade · Stützpunkt ${fmtP(o.p)} · Richtungsvektor ${colV(o.u)}`;
     case "plane": return o.form === "koord"
-      ? `Ebene · Normalenvektor ${fmtT(o.n)} · Parameterform: ${vec("x")} = ${fmtT(o.p)} + r·${fmtT(o.u)} + s·${fmtT(o.v)}`
+      ? `Ebene · Normalenvektor ${colV(o.n)} · Parameterform: ${vec("x")} = ${colV(o.p)} + r·${colV(o.u)} + s·${colV(o.v)}`
       : `Ebene · Koordinatenform: ${coordStr(o.n, o.d)}`;
     case "param": return `Scharparameter = ${numSrc(o.value).replace(".", ",").replace("-", MINUS)} · Zieh am Regler.`;
     case "segment": return `Strecke · Länge ${fmtLen(len(sub(o.b, o.a)))}`;
@@ -3497,11 +3505,11 @@ function givenItems(A, B, text = "") {
     let t = null;
     if (o.schar && o.row) t = prettySrc(o.row.src);
     else if (o.type === "point") t = `${esc(o.name)}(${o.pos.map(fmt).join(" | ")})`;
-    else if (o.type === "vector") t = `${vec(esc(o.name))} = ${fmtT(o.v)}`;
-    else if (o.type === "line") t = `${esc(o.name)}: ${vec("x")} = ${fmtT(o.p)} + ${o.param || "t"} · ${fmtT(o.u)}`;
+    else if (o.type === "vector") t = `${vec(esc(o.name))} = ${colV(o.v)}`;
+    else if (o.type === "line") t = `${esc(o.name)}: ${vec("x")} = ${colV(o.p)} + ${o.param || "t"} · ${colV(o.u)}`;
     else if (o.type === "plane") t = o.form === "3p" && o.vnames ? `${esc(o.name)} ist die Ebene durch ${o.vnames.map(esc).join(", ").replace(/, ([^,]*)$/, " und $1")}`
-      : o.form === "param" ? `${esc(o.name)}: ${vec("x")} = ${fmtT(o.p)} + r · ${fmtT(o.u)} + s · ${fmtT(o.v)}`
-      : o.form === "normal" ? `${esc(o.name)}: [${vec("x")} ${MINUS} ${fmtT(o.p)}] · ${fmtT(o.n)} = 0`
+      : o.form === "param" ? `${esc(o.name)}: ${vec("x")} = ${colV(o.p)} + r · ${colV(o.u)} + s · ${colV(o.v)}`
+      : o.form === "normal" ? `${esc(o.name)}: [${vec("x")} ${MINUS} ${colV(o.p)}] · ${colV(o.n)} = 0`
       : `${esc(o.name)}: ${coordStr(o.n, o.d)}`;
     if (t) out.push(t);
   };
@@ -3647,7 +3655,7 @@ function procFor(r, A0, B0) {
 const DESCR = {
   lv: ["Man bildet den Verbindungsvektor der beiden Punkte: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.", "Der Abstand ist die Länge dieses Vektors: Wurzel aus der Summe der Quadrate seiner Koordinaten."],
   len: ["Man quadriert die drei Koordinaten des Vektors und addiert sie.", "Die Länge ist die Wurzel aus dieser Summe (Satz des Pythagoras im Raum)."],
-  mp: ["Der Abstand ist die Länge des Verbindungsvektors der beiden Punkte.", "Den Mittelpunkt erhält man, indem man jeweils den Mittelwert der Koordinaten bildet: M = ½ · (A + B)."],
+  mp: ["Der Abstand ist die Länge des Verbindungsvektors der beiden Punkte.", "Den Mittelpunkt erhält man, indem man jeweils den Mittelwert der Koordinaten bildet: OM⃗ = ½ · (OA⃗ + OB⃗)."],
   gz: ["Als Stützvektor nimmt man den Ortsvektor eines der beiden Punkte.", "Als Richtungsvektor nimmt man den Verbindungsvektor der beiden Punkte.", "Stützvektor und Richtungsvektor setzt man in x⃗ = p⃗ + t · u⃗ ein."],
   va: ["Man addiert bzw. subtrahiert die Vektoren Koordinate für Koordinate.", "Im Bild hängt man den zweiten Vektor an die Spitze des ersten; für die Differenz nimmt man den Gegenvektor."],
   skp: ["Man berechnet das Skalarprodukt: Koordinaten paarweise multiplizieren und addieren.", "Ist das Skalarprodukt 0, stehen die Vektoren senkrecht aufeinander (orthogonal), sonst nicht."],
