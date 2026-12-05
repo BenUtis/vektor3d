@@ -2673,6 +2673,33 @@ function kfPoint(n, d) {
   const k = [0, 1, 2].find(x => Math.abs(n[x]) > 1e-12), [i, j] = [0, 1, 2].filter(x => x !== k), P = [0, 0, 0]; P[k] = d / n[k];
   return { P: clean(P), i, j, k, a: 0, b: 0, c: d / n[k] };
 }
+/* drei glatte, nicht kollineare Punkte einer Ebene in Koordinatenform (gleiche ausgerechnete Koordinate) */
+function kfThree(n, d, given) {
+  const vals = [0, 1, -1, 2, -2, 3, -3, 4, -4];
+  let best = null;
+  for (const k of [0, 1, 2]) {
+    if (Math.abs(n[k]) < 1e-12) continue;
+    const [i, j] = [0, 1, 2].filter(x => x !== k), cand = [];
+    for (const a of vals) for (const b of vals) {
+      const c = (d - n[i] * a - n[j] * b) / n[k];
+      if (Math.abs(c - Math.round(c)) > 1e-9 || Math.abs(c) > 6) continue;
+      const P = [0, 0, 0]; P[i] = a; P[j] = b; P[k] = Math.round(c);
+      cand.push({ a, b, c: Math.round(c), P: clean(P), sc: Math.abs(a) + Math.abs(b) + Math.abs(c) });
+    }
+    cand.sort((x, y) => x.sc - y.sc);
+    const pts = given ? [{ given: true, P: given }] : [];
+    for (const q of cand) {
+      if (pts.length >= 3) break;
+      if (pts.some(o => isZero(sub(o.P, q.P)))) continue;
+      if (pts.length === 2 && isZero(cross(sub(pts[1].P, pts[0].P), sub(q.P, pts[0].P)))) continue;
+      pts.push(q);
+    }
+    if (pts.length < 3) continue;
+    const sc = pts.reduce((t, q) => t + (q.sc || 0), 0) + (near(Math.abs(n[k]), 1) ? 0 : 2);
+    if (!best || sc < best.sc) best = { k, i, j, pts, sc };
+  }
+  return best;
+}
 function perpTwo(n) {
   const cand = [[1, 0], [1, 2], [0, 2]].map(([i, j]) => { const w = [0, 0, 0]; w[i] = n[j]; w[j] = -n[i]; return { w: niceInt(clean(w)), i, j }; }).filter(c => !isZero(c.w));
   for (let a = 0; a < cand.length; a++) for (let b = a + 1; b < cand.length; b++) if (!isZero(cross(cand[a].w, cand[b].w))) return [cand[a], cand[b]];
@@ -2684,7 +2711,7 @@ function convSteps(E, K, uN, vN, has) {
   const pfStr = (P, u, v) => `${E.name}: ${X} = ${colV(P)} + r · ${colV(u)} + s · ${colV(v)}`;
   const kfPt = n => { const q = kfPoint(n, E.d); const t = [[n[q.i], par(q.a)], [n[q.j], par(q.b)]];
     return { q, step: st(`Einen Punkt P von ${E.name} bestimmen: Setze ${XN[q.i]} = ${fmt(q.a)} und ${XN[q.j]} = ${fmt(q.b)} in die Koordinatenform ein und rechne ${XN[q.k]} aus.`,
-      [`${n.map((c, i) => i === q.k ? (near(c, 1) ? "" : par(c) + "·") + XN[i] : par(c) + "·" + par(i === q.i ? q.a : q.b)).join(" + ")} = ${fmt(E.d)}  ⇒  ${XN[q.k]} = ${fmt(q.c)}`, `P${fmtP(q.P)}`], [{ kind: "point", p: q.P, label: "P" }]) }; };
+      [`${joinTerms(n.map((c, i) => [c, i === q.k ? XN[i] : par(i === q.i ? q.a : q.b)]))} = ${fmt(E.d)}  ⇒  ${XN[q.k]} = ${fmt(q.c)}`, `P${fmtP(q.P)}`], [{ kind: "point", p: q.P, label: "P" }]) }; };
   const dirs = (n, P) => { const pp = perpTwo(n);
     return { u: pp[0].w, v: pp[1] ? pp[1].w : pp[0].w, step: st(`Zwei Richtungsvektoren, die senkrecht auf ${nV} stehen: Vertausche zwei Koordinaten von ${nV}, ändere bei einer das Vorzeichen und setze die dritte 0. Dann ist das Skalarprodukt mit ${nV} gleich 0.`,
       [`${vec("u")} = ${colV(pp[0].w)},  ${vec("v")} = ${colV(pp[1] ? pp[1].w : pp[0].w)}`, `Probe: ${nV} · ${vec("u")} = ${fmt(dot(n, pp[0].w))} ✓,  ${nV} · ${vec("v")} = ${fmt(dot(n, pp[1] ? pp[1].w : pp[0].w))} ✓`],
@@ -2705,12 +2732,19 @@ function convSteps(E, K, uN, vN, has) {
     }
   }
   if (has("toparam")) {
-    let P, n;
-    if (E.form === "koord") { n = E.n; const r = kfPt(n); P = r.q.P; out.push(tg(r.step, "toparam")); }
-    else { n = E.n; P = E.p; out.push(tg(st(`Aus der Normalenform ablesen: Stützvektor und Normalenvektor.`, [`${vec("p")} = ${colV(P)},  ${nV} = ${colV(n)}`], [nArrow(P, n)]), "toparam")); }
-    const d2 = dirs(n, P); out.push(tg(d2.step, "toparam"));
-    out.push(tg(st(`Parameterform mit Stützvektor und den beiden Richtungsvektoren:`, [pfStr(P, d2.u, d2.v)]), "toparam"));
-    res.pf = [P, d2.u, d2.v];
+    const n = E.n, NM = ["A", "B", "C"];
+    if (E.form === "normal") out.push(tg(st(`Normalenform ausmultiplizieren: ${nV} · ${X} = ${nV} · ${vec("p")}. Das ist die Koordinatenform:`,
+      [`${nV} · ${vec("p")} = ${n.map((c, i) => par(c) + "·" + par(E.p[i])).join(" + ")} = ${fmt(E.d)}`, `${E.name}: ${coordStr(n, E.d)}`]), "toparam"));
+    const T3 = kfThree(n, E.d, E.form === "normal" ? E.p : null);
+    const lines = T3.pts.map((q, m) => q.given ? `${NM[m]}${fmtP(q.P)} (Stützpunkt der Normalenform)` : `${XN[T3.i]} = ${fmt(q.a)}, ${XN[T3.j]} = ${fmt(q.b)}:  ${joinTerms(n.map((c, i) => [c, i === T3.k ? XN[i] : par(i === T3.i ? q.a : q.b)]))} = ${fmt(E.d)}  ⇒  ${XN[T3.k]} = ${fmt(q.c)},  ${NM[m]}${fmtP(q.P)}`);
+    out.push(tg(st(`Drei Punkte von ${E.name} bestimmen: Wähle jeweils ${XN[T3.i]} und ${XN[T3.j]} und rechne ${XN[T3.k]} mit der Koordinatenform aus. Die Punkte dürfen nicht auf einer Geraden liegen.`, lines,
+      T3.pts.map((q, m) => ({ kind: "point", p: q.P, label: NM[m] }))), "toparam"));
+    const [A, B, C] = T3.pts.map(q => q.P), u = clean(sub(B, A)), v = clean(sub(C, A));
+    out.push(tg(st(`Richtungsvektoren: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`,
+      [`${vec("AB")} = ${colV(B)} − ${colV(A)} = ${colV(u)}`, `${vec("AC")} = ${colV(C)} − ${colV(A)} = ${colV(v)}`],
+      [{ kind: "arrow", a: A, b: B, label: vec("AB") }, { kind: "arrow", a: A, b: C, label: vec("AC") }]), "toparam"));
+    out.push(tg(st(`Parameterform mit dem Stützvektor ${vec("OA")} und den Richtungsvektoren ${vec("AB")} und ${vec("AC")}:`, [pfStr(A, u, v)]), "toparam"));
+    res.pf = [A, u, v];
   }
   return { steps: out, res, nfStr, pfStr };
 }
@@ -2748,7 +2782,8 @@ function anPlane(E, has) {
   const CV = convSteps(E, K, uN, vN, has); CV.steps.forEach(x => steps.push(x));
   if (has("tonormal") && E.form === "koord") hints.push(tg(H(`Den Normalenvektor liest du an den Zahlen vor x₁, x₂, x₃ ab. Dazu brauchst du noch einen Punkt der Ebene: Wähle zwei Koordinaten und rechne die dritte aus.`), "tonormal"));
   if (has("tonormal") && E.form !== "koord") hints.push(tg(H(`Für die Normalenform brauchst du einen Normalenvektor. Er steht auf beiden Richtungsvektoren senkrecht: Vektorprodukt.`), "tonormal"));
-  if (has("toparam")) hints.push(tg(H(`Für die Parameterform brauchst du einen Punkt der Ebene und zwei Richtungsvektoren, die senkrecht auf ${vec("n")} stehen (Skalarprodukt 0) und keine Vielfachen voneinander sind.`), "toparam"));
+  if (has("toparam")) hints.push(tg(H(`Bestimme drei Punkte der Ebene${E.form === "normal" ? " (multipliziere dafür zuerst die Normalenform aus)" : ""}: Wähle zwei Koordinaten und rechne die dritte mit der Koordinatenform aus. Die drei Punkte dürfen nicht auf einer Geraden liegen.`), "toparam"),
+    tg(H(`Mit den drei Punkten A, B, C stellst du die Parameterform auf wie bei „Ebene durch drei Punkte“: Stützvektor ${vec("OA")}, Richtungsvektoren ${vec("AB")} und ${vec("AC")}.`), "toparam"));
   // Spurpunkte
   const tr = [0, 1, 2].map(i => Math.abs(K.n[i]) > 1e-12 ? (() => { const q = [0, 0, 0]; q[i] = K.d / K.n[i]; return clean(q); })() : null);
   const trOv = tr.map((q, i) => q && { kind: "point", p: q, label: "S" + IDX[i] }).filter(Boolean);
@@ -3164,7 +3199,7 @@ function goalFor(A0, B0, has = () => true) {
   if (k === "vector") return { text: `Gesucht ist die Länge |${vec(A.name)}| des Vektors ${vec(A.name)}, also die Länge des Pfeils.`, ov: [segD(A.anchor || [0, 0, 0], add(A.anchor || [0, 0, 0], A.v), "|" + A.name + "|")] };
   if (k === "plane") {
     if (has("spur")) { const r = anPlane(A, () => false); return { text: `Gesucht sind die Spurpunkte von ${A.name}, also die Punkte, in denen ${A.name} die Koordinatenachsen schneidet. Mit ihnen zeichnest du die Ebene.`, ov: r.tr.map((q, i) => q && ptG(q, "S" + IDX[i])).filter(Boolean) }; }
-    if (has("toparam")) return { text: `Gesucht ist eine Parameterform ${vec("x")} = ${vec("p")} + r · ${vec("u")} + s · ${vec("v")} von ${A.name}. Dafür brauchst du einen Punkt von ${A.name} und zwei Richtungsvektoren, die in ${A.name} liegen.`, ov: [] };
+    if (has("toparam")) return { text: `Gesucht ist eine Parameterform ${vec("x")} = ${vec("p")} + r · ${vec("u")} + s · ${vec("v")} von ${A.name}. Dafür bestimmst du drei Punkte von ${A.name}, die nicht auf einer Geraden liegen.`, ov: [] };
     if (has("tonormal")) return { text: `Gesucht ist eine Normalenform [${vec("x")} − ${vec("p")}] · ${vec("n")} = 0 von ${A.name}. Dafür brauchst du einen Punkt von ${A.name} und einen Normalenvektor ${vec("n")}, der senkrecht auf ${A.name} steht.`, ov: [] };
     if (A.form === "3p") return { text: `Gesucht sind eine Parameterform und eine Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b von ${A.name}. Für die Parameterform brauchst du einen Stützvektor und zwei Richtungsvektoren, für die Koordinatenform einen Normalenvektor ${vec("n")}.`, ov: [] };
     return { text: `Gesucht ist eine Koordinatenform a₁x₁ + a₂x₂ + a₃x₃ = b von ${A.name}. Dafür brauchst du einen Normalenvektor ${vec("n")}, der senkrecht auf ${A.name} steht.`, ov: [] };
@@ -3815,8 +3850,8 @@ const DESCR = {
   pyr3: ["Man berechnet die Grundfläche G (halbe Länge des Vektorprodukts zweier Seitenvektoren).", "Man bestimmt die Höhe h als Abstand der Spitze zur Ebene der Grundfläche.", "Man setzt in V = ⅓ · G · h ein. Kontrolle: V = ⅙ · |(AB⃗ × AC⃗) · AS⃗|."],
   tonormal_koord: ["Die Koeffizienten vor x₁, x₂, x₃ sind die Koordinaten des Normalenvektors n⃗.", "Man bestimmt einen Punkt P der Ebene: zwei Koordinaten frei wählen, die dritte aus der Koordinatenform berechnen.", "Normalenform: [x⃗ − p⃗] · n⃗ = 0 mit dem Ortsvektor p⃗ von P."],
   tonormal_param: ["Man berechnet einen Normalenvektor n⃗ als Vektorprodukt der beiden Richtungsvektoren.", "Den Stützvektor p⃗ übernimmt man aus der Parameterform.", "Normalenform: [x⃗ − p⃗] · n⃗ = 0."],
-  toparam_koord: ["Man bestimmt einen Punkt P der Ebene: zwei Koordinaten frei wählen, die dritte aus der Koordinatenform berechnen.", "Man sucht zwei Richtungsvektoren, die senkrecht auf n⃗ stehen (Skalarprodukt 0) und keine Vielfachen voneinander sind.", "Parameterform: x⃗ = p⃗ + r · u⃗ + s · v⃗."],
-  toparam_normal: ["Man liest den Stützvektor p⃗ und den Normalenvektor n⃗ aus der Normalenform ab.", "Man sucht zwei Richtungsvektoren, die senkrecht auf n⃗ stehen (Skalarprodukt 0) und keine Vielfachen voneinander sind.", "Parameterform: x⃗ = p⃗ + r · u⃗ + s · v⃗."],
+  toparam_koord: ["Man bestimmt drei Punkte A, B, C der Ebene, die nicht auf einer Geraden liegen: jeweils zwei Koordinaten wählen, die dritte aus der Koordinatenform berechnen.", "Richtungsvektoren sind die Verbindungsvektoren AB⃗ und AC⃗ (Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt).", "Parameterform: x⃗ = OA⃗ + r · AB⃗ + s · AC⃗."],
+  toparam_normal: ["Man multipliziert die Normalenform aus und erhält die Koordinatenform.", "Man bestimmt drei Punkte A, B, C der Ebene, die nicht auf einer Geraden liegen (z. B. A = Stützpunkt, B und C durch Einsetzen in die Koordinatenform).", "Mit AB⃗ und AC⃗ als Richtungsvektoren: x⃗ = OA⃗ + r · AB⃗ + s · AC⃗."],
   pgpar: ["Die Geraden sind parallel. Man nimmt den Stützpunkt der einen Geraden.", "Man berechnet seinen Abstand zur anderen Geraden: Hilfsebene senkrecht zur Geraden durch den Punkt, mit der Geraden schneiden ergibt den Lotfußpunkt L.", "Der Abstand ist die Länge des Vektors vom Punkt zu L."],
   find: ["Man beschreibt einen allgemeinen Punkt der Geraden mit dem Parameter t.", "Man stellt den Abstand dieses Punktes in Abhängigkeit von t auf und setzt ihn gleich dem vorgegebenen Wert.", "Man löst die Gleichung (meist zwei Lösungen) und setzt die Werte in die Gerade ein."],
   move: ["Man bestimmt die Orte beider Flugzeuge zur Zeit t und ihren Verbindungsvektor.", "Der Abstand d(t) ist die Länge dieses Vektors. Er ist minimal, wenn der Term unter der Wurzel minimal ist (Ableitung null oder Scheitelpunkt).", "Man setzt den Zeitpunkt ein und berechnet den kleinsten Abstand."],
@@ -4696,7 +4731,7 @@ function newNumbers(pr, ex, slots) {
     if (!ok) continue;
     const pyr = /Pyramide|Volumen/.test(ex.name || "");
     const bad = Object.values(env).some(o => (o.type === "point" && o.pos.some(x => Math.abs(x) > 5)) || (o.type === "line" && (o.p.some(x => Math.abs(x) > 5) || (!pyr && o.u.some(x => x === 0)))) ||
-      (o.type === "plane" && !pyr && o.n.some(x => Math.abs(x) < 1e-9)) || (o.type === "vector" && o.v.some(x => x === 0)));
+      (o.type === "plane" && !pyr && (o.n.some(x => Math.abs(x) < 1e-9) || Math.abs(o.d) < 1e-9)) || (o.type === "vector" && o.v.some(x => x === 0)));
     if (bad) continue;
     const A = env[ex.sel[0]], B = env[ex.sel[1]];
     try {
