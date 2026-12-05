@@ -194,6 +194,12 @@ select.btn { padding-right: 8px; max-width: 100%; }
 .steps li { padding-left: 2px; }
 .steps li::marker { color: var(--muted); font-weight: 700; }
 .steps .sub { display: block; color: var(--muted); font-size: 0.88rem; }
+.steps .eq .lgsT { border-collapse: collapse; text-indent: 0; margin: 2px 0; }
+.steps .eq .lgsT td { padding: 1px 0 1px 0.45em; text-align: right; white-space: nowrap; }
+.steps .eq .lgsT td:first-child { text-align: left; padding-left: 0; padding-right: 0.3em; }
+.steps .eq .lgsN { display: block; text-indent: 0; color: var(--hi); font-size: 0.92em; }
+.steps .eq .lgsT td.nt { text-align: left; white-space: normal; color: var(--hi); padding-left: 0.8em; font-size: 0.92em; }
+.steps .eq .lgsT tr.mk td { font-weight: 700; }
 .steps .eq { display: block; font-family: var(--font-mono); font-size: 0.88rem; margin-top: 2px; white-space: normal; overflow-wrap: anywhere; padding-left: 1.2em; text-indent: -1.2em; }
 .adds { display: flex; gap: 8px; flex-wrap: wrap; }
 .adds button { border: 1px dashed var(--hi); color: var(--hi); background: transparent; border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; }
@@ -1746,9 +1752,9 @@ function srcNum(x) {
 const srcT = v => "(" + v.map(srcNum).join("|") + ")";
 
 /* ================= Eingabe lesen ================= */
-const TYPE = { point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene", segment: "Strecke", poly: "Vieleck" };
-const TYPE_A = { point: "ein Punkt", vector: "ein Vektor", line: "eine Gerade", plane: "eine Ebene", segment: "eine Strecke", poly: "ein Vieleck" };
-const FUNCS = { strecke: "segment", gerade: "line2", ebene: "plane3", vieleck: "poly", dreieck: "poly", viereck: "poly", polygon: "poly", "fläche": "poly" };
+const TYPE = { point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene", segment: "Strecke", poly: "Vieleck", lgs: "Gleichungssystem" };
+const TYPE_A = { point: "ein Punkt", vector: "ein Vektor", line: "eine Gerade", plane: "eine Ebene", segment: "eine Strecke", poly: "ein Vieleck", lgs: "ein Gleichungssystem" };
+const FUNCS = { lgs: "lgs", strecke: "segment", gerade: "line2", ebene: "plane3", vieleck: "poly", dreieck: "poly", viereck: "poly", polygon: "poly", "fläche": "poly" };
 const ORIGIN = { type: "point", name: "O", pos: [0, 0, 0] };
 
 function normalize(s) {
@@ -2024,6 +2030,12 @@ function parseNormal(body, env) {
 }
 function parseFunc(fname, argStr, env) {
   const kind = FUNCS[fname.toLowerCase()];
+  if (kind === "lgs") {
+    const names = splitArgs(argStr).map(x => x.trim()), eqs = names.map(n => env[n]);
+    if (names.length < 2 || names.length > 3) throw new Error("Ein Gleichungssystem braucht zwei oder drei Gleichungen: LGS(I,II,III).");
+    eqs.forEach((e, i) => { if (!e || e.type !== "plane") throw new Error(`„${names[i]}“ ist keine Gleichung. Lege sie vorher an, z. B. ${names[i]}: x1 + x2 + x3 = 6`); });
+    return { type: "lgs", eqs, vnames: names, schar: eqs.some(e => e.schar) };
+  }
   const args = splitArgs(argStr).map(a => constVec(evalExpr(a, env), a));
   if (kind === "segment") {
     if (args.length !== 2) throw new Error("Eine Strecke braucht zwei Punkte: Strecke(A,B).");
@@ -2088,10 +2100,10 @@ function parseLine(src, env) {
   o.name = o.name || name;
   return o;
 }
-const AUTO = { point: ["P", "Q", "R", "S", "T", "U", "V", "W"], vector: ["u", "v", "w", "a", "b", "c"], line: ["g", "h", "k", "l", "m", "n"], plane: ["E", "F", "G", "H", "J", "K"], segment: [], poly: [] };
+const AUTO = { point: ["P", "Q", "R", "S", "T", "U", "V", "W"], vector: ["u", "v", "w", "a", "b", "c"], line: ["g", "h", "k", "l", "m", "n"], plane: ["E", "F", "G", "H", "J", "K"], segment: [], poly: [], lgs: [] };
 function autoName(type, env) {
   for (const n of AUTO[type]) if (!env[n]) return n;
-  const base = { point: "P", vector: "v", line: "g", plane: "E", segment: "Strecke ", poly: "Vieleck " }[type];
+  const base = { point: "P", vector: "v", line: "g", plane: "E", segment: "Strecke ", poly: "Vieleck ", lgs: "LGS " }[type];
   for (let i = 1; ; i++) if (!env[base + i]) return base + i;
 }
 function uniqueName(base, env) {
@@ -2218,8 +2230,8 @@ function solve2(rows, X, Y, labels, v = "t") {
     let m1 = R2.b, m2 = R1.b;
     if (Number.isInteger(m1) && Number.isInteger(m2)) { const g = gcd(m1, m2) || 1; m1 /= g; m2 /= g; }
     if (m1 < 0) { m1 = -m1; m2 = -m2; }
-    const term = (m, L) => (near(Math.abs(m), 1) ? "" : fmt(Math.abs(m)) + "·") + L;
-    const op = `${term(m1, L1)} ${m2 > 0 ? "−" : "+"} ${term(m2, L2)}`;
+    const term = (m, L) => (near(m, 1) ? "" : m < 0 ? "(" + fmt(m) + ")·" : fmt(m) + "·") + L;
+    const op = `${term(m1, L1)} + ${term(-m2, L2)}`; /* Benjamins Regel: nie subtrahieren, sondern mit (negativer) Zahl multiplizieren und addieren */
     const ca = m1 * R1.a - m2 * R2.a, cr = addR(rv(R1.r, m1), rv(R2.r, -m2));
     x = rv(cr, 1 / ca);
     out.push(`${op}:  ${joinTerms([[ca, X]]).replace(/·/g, "")} = ${lt(cr, v)}  ⇒  ${X} = ${lt(x, v)}`);
@@ -3407,15 +3419,279 @@ function anDreh(P, g) {
     verdict: `${R} bewegt sich auf einem Kreis in der Ebene H: ${coordStr(D.u, D.b)} mit Mittelpunkt L${fmtP(D.L)} und Radius r = ${fmtLen(D.r)} LE. Nach einer halben Umdrehung ist der Punkt in ${R}'${fmtP(D.Ps)}.`,
     adds: [{ label: "L", src: n => `${n}${srcT(D.L)}` }, { label: R + "'", src: n => `${n}${srcT(D.Ps)}`, base: R + "s" }] };
 }
+/* ===== Etappe 2: Ebenen im Abstand d, Spiegelebene, Gerade im Abstand d, rechter Winkel auf Strecke ===== */
+function eabstInfo(E) {
+  const K = planeKF(E), nl = len(K.n);
+  if (!near(nl, Math.round(nl), 1e-9)) return null;
+  return { K, nl: Math.round(nl), d: 2 * Math.round(nl) };
+}
+function anEAbst(E) {
+  const I = eabstInfo(E); if (!I) return { msg: "Hier ist |n⃗| keine ganze Zahl. Wähle eine Ebene mit einem schöneren Normalenvektor." };
+  const { K, nl, d } = I, n = K.n, b = K.d, b1 = b + d * nl, b2 = b - d * nl, title = "Ebenen im Abstand d";
+  const look = `Stell dir zwei Ebenen vor, die parallel zu ${E.name} liegen, eine auf jeder Seite, jeweils ${d} LE entfernt.`;
+  const ovF = [{ kind: "plane", n, d: b1, label: "F₁" }, { kind: "plane", n, d: b2, label: "F₂" }];
+  const hints = [
+    H(`Parallele Ebenen haben denselben Normalenvektor. Gesucht ist also nur die rechte Seite der Koordinatenform.`),
+    wy(H(`Nimm einen Punkt P in ${E.name} und geh von P aus d LE senkrecht zur Ebene, einmal nach oben, einmal nach unten. Dafür brauchst du den Einheitsnormalenvektor ${vec("n")}₀ = ${vec("n")} : |${vec("n")}|.`), "ead1"),
+    wy(H(`Die Hessesche Normalform gibt den Abstand eines Punktes zu ${E.name} an. Setze sie gleich ${d}. Der Betrag führt zu zwei Fällen.`), "ead2"),
+  ];
+  const steps = kfDerive(E).concat([st(`Koordinatenform und Normalenvektor von ${E.name}:`, [`${E.name}: ${coordStr(n, b)}`, `${vec("n")} = ${colV(n)},  |${vec("n")}| = √(${sqSum(n)}) = ${nl}`])]);
+  const P = kfPoint(n, b).P, n0s = `1/${nl} · ${colV(n)}`, Q1 = clean(add(P, mul(n, d / nl))), Q2 = clean(sub(P, mul(n, d / nl)));
+  steps.push(wy(st(`Einen Punkt P in ${E.name} wählen (Punktprobe):`, [`P${fmtP(P)}:  ${insStr(n, P)} = ${fmt(b)} ✓`], [{ kind: "point", p: P, label: "P" }]), "ead1"));
+  steps.push(wy(st(`Einheitsnormalenvektor: ${vec("n")} durch seine Länge teilen. Er hat die Länge 1.`, [`${vec("n")}₀ = ${n0s}`], [nArrow(P, mul(n, 1 / nl), vec("n") + "₀")]), "ead1"));
+  steps.push(wy(st(`Von P aus ${d} LE in beide Richtungen senkrecht zu ${E.name} gehen:`, [`${vec("OQ")}₁ = ${vec("OP")} + ${d} · ${vec("n")}₀ = ${colV(P)} + ${d} · ${n0s} = ${colV(Q1)}`, `${vec("OQ")}₂ = ${vec("OP")} − ${d} · ${vec("n")}₀ = ${colV(P)} − ${d} · ${n0s} = ${colV(Q2)}`],
+    [{ kind: "point", p: P, label: "P" }, { kind: "arrow", a: P, b: Q1 }, { kind: "arrow", a: P, b: Q2 }, { kind: "point", p: Q1, label: "Q₁" }, { kind: "point", p: Q2, label: "Q₂" }]), "ead1"));
+  steps.push(wy(st(`F₁ und F₂ haben denselben Normalenvektor wie ${E.name}. Rechte Seite durch Einsetzen von Q₁ bzw. Q₂:`, [`Q₁: ${insStr(n, Q1)} = ${fmt(b1)}  ⇒  F₁: ${coordStr(n, b1)}`, `Q₂: ${insStr(n, Q2)} = ${fmt(b2)}  ⇒  F₂: ${coordStr(n, b2)}`], ovF), "ead1"));
+  const lhs = coordStr(n, b).replace(/ = .*$/, "") + (b > 1e-12 ? " " + MINUS + " " + fmt(b) : b < -1e-12 ? " + " + fmt(-b) : "");
+  steps.push(wy(st(`Hessesche Normalform von ${E.name}: Abstand eines Punktes X(x₁ | x₂ | x₃) zu ${E.name}. Er soll ${d} sein:`, [`|${lhs}| / ${nl} = ${d}`]), "ead2"));
+  steps.push(wy(st(`Mit ${nl} multiplizieren und den Betrag auflösen: Der Term im Betrag ist ${d * nl} oder −${d * nl}.`, [`${lhs} = ${d * nl}   oder   ${lhs} = ${MINUS}${d * nl}`]), "ead2"));
+  steps.push(wy(st(`Nach der rechten Seite auflösen. Das sind die beiden gesuchten Ebenen:`, [`F₁: ${coordStr(n, b1)}`, `F₂: ${coordStr(n, b2)}`], ovF), "ead2"));
+  steps.push(st(`Probe: Der Punkt Q₁${fmtP(Q1)} liegt in F₁. Sein Abstand zu ${E.name} mit der Hesseschen Normalform:`, [`d = |${insStr(n, Q1)} − ${par(b)}| / ${nl} = ${fmt(Math.abs(b1 - b))} / ${nl} = ${d} ✓`]));
+  return { title, tone: "meet", look, hints, steps, ways: [{ id: "ead1", label: "Punkt verschieben" }, { id: "ead2", label: "Mit der HNF" }],
+    verdict: `Die Ebenen F₁: ${coordStr(n, b1)} und F₂: ${coordStr(n, b2)} haben von ${E.name} den Abstand ${d} LE.`,
+    adds: [{ label: "F₁", base: "F1", src: nm => `${nm}: ${coordSrc(n, b1)}` }, { label: "F₂", base: "F2", src: nm => `${nm}: ${coordSrc(n, b2)}` }] };
+}
+/* Spiegelebene: P wird auf Q gespiegelt */
+function anSeb(P, Q) {
+  const v = clean(sub(Q.pos, P.pos)), n = niceInt(v), M = clean(mid(P.pos, Q.pos)), dd = dot(n, M), PQ = vec(P.name + Q.name), title = "Spiegelebene bestimmen";
+  const look = `Wo muss ein Spiegel stehen, damit ${P.name} auf ${Q.name} abgebildet wird? Er steht genau in der Mitte, senkrecht zur Strecke ${P.name}${Q.name}.`;
+  const hints = [H(`Beim Spiegeln steht ${PQ} senkrecht auf der Spiegelebene. ${PQ} ist also ein Normalenvektor.`), H(`${P.name} und ${Q.name} sind gleich weit von der Ebene entfernt. Deshalb liegt der Mittelpunkt M der Strecke ${P.name}${Q.name} in der Ebene.`)];
+  const steps = [st(`Normalenvektor: ${PQ}. Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt:`, [`${PQ} = ${colV(Q.pos)} − ${colV(P.pos)} = ${colV(v)}`].concat(len(sub(n, v)) > 1e-9 ? [`Gekürzt: ${vec("n")} = ${colV(n)}`] : [`${vec("n")} = ${colV(n)}`]), [{ kind: "arrow", a: P.pos, b: Q.pos, label: PQ }]),
+    st(`Mittelpunkt M der Strecke ${P.name}${Q.name}: Mittelwert der Koordinaten.`, [`${vec("OM")} = ½ · (${colV(P.pos)} + ${colV(Q.pos)}) = ${colV(M)}`, `M${fmtP(M)}`], [{ kind: "point", p: M, label: "M" }]),
+    st(`Koordinatenform mit ${vec("n")}, rechte Seite durch Einsetzen von M:`, [`${insStr(n, M)} = ${fmt(dd)}`, `E: ${coordStr(n, dd)}`], [{ kind: "plane", n, d: dd, label: "E" }, { kind: "point", p: M, label: "M" }, rightOv(M, v, n[0] || n[1] ? [n[1], -n[0], 0] : [1, 0, 0])])];
+  return { title, tone: "meet", look, hints, steps, verdict: `Die Spiegelebene ist E: ${coordStr(n, dd)}.`, adds: [{ label: "Spiegelebene E", base: "E", src: nm => `${nm}: ${coordSrc(n, dd)}` }] };
+}
+/* Spiegelebene: g wird auf h gespiegelt */
+function sebgInfo(g, h) {
+  const c = cross(g.u, h.u), lu = len(g.u), lv = len(h.u);
+  if (isZero(c)) { // parallel
+    const w = sub(h.p, g.p); if (isZero(cross(w, g.u))) return null;
+    const wp = sub(w, mul(g.u, dot(w, g.u) / dot(g.u, g.u))), n = niceInt(clean(wp)), M = clean(mid(g.p, h.p));
+    return { par: true, n, M, d: dot(n, M), w, wp };
+  }
+  const X = llPoint(g.p, g.u, h.p, h.u); if (!X) return null;
+  if (!near(lu, Math.round(lu), 1e-9) || !near(lv, Math.round(lv), 1e-9)) return null;
+  const a = mul(g.u, 1 / lu), b = mul(h.u, 1 / lv), n1 = niceInt(clean(sub(a, b))), n2 = niceInt(clean(add(a, b)));
+  return { par: false, S: X.S, lu, lv, n1, n2, d1: dot(n1, X.S), d2: dot(n2, X.S) };
+}
+function anSebg(g, h) {
+  const I = sebgInfo(g, h); if (!I) return { msg: "Hier gibt es keine Spiegelebene, die die Geraden aufeinander abbildet (windschief oder identisch)." };
+  const title = "Spiegelebene für zwei Geraden", hints = [], steps = [];
+  if (I.par) {
+    hints.push(H(`Die Geraden sind parallel. Die Spiegelebene liegt genau in der Mitte zwischen ihnen und enthält die Richtung ${vec("u")}.`));
+    steps.push(st(`Die Richtungsvektoren sind Vielfache voneinander: ${g.name} und ${h.name} sind parallel. Verbindungsvektor der Stützpunkte:`, [`${vec("PQ")} = ${colV(h.p)} − ${colV(g.p)} = ${colV(clean(I.w))}`]));
+    steps.push(st(`Normalenvektor: der Anteil von ${vec("PQ")}, der senkrecht auf ${vec("u")} steht (${vec("PQ")} minus seinen Anteil in Richtung ${vec("u")}):`, [`${vec("PQ")} − (${vec("PQ")} · ${vec("u")}) / (${vec("u")} · ${vec("u")}) · ${vec("u")} = ${colV(clean(I.wp))}`, `${vec("n")} = ${colV(I.n)}`]));
+    steps.push(st(`Die Ebene geht durch den Mittelpunkt M der Stützpunkte:`, [`M${fmtP(I.M)}`, `${insStr(I.n, I.M)} = ${fmt(I.d)}`, `E: ${coordStr(I.n, I.d)}`], [{ kind: "plane", n: I.n, d: I.d, label: "E" }, { kind: "point", p: I.M, label: "M" }]));
+    return { title, tone: "meet", look: "", hints, steps, verdict: `Die Spiegelebene ist E: ${coordStr(I.n, I.d)}.`, adds: [{ label: "Spiegelebene E", base: "E", src: nm => `${nm}: ${coordSrc(I.n, I.d)}` }] };
+  }
+  hints.push(H(`Die Geraden schneiden sich in S. Jede Spiegelebene geht durch S und halbiert den Winkel zwischen ${g.name} und ${h.name}.`));
+  hints.push(H(`Nimm Richtungsvektoren mit Länge 1. Ihre Differenz und ihre Summe sind Normalenvektoren der beiden Spiegelebenen.`));
+  const a = `1/${fmt(I.lu)} · ${colV(g.u)}`, b = `1/${fmt(I.lv)} · ${colV(h.u)}`;
+  {
+    const LB = ["I", "II", "III"], rws = [0, 1, 2].map(i => ({ a: g.u[i], b: -h.u[i], r: [h.p[i] - g.p[i], 0] }));
+    steps.push(st(`Schnittpunkt S: ${g.name} und ${h.name} gleichsetzen (Parameter t für ${g.name}, s für ${h.name}). Sortiert, t und s nach links:`,
+      [0, 1, 2].map(i => `${LB[i]}: ${linStr(g.p[i], g.u[i], "t")} = ${linStr(h.p[i], h.u[i], "s")}  ⇒  ${eqXY(rws[i].a, rws[i].b, "t", "s")} = ${fmt(rws[i].r[0])}`)));
+    const pairs = [[0, 1], [0, 2], [1, 2]].filter(([i, j]) => Math.abs(rws[i].a * rws[j].b - rws[j].a * rws[i].b) > 1e-9);
+    const [pi, pj] = pairs[0], pk = 3 - pi - pj;
+    const sol = solve2([rws[pi], rws[pj]], "t", "s", [LB[pi], LB[pj]]), t2 = sol.x[0], s2 = sol.y[0];
+    const lhsK = rws[pk].a * t2 + rws[pk].b * s2;
+    steps.push(st(`${LB[pi]} und ${LB[pj]} lösen:`, sol.lines));
+    steps.push(st(`Probe in ${LB[pk]}, dann t in ${g.name} einsetzen:`, [`${LB[pk]}: ${insStr([rws[pk].a, rws[pk].b], [t2, s2])} = ${fmt(lhsK)} ✓`, `${vec("OS")} = ${colV(g.p)} + ${par(t2)} · ${colV(g.u)} = ${colV(I.S)}`, `S${fmtP(I.S)}`], [{ kind: "point", p: I.S, label: "S" }]));
+  }
+  steps.push(st(`Richtungsvektoren auf Länge 1 bringen:`, [`|${vec("u")}| = √(${sqSum(g.u)}) = ${fmt(I.lu)},  |${vec("v")}| = √(${sqSum(h.u)}) = ${fmt(I.lv)}`, `${vec("u")}₀ = ${a},  ${vec("v")}₀ = ${b}`]));
+  steps.push(st(`Die Spiegelebenen halbieren die Winkel. Normalenvektoren: ${vec("u")}₀ − ${vec("v")}₀ und ${vec("u")}₀ + ${vec("v")}₀ (gekürzt):`, [`${vec("u")}₀ − ${vec("v")}₀ = ${near(I.lu, I.lv) ? "1/" + fmt(I.lu) + " · " + colV(clean(sub(g.u, h.u))) : colV(clean(sub(mul(g.u, 1 / I.lu), mul(h.u, 1 / I.lv))))}  ⇒  ${vec("n")}₁ = ${colV(I.n1)}`, `${vec("u")}₀ + ${vec("v")}₀ = ${near(I.lu, I.lv) ? "1/" + fmt(I.lu) + " · " + colV(clean(add(g.u, h.u))) : colV(clean(add(mul(g.u, 1 / I.lu), mul(h.u, 1 / I.lv))))}  ⇒  ${vec("n")}₂ = ${colV(I.n2)}`]));
+  steps.push(st(`Beide Ebenen gehen durch S. Rechte Seite durch Einsetzen von S:`, [`${insStr(I.n1, I.S)} = ${fmt(I.d1)}  ⇒  E₁: ${coordStr(I.n1, I.d1)}`, `${insStr(I.n2, I.S)} = ${fmt(I.d2)}  ⇒  E₂: ${coordStr(I.n2, I.d2)}`], [{ kind: "plane", n: I.n1, d: I.d1, label: "E₁" }, { kind: "plane", n: I.n2, d: I.d2, label: "E₂" }]));
+  return { title, tone: "meet", look: "", hints, steps, verdict: `Es gibt zwei Spiegelebenen: E₁: ${coordStr(I.n1, I.d1)} und E₂: ${coordStr(I.n2, I.d2)}.` };
+}
+/* Gerade parallel zu E: verschobene Geraden im Abstand d */
+function gabstInfo(g, E) {
+  if (Math.abs(dot(E.n, g.u)) > 1e-12) return null;
+  const nl = len(E.n); if (!near(nl, Math.round(nl), 1e-9)) return null;
+  const s0 = (dot(E.n, g.p) - E.d) / nl;
+  let d = null; for (let k = 1; k <= 15 && d == null; k++) { if (near(k, Math.abs(s0))) continue; const a = (k - s0) / nl, b = (-k - s0) / nl; if (near(a, Math.round(a)) && near(b, Math.round(b))) d = k; }
+  if (d == null) d = Math.round(Math.abs(s0)) + 2;
+  return { nl, s0, d, l1: (d - s0) / nl, l2: (-d - s0) / nl };
+}
+function anGAbst(g, E) {
+  const I = gabstInfo(g, E); if (!I) return { msg: `${g.name} ist nicht parallel zu ${E.name}.` };
+  const R = g.p, n = E.n, title = "Geraden im Abstand d zu einer Ebene", A = clean(add(R, mul(n, I.l1))), B = clean(add(R, mul(n, I.l2)));
+  const hints = [H(`Verschiebe ${g.name} senkrecht zu ${E.name}, also in Richtung ${vec("n")}. Der Richtungsvektor bleibt gleich.`), H(`Für den neuen Stützpunkt R + λ · ${vec("n")} setzt du die Hessesche Normalform gleich d.`)];
+  const a0 = dot(n, R) - E.d, nn = dot(n, n), u = g.u;
+  const Rl = [0, 1, 2].map(i => linStr(R[i], n[i], "λ"));
+  const steps = kfDerive(E).concat([
+    st(`Prüfen, ob ${g.name} parallel zu ${E.name} ist: Normalenvektor mal Richtungsvektor.`, [`${E.name}: ${coordStr(n, E.d)}`, `${vec("n")} · ${vec("u")} = ${n.map((c, i) => `${par(c)}·${par(u[i])}`).join(" + ").replace(/\+ −/g, "− ")} = 0  ⇒  ${g.name} ∥ ${E.name}`]),
+    st(`${g.name} senkrecht zu ${E.name} verschieben: Der Stützpunkt R wandert in Richtung ${vec("n")}.`, [`${vec("OR")}_λ = ${colV(R)} + λ · ${colV(n)}`, `R_λ(${Rl.join(" | ")})`]),
+    st(`Hessesche Normalform von ${E.name}: |${vec("n")}| = ${fmt(I.nl)}. R_λ einsetzen, der Abstand soll ${I.d} sein:`, [`|${n.map((c, i) => [c, "(" + Rl[i] + ")"]).filter(x => Math.abs(x[0]) > 1e-12).map((x, j) => (j ? (x[0] < 0 ? "− " : "+ ") : (x[0] < 0 ? "−" : "")) + (near(Math.abs(x[0]), 1) ? "" : fmt(Math.abs(x[0])) + "·") + x[1]).join(" ")} − ${par(E.d)}| / ${fmt(I.nl)} = ${I.d}`.replace("− −", "+ "), `|${linStr(a0, nn, "λ")}| / ${fmt(I.nl)} = ${I.d}`]),
+    st(`Mit ${fmt(I.nl)} multiplizieren und den Betrag auflösen:`, [`${linStr(a0, nn, "λ")} = ${fmt(I.d * I.nl)}  oder  ${linStr(a0, nn, "λ")} = ${fmt(-I.d * I.nl)}`, `λ₁ = ${fmt(I.l1)},  λ₂ = ${fmt(I.l2)}`]),
+    st(`λ in R_λ einsetzen:`, [`λ₁ = ${fmt(I.l1)}:  R₁${fmtP(A)}`, `λ₂ = ${fmt(I.l2)}:  R₂${fmtP(B)}`])]);
+  steps.push(st(`R₁ und R₂ als neue Stützpunkte, der Richtungsvektor von ${g.name} bleibt:`, [`h₁: ${paramStr(A, g.u)}`, `h₂: ${paramStr(B, g.u)}`], [{ kind: "line", p: A, u: g.u, label: "h₁" }, { kind: "line", p: B, u: g.u, label: "h₂" }]));
+  return { title, tone: "meet", look: "", hints, steps, verdict: `Die Geraden h₁: ${paramStr(A, g.u)} und h₂: ${paramStr(B, g.u)} sind parallel zu ${g.name} und haben von ${E.name} den Abstand ${I.d} LE.` };
+}
+/* Punkt X auf der Strecke AB, sodass das Dreieck AXC bei X rechtwinklig ist */
+function rwpInfo(C, sg) {
+  const u = sub(sg.b, sg.a), w = sub(sg.a, C.pos), t = -dot(w, u) / dot(u, u);
+  return { u, w, t, X: clean(add(sg.a, mul(u, t))), on: t > -1e-9 && t < 1 + 1e-9 };
+}
+function anRwp(C, sg) {
+  const [nA, nB] = segNames(sg), I = rwpInfo(C, sg), AB = vec(nA + nB), c = C.name, title = "Punkt auf einer Strecke mit rechtem Winkel";
+  const hints = [H(`Ein allgemeiner Punkt der Strecke ist Xₜ mit ${vec("OX")}ₜ = ${vec("O" + nA)} + t · ${AB}, 0 ≤ t ≤ 1.`), H(`Der Winkel bei X ist ein rechter, wenn ${vec(c + "X")}ₜ · ${AB} = 0.`)];
+  const steps = [st(`Allgemeiner Punkt der Strecke ${nA}${nB}. Richtungsvektor: Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt.`, [`${AB} = ${colV(sg.b)} − ${colV(sg.a)} = ${colV(clean(I.u))}`, `Xₜ${lin3P(sg.a, I.u)},  0 ≤ t ≤ 1`], [{ kind: "arrow", a: sg.a, b: sg.b, label: AB }])];
+  steps.push(st(`Verbindungsvektor von ${c} nach Xₜ:`, [`${vec(c + "X")}ₜ = ${lin3(clean(I.w), I.u)}`]));
+  steps.push(st(`Rechter Winkel bei X: Skalarprodukt mit ${AB} ist 0.`, [`${vec(c + "X")}ₜ · ${AB} = ${I.u.map((x, i) => par(x) + " · (" + linStr(I.w[i], I.u[i], "t") + ")").join(" + ")} = ${linStr(dot(I.w, I.u), dot(I.u, I.u), "t")} = 0`, `⇒ t = ${fmt(I.t)}`]));
+  if (!I.on) { steps.push(st(`t = ${fmt(I.t)} liegt nicht zwischen 0 und 1. Der Punkt liegt nicht auf der Strecke.`)); return { title, tone: "meet", look: "", hints, steps, verdict: `Auf der Strecke ${nA}${nB} gibt es keinen solchen Punkt (t = ${fmt(I.t)}).` }; }
+  steps.push(st(`0 ≤ ${fmt(I.t)} ≤ 1 ✓. t einsetzen:`, [`${vec("OX")} = ${colV(sg.a)} + ${fmt(I.t)} · ${colV(clean(I.u))} = ${colV(I.X)}`, `X${fmtP(I.X)}`], [{ kind: "point", p: I.X, label: "X" }, { kind: "seg", a: C.pos, b: I.X, solid: true }, rightOv(I.X, I.u, sub(C.pos, I.X))]));
+  const cx = clean(sub(I.X, C.pos));
+  steps.push(st(`Probe:`, [`${vec(c + "X")} = ${colV(cx)},  ${vec(c + "X")} · ${AB} = ${cx.map((x, i) => par(x) + "·" + par(I.u[i])).join(" + ")} = ${fmt(dot(cx, I.u))} ✓`]));
+  return { title, tone: "meet", look: "", hints, steps, verdict: `X${fmtP(I.X)} (t = ${fmt(I.t)}): Das Dreieck ${nA}X${c} hat bei X einen rechten Winkel.`, adds: [{ label: "X", src: nm => `${nm}${srcT(I.X)}` }] };
+}
+/* ===== Gleichungssysteme: Gauß-Verfahren nach Benjamins Regeln =====
+   Nie subtrahieren: Zeile mit (negativer) Zahl multiplizieren, ggf. auch die andere, dann addieren, z. B. (−2)·I + II.
+   Pro Schritt genau eine Umformung. */
+function gaussCtx(L) {
+  const C = L.schar ? scharCtx(L, null) : null;
+  const ps = co => polyStrN(pTrim(co), C ? C.pn : "a");
+  const CC = { pn: C ? C.pn : "a", ps, tq: co => { co = pTrim(co); return co.length === 1 ? par(co[0]) : "(" + ps(co) + ")"; } };
+  let rows;
+  if (C) {
+    rows = L.eqs.map((e, i) => { const q = [0, 1, 2].map(j => C.P(o => o[0].eqs[i].n[j], 2)), r = C.P(o => o[0].eqs[i].d, 2); return q.concat([r]); });
+    if (rows.some(r => r.some(x => !x))) return null;
+  } else rows = L.eqs.map(e => [e.n[0], e.n[1], e.n[2], e.d].map(x => [x]));
+  return { C, CC, rows: rows.map(r => r.map(pTrim)) };
+}
+const pZ = p => { p = pTrim(p); return p.length === 1 && Math.abs(p[0]) < 1e-12; };
+const pC = p => pTrim(p).length === 1;
+function gRowStr(CC, r) {
+  const coef = r.slice(0, 3);
+  if (coef.every(pZ)) return `0 = ${CC.ps(r[3])}`;
+  return kfPolyStr(CC, coef, r[3]);
+}
+function gCells(CC, r) { // [Term x₁, Term x₂, Term x₃, rechte Seite] für die ausgerichtete Darstellung
+  const out = ["", "", ""]; let first = true;
+  for (let j = 0; j < 3; j++) {
+    if (pZ(r[j])) continue;
+    const nq = [[0], [0], [0]]; nq[j] = r[j];
+    let t = kfPolyStr(CC, nq, [0]).replace(/ = .*$/, "");
+    if (!first) t = t.startsWith(MINUS) ? MINUS + " " + t.slice(1) : "+ " + t;
+    out[j] = t; first = false;
+  }
+  if (first) out[2] = "0";
+  return out.concat([CC.ps(r[3])]);
+}
+function gTable(CC, rows, mark = -1, note = "") {
+  return `<table class="lgsT">${rows.map((r, i) => `<tr${i === mark ? ' class="mk"' : ""}><td>${r.lab}:</td>${gCells(CC, r.c).map((t, j) => (j === 3 ? "<td>=</td>" : "") + `<td>${t}</td>`).join("")}</tr>`).join("")}</table>${mark >= 0 ? `<span class="lgsN">${rows[mark].lab} = ${note}</span>` : ""}`;
+}
+function mulStr(CC, m) { m = pTrim(m); if (pC(m)) return near(m[0], 1) ? "" : (m[0] < 0 ? "(" + fmt(m[0]) + ")" : fmt(m[0])) + " · "; return "(" + CC.ps(m) + ") · "; }
+function anGauss(L, has) {
+  const G = gaussCtx(L); if (!G) return { msg: "Dieses Gleichungssystem kann ich nicht allgemein lösen." };
+  const { CC } = G, pn = CC.pn, title = G.C ? "Gleichungssystem mit Parameter" : "Gleichungssystem lösen (Gauß)";
+  const R0 = ["I", "II", "III"].slice(0, G.rows.length);
+  let rows = G.rows.map((c, i) => ({ lab: R0[i], c }));
+  const sys = (mark = -1, note = "") => [gTable(CC, rows, mark, note)];
+  const hints = [
+    H(`Ziel ist die Stufenform: In II kommt ${XN[0]} nicht mehr vor, in III weder ${XN[0]} noch ${XN[1]}.`),
+    H(`Nie subtrahieren: Multipliziere eine Zeile mit einer (negativen) Zahl, falls nötig auch die andere Zeile, und addiere dann, z. B. (−2) · I + II.`),
+    H(G.C ? `Am Ende steht in der letzten Zeile (Term mit ${pn}) · ${XN[2]} = Zahl. Untersuche, wann der Term vor ${XN[2]} null wird.` : `Danach rückwärts einsetzen: zuerst ${XN[2]} aus III, dann ${XN[1]} aus II, dann ${XN[0]} aus I.`),
+  ];
+  const steps = [st(`Gleichungssystem notieren. Jede Gleichung beschreibt eine Ebene.`, sys())];
+  const piv = [];
+  let r = 0;
+  for (let col = 0; col < 3 && r < rows.length; col++) {
+    const cand = rows.map((x, i) => i).filter(i => i >= r && !pZ(rows[i].c[col]));
+    if (!cand.length) continue;
+    let pi = cand.includes(r) && pC(rows[r].c[col]) ? r : cand.find(i => pC(rows[i].c[col]));
+    if (pi == null) pi = cand[0];
+    if (G.C && !pC(rows[pi].c[col]) && rows.slice(r + 1).some((x, i) => !pZ(x.c[col]) && i + r + 1 !== pi)) return { msg: "Hier steht der Parameter vor einer Unbekannten, nach der ich zuerst auflösen müsste. Das kann ich noch nicht Schritt für Schritt zeigen." };
+    if (pi !== r) {
+      [rows[r], rows[pi]] = [rows[pi], rows[r]];
+      steps.push(st(`In ${rows[pi].lab} steht kein passendes ${XN[col]}. Zeilen tauschen:`, sys()));
+    }
+    const P = rows[r].c[col];
+    for (let i = r + 1; i < rows.length; i++) {
+      const T = rows[i].c[col]; if (pZ(T)) continue;
+      let m1, m2;
+      if (pC(P) && pC(T)) {
+        const p = P[0], t = T[0];
+        if (near(t / p, Math.round(t / p))) { m1 = [-t / p]; m2 = [1]; }
+        else if (Number.isInteger(p) && Number.isInteger(t)) { const g = gcd(p, t) || 1; m1 = [-t / g]; m2 = [p / g]; if (m2[0] < 0) { m1 = [-m1[0]]; m2 = [-m2[0]]; } }
+        else { m1 = [-t / p]; m2 = [1]; }
+      } else if (pC(P) && near(Math.abs(P[0]), 1)) { m1 = pScale(T, -1 / P[0]); m2 = [1]; }
+      else { m1 = pScale(T, -1); m2 = P; }
+      const nc = rows[i].c.map((x, j) => pTrim(pAdd(pMul(m1, rows[r].c[j]), pMul(m2, x))));
+      const op = `${mulStr(CC, m1)}${rows[r].lab} + ${mulStr(CC, m2)}${rows[i].lab}`;
+      rows[i] = { lab: (rows[i].lab + "′").replace("′′", "″").replace("″′", "‴"), c: nc };
+      steps.push(st(`${XN[col]} in ${rows[i].lab.replace(/[′″‴]+$/, "")} entfernen: ${op}`, sys(i, op)));
+    }
+    piv.push({ row: r, col }); r++;
+  }
+  const zeroRows = rows.filter(x => x.c.slice(0, 3).every(pZ));
+  steps.push(st(`Stufenform erreicht.${zeroRows.length ? " In der letzten Zeile sind alle Unbekannten weggefallen." : ""}`, sys()));
+  /* ---- mit Parameter: Fallunterscheidung ---- */
+  if (G.C) {
+    const last = piv[piv.length - 1], lr = rows[last.row], q = lr.c[last.col], rhs = lr.c[3];
+    if (pC(q) || last.col !== 2) return { msg: "Hier hängt die letzte Stufe nicht vom Parameter ab. Nutze den Regler." };
+    const rs = rootsN(q); if (!Array.isArray(rs)) return { msg: "Diese Fallunterscheidung kann ich nicht allgemein lösen." };
+    const qt = CC.tq(q).replace(/^\((\w)\)$/, "$1");
+    steps.push(st(`Letzte Zeile: ${qt} · ${XN[2]} = ${CC.ps(rhs)}. Wann ist der Term vor ${XN[2]} null?`, [CC.ps(q) === pn ? `${pn} = 0` : `${CC.ps(q)} = 0  ⇒  ${rs.length ? rootsTxt(rs, pn, q) : "keine Lösung"}`]));
+    const cases = rs.map(a0 => ({ a0, rv: pAt(rhs, a0) }));
+    const others = rows.filter(x => x !== lr && x.c.slice(0, 3).every(pZ));
+    const caseLines = cases.map(c => `${pn} = ${fmt(c.a0)}: ${lr.lab} lautet 0 = ${fmt(c.rv)}${near(c.rv, 0) ? " (immer wahr): unendlich viele Lösungen" : ": Widerspruch, keine Lösung"}`);
+    const noInf = !cases.some(c => near(c.rv, 0));
+    steps.push(st(`Fallunterscheidung:`, [`${pn} ≠ ${rs.map(fmt).join(" und ") || "…"}: ${XN[2]} = ${CC.tq(rhs)} / ${qt}, genau eine Lösung`].concat(caseLines, noInf ? [`Unendlich viele Lösungen gibt es für kein ${pn}.`] : [])));
+    const vd = [`Für ${rs.length ? rs.map(x => `${pn} ≠ ${fmt(x)}`).join(" und ") : "jedes " + pn} hat das LGS genau eine Lösung.`].concat(cases.map(c => `Für ${pn} = ${fmt(c.a0)} hat es ${near(c.rv, 0) ? "unendlich viele Lösungen" : "keine Lösung"}.`));
+    if (noInf) vd.push(`Unendlich viele Lösungen gibt es für kein ${pn}.`);
+    return { title, tone: "meet", look: `Zieh am Regler: Wie liegen die drei Ebenen zueinander? Bei welchem Wert von ${pn} haben sie keinen gemeinsamen Punkt mehr?`, hints, steps, verdict: vd.join(" ") + (others.length ? "" : "") };
+  }
+  /* ---- ohne Parameter ---- */
+  const val = r => r.map(x => x[0]);
+  const bad = zeroRows.find(x => !near(x.c[3][0], 0));
+  if (bad) {
+    steps.push(st(`${bad.lab} lautet 0 = ${fmt(bad.c[3][0])}. Das ist ein Widerspruch.`, [`L = { }`]));
+    return { title, tone: "meet", look: "", hints, steps, verdict: `Das LGS hat keine Lösung: L = { }. Die drei Ebenen haben keinen gemeinsamen Punkt.` };
+  }
+  if (zeroRows.length) steps.push(st(`${zeroRows.map(x => x.lab).join(", ")} lautet 0 = 0. Das ist immer wahr. Es gibt unendlich viele Lösungen.`));
+  const pivCols = piv.map(x => x.col), free = [0, 1, 2].filter(c => !pivCols.includes(c)), parN = ["t", "s"];
+  const X = [null, null, null]; // lineare Ausdrücke [c, t, s]
+  free.forEach((c, k) => { X[c] = [0, 0, 0]; X[c][k + 1] = 1; });
+  if (free.length) steps.push(st(`${free.map((c, k) => `${XN[c]} = ${parN[k]}`).join(", ")} setzen (frei wählbar).`));
+  const ex = e => { const parts = []; if (Math.abs(e[0]) > 1e-12 || (Math.abs(e[1]) < 1e-12 && Math.abs(e[2]) < 1e-12)) parts.push(fmt(e[0])); [1, 2].forEach(k => { if (Math.abs(e[k]) < 1e-12) return; const a = Math.abs(e[k]), t = (near(a, 1) ? "" : fmt(a)) + parN[k - 1]; parts.push(parts.length ? (e[k] < 0 ? MINUS + " " : "+ ") + t : (e[k] < 0 ? MINUS : "") + t); }); return parts.join(" "); };
+  const exP = e => { const nz = e.filter(x => Math.abs(x) > 1e-12).length; return nz <= 1 && !e.some(x => x < -1e-12) ? ex(e) : "(" + ex(e) + ")"; };
+  for (let k = piv.length - 1; k >= 0; k--) {
+    const { row, col } = piv[k], c = val(rows[row].c), p = c[col];
+    let rest = [c[3], 0, 0]; const terms = [];
+    for (let j = 0; j < 3; j++) {
+      if (Math.abs(c[j]) < 1e-12) continue;
+      if (j === col) { terms.push([c[j], XN[j]]); continue; }
+      terms.push([c[j], exP(X[j])]); rest = rest.map((x, i) => x - c[j] * X[j][i]);
+    }
+    X[col] = rest.map(x => x / p);
+    const lhsT = joinTerms(terms).replace(/·x/g, "x");
+    steps.push(terms.length === 1 && lhsT === XN[col]
+      ? st(`${rows[row].lab} liefert direkt ${XN[col]}:`, [`${XN[col]} = ${ex(X[col])}`])
+      : st(`${rows[row].lab} nach ${XN[col]} auflösen${terms.length > 1 ? " (bekannte Werte einsetzen)" : ""}:`, [`${lhsT} = ${fmt(c[3])}  ⇒  ${XN[col]} = ${ex(X[col])}`]));
+  }
+  if (!free.length) {
+    const S = clean(X.map(e => e[0]));
+    steps.push(st(`Lösung. Probe in den ursprünglichen Gleichungen:`, G.rows.map((rr, i) => `${R0[i]}: ${insStr(val(rr).slice(0, 3), S)} = ${fmt(dot(val(rr).slice(0, 3), S))} ✓`).concat([`L = {${fmtP(S)}}`]), [{ kind: "point", p: S, label: "S" }]));
+    return { title, tone: "hit", look: "", hints, steps, verdict: `Das LGS hat genau eine Lösung: L = {${fmtP(S)}}. Die drei Ebenen schneiden sich im Punkt S${fmtP(S)}.`, adds: [{ label: "S", src: nm => `${nm}${srcT(S)}` }] };
+  }
+  if (free.length === 1) {
+    const p0 = clean(X.map(e => e[0])), d0 = clean(X.map(e => e[1]));
+    steps.push(st(`Lösung als Gerade schreiben: ${XN.map((n, i) => `${n} = ${ex(X[i])}`).join(",  ")}`, [`s: ${paramStr(p0, d0)}`], [{ kind: "line", p: p0, u: d0, label: "s" }]));
+    return { title, tone: "on", look: "", hints, steps, verdict: `Das LGS hat unendlich viele Lösungen. Sie bilden die Gerade s: ${paramStr(p0, d0)}. Alle drei Ebenen enthalten s.`, adds: [{ label: "Gerade s", base: "s", src: nm => `${nm}: x = ${srcT(p0)} + t*${srcT(d0)}` }] };
+  }
+  return { title, tone: "on", look: "", hints, steps, verdict: `Das LGS hat unendlich viele Lösungen: Alle Gleichungen beschreiben dieselbe Ebene.` };
+}
 /* „Punkt so bestimmen, dass …“ */
 function findPG(P, g) {
   const w = sub(g.p, P.pos), uu = dot(g.u, g.u), uw = dot(g.u, w), ww = dot(w, w);
   const d0 = Math.sqrt(Math.max(0, ww - uw * uw / uu)), k0 = Math.floor(d0 + 1e-9) + 1;
   let k = k0;
-  for (let c = k0; c <= k0 + 8; c++) { const D = uu * c * c - uu * ww + uw * uw, r = Math.round(Math.sqrt(D)); if (Math.abs(r * r - D) < 1e-6) { k = c; break; } }
+  const onG = d0 < 1e-9, lu = Math.sqrt(uu);
+  if (onG && near(lu, Math.round(lu))) k = 2 * Math.round(lu);
+  else for (let c = k0; c <= k0 + 8; c++) { const D = uu * c * c - uu * ww + uw * uw, r = Math.round(Math.sqrt(D)); if (Math.abs(r * r - D) < 1e-6) { k = c; break; } }
   const a = uu, b = 2 * uw, cc = ww - k * k, disc = b * b - 4 * a * cc, r = Math.sqrt(Math.max(0, disc));
   const t1 = (-b - r) / (2 * a), t2 = (-b + r) / (2 * a);
-  return { k, w, a, b, c: cc, disc, t1, t2, Q1: clean(add(g.p, mul(g.u, t1))), Q2: clean(add(g.p, mul(g.u, t2))) };
+  return { k, w, a, b, c: cc, disc, t1, t2, onG, lu, Q1: clean(add(g.p, mul(g.u, t1))), Q2: clean(add(g.p, mul(g.u, t2))) };
 }
 function anFindPG(P, g) {
   const R = P.name, f = findPG(P, g), u = g.u;
@@ -3432,6 +3708,24 @@ function anFindPG(P, g) {
     st(`Ausmultiplizieren und zusammenfassen:`, [`${quadStr(f.a, f.b, f.c)} = 0`]),
   ];
   const title = "Punkte auf einer Geraden bestimmen";
+  if (f.onG) {
+    const t0 = dot(sub(P.pos, g.p), u) / dot(u, u), m = f.k / f.lu, Q1 = clean(add(P.pos, mul(u, m))), Q2 = clean(sub(P.pos, mul(u, m)));
+    steps.forEach(x => wy(x, "quad")); hints.forEach(x => wy(x, "quad"));
+    hints.unshift(wy(H(`Berechne zuerst die Länge von ${vec("u")}. Mit welcher Zahl musst du ${vec("u")} multiplizieren, damit der Vektor genau ${fmt(f.k)} LE lang ist?`), "ulen"),
+      wy(H(`Geh von ${R} aus mit diesem Vielfachen von ${vec("u")} einmal vorwärts und einmal rückwärts. So bekommst du beide Punkte.`), "ulen"));
+    const us = [
+      wy(st(`${R} liegt auf ${g.name}: Für t = ${fmt(t0)} ergibt die Geradengleichung genau ${R}.`, [`${colV(g.p)} + ${par(t0)} · ${colV(u)} = ${colV(P.pos)}`], [{ kind: "point", p: P.pos, label: R }]), "ulen"),
+      wy(st(`Länge des Richtungsvektors:`, [`|${vec("u")}| = √(${sqSum(u)}) = ${fmtLen(f.lu)}`], [{ kind: "arrow", a: P.pos, b: add(P.pos, u), label: vec("u"), col: "rv" }]), "ulen"),
+      wy(st(`Ein Vektor mit der Länge ${fmt(f.k)} in Richtung von ${g.name}: ${fmt(f.k)} : ${fmtLen(f.lu)} = ${fmt(m)}, also ${fmt(m)} · ${vec("u")}.`, [`${fmt(m)} · ${vec("u")} = ${colV(mul(u, m))}`, `|${fmt(m)} · ${vec("u")}| = ${fmt(m)} · ${fmtLen(f.lu)} = ${fmt(f.k)}`], [{ kind: "arrow", a: P.pos, b: Q1, label: fmt(m) + " · " + vec("u") }]), "ulen"),
+      wy(st(`Von ${R} aus in beide Richtungen gehen:`, [`${vec("OQ₁")} = ${vec("O" + R)} + ${fmt(m)} · ${vec("u")} = ${colV(P.pos)} + ${colV(mul(u, m))} = ${colV(Q1)}`, `${vec("OQ₂")} = ${vec("O" + R)} − ${fmt(m)} · ${vec("u")} = ${colV(P.pos)} − ${colV(mul(u, m))} = ${colV(Q2)}`, `Q₁${fmtP(Q1)},  Q₂${fmtP(Q2)}`],
+        [{ kind: "arrow", a: P.pos, b: Q1 }, { kind: "arrow", a: P.pos, b: Q2 }, { kind: "point", p: Q1, label: "Q₁" }, { kind: "point", p: Q2, label: "Q₂" }]), "ulen")];
+    steps.unshift(...us);
+    steps.push(wy(st(`Mitternachtsformel (abc-Formel):`, [`t₁,₂ = (−b ± √(b² − 4ac)) / (2a) = (${fmt(-f.b)} ± √${fmt(f.disc)}) / ${fmt(2 * f.a)}`, `t₁ = ${fmt(f.t1)},  t₂ = ${fmt(f.t2)}`]), "quad"));
+    steps.push(wy(st(`t₁ und t₂ in ${g.name} einsetzen:`, [`Q₁${fmtP(f.Q1)}`, `Q₂${fmtP(f.Q2)}`], [{ kind: "point", p: f.Q1, label: "Q₁" }, { kind: "point", p: f.Q2, label: "Q₂" }]), "quad"));
+    return { title, tone: "meet", look, hints, steps, ways: [{ id: "ulen", label: "Mit der Länge von u" }, { id: "quad", label: "Allgemeiner Punkt Qₜ" }],
+      verdict: (has, way) => way === "quad" ? `Die Punkte Q₁${fmtP(f.Q1)} und Q₂${fmtP(f.Q2)} auf ${g.name} haben von ${R} den Abstand ${fmt(f.k)} LE.` : `Die Punkte Q₁${fmtP(Q1)} und Q₂${fmtP(Q2)} auf ${g.name} haben von ${R} den Abstand ${fmt(f.k)} LE.`,
+      adds: [{ label: "Q₁", base: "Q1", src: n => `${n}${srcT(Q1)}` }, { label: "Q₂", base: "Q2", src: n => `${n}${srcT(Q2)}` }] };
+  }
   if (f.disc < -1e-9) {
     steps.push(st(`Die Gleichung hat keine Lösung (b² − 4ac < 0). Kein Punkt von ${g.name} hat diesen Abstand.`));
     return { title, tone: "meet", look, hints, steps, verdict: `Es gibt keinen solchen Punkt.` };
@@ -3611,7 +3905,7 @@ const segD = (a, b, label = "d") => ({ kind: "seg", a, b, solid: true, label });
 const ptG = (p, label) => ({ kind: "point", p, label, plain: true });
 function footPlane(P, n, d) { return add(P, mul(n, (d - dot(n, P)) / dot(n, n))); }
 /* Aufgaben: Jede Aufgabe hat einen Text wie im Abitur und Tags. Nur was zur Aufgabe gehört, erscheint bei Gesucht, Tipps, Lösung und Prüfen. */
-const ORDER = { point: 0, vector: 1, line: 2, segment: 2.5, plane: 3, poly: 4 };
+const ORDER = { point: 0, vector: 1, line: 2, segment: 2.5, plane: 3, poly: 4, lgs: 5 };
 function pairOf(A, B) { if (B && ORDER[A.type] > ORDER[B.type]) [A, B] = [B, A]; return [A, B, B ? A.type + "-" + B.type : A.type]; }
 function tasksFor(A0, B0) {
   let extra = []; try { extra = scharTasks(A0, B0); } catch (e) { extra = []; }
@@ -3624,6 +3918,7 @@ function scharTasks(A0, B0) {
   const a = sn(A.name), b = B ? sn(B.name) : "", out = [];
   const S = A.schar ? A : B, F = A.schar ? B : A, s = sn(S.name), f = F ? sn(F.name) : "";
   const W = B ? scharAngleInfo(A, B) : null;
+  if (k === "lgs") out.push(T("gaussp", `Untersuchen Sie, für welche Werte von ${pn} das Gleichungssystem ${A.vnames.join(", ")} genau eine Lösung, keine Lösung oder unendlich viele Lösungen hat.`, "Fallunterscheidung"));
   if (k === "plane") { const t = scharTragInfo(A); if (t && !t.par) out.push(T("strag", `Zeigen Sie, dass alle Ebenen der Schar ${a} eine gemeinsame Gerade enthalten, und bestimmen Sie eine Gleichung dieser Trägergeraden.`, "Trägergerade")); }
   if (k === "line" && scharPlaneOfLines(A)) out.push(T("sgeb", `Zeigen Sie, dass alle Geraden der Schar ${a} in einer gemeinsamen Ebene E liegen, und bestimmen Sie eine Gleichung von E in Koordinatenform.`, "Ebene aller Geraden"));
   if (k === "point-plane" && B.schar) { const D = scharDistInfo(A, B); if (D) out.push(T("sdist", D.indep ? `Zeigen Sie, dass der Punkt ${a} von allen Ebenen der Schar ${b} denselben Abstand hat, und berechnen Sie diesen Abstand.` : `Bestimmen Sie ${pn} so, dass der Punkt ${a} von der Ebene ${b} den Abstand ${D.k} LE hat.`, "Abstand")); }
@@ -3654,20 +3949,24 @@ function tasksFor0(A0, B0) {
       if (A.form === "koord" || A.form === "normal") t.push(T("toparam", ["toparam"], `Bestimmen Sie eine Gleichung der Ebene ${a} in Parameterform.`, "Parameterform"));
       if (A.form === "koord" || A.form === "param") t.push(T("tonormal", ["tonormal"], `Bestimmen Sie eine Gleichung der Ebene ${a} in Normalenform.`, "Normalenform"));
       t.push(T("spur", ["spur"], `Bestimmen Sie die Spurpunkte der Ebene ${a} und zeichnen Sie die Ebene in ein Koordinatensystem.`, "Spurpunkte, zeichnen"));
+      { const I = eabstInfo(A); if (I && !A.schar) t.push(T("eabst", ["eabst"], `Bestimmen Sie Gleichungen aller Ebenen, die zur Ebene ${a} parallel sind und von ${a} den Abstand ${I.d} LE haben.`, "Ebenen im Abstand d")); }
       return t;
     }
+    case "lgs": return [T("gauss", ["gauss"], `Lösen Sie das lineare Gleichungssystem ${A.vnames.join(", ")} mit dem Gauß-Verfahren.`, "Gauß-Verfahren")];
+    case "point-segment": { const [p, q] = segNames(B); return [T("rwp", ["rwp"], `Bestimmen Sie den Punkt X auf der Strecke ${p}${q} so, dass das Dreieck ${p}X${a} bei X einen rechten Winkel hat.`, "rechter Winkel")]; }
     case "segment-plane": { const [p, q] = segNames(A); return [T("sst", ["sst"], `Untersuchen Sie, ob die Strecke ${p}${q} die Ebene ${b} schneidet. Berechnen Sie gegebenenfalls den Schnittpunkt ${segX(A)} und beschreiben Sie, wo ${segX(A)} auf der Strecke liegt.`, "Strecke schneidet Ebene?")]; }
     case "point-poly": return [T("vol", [], `Berechnen Sie das Volumen der Pyramide mit der Grundfläche ${b} und der Spitze ${a}.`)];
     case "point-point": return [
       T("both", ["dist", "mid"], `Berechnen Sie den Abstand der Punkte ${a} und ${b} sowie den Mittelpunkt M der Strecke ${a}${b}.`),
       T("dist", ["dist"], `Berechnen Sie den Abstand der Punkte ${a} und ${b}.`),
       T("mid", ["mid"], `Berechnen Sie den Mittelpunkt M der Strecke ${a}${b}.`),
-      T("line", ["line"], `Bestimmen Sie eine Gleichung der Geraden g durch die Punkte ${a} und ${b}.`, "Gerade aufstellen")];
+      T("line", ["line"], `Bestimmen Sie eine Gleichung der Geraden g durch die Punkte ${a} und ${b}.`, "Gerade aufstellen"),
+      T("seb", ["seb"], `Der Punkt ${a} wird an einer Ebene E gespiegelt, sein Bildpunkt ist ${b}. Bestimmen Sie eine Gleichung von E in Koordinatenform.`, "Spiegelebene")];
     case "point-line": return [
       T("dist", ["dist"], `Berechnen Sie den Abstand des Punktes ${a} von der Geraden ${b}.`),
       T("mirror", ["mirror"], `Spiegeln Sie den Punkt ${a} an der Geraden ${b}.`),
       T("lage", [], `Prüfen Sie, ob der Punkt ${a} auf der Geraden ${b} liegt.`),
-      T("find", ["find"], `Bestimmen Sie die Punkte Q auf der Geraden ${b}, die vom Punkt ${a} den Abstand ${fmt(findPG(A, B).k)} LE haben.`),
+      T("find", ["find"], findPG(A, B).onG ? `Der Punkt ${a} liegt auf der Geraden ${b}. Bestimmen Sie alle Punkte Q auf ${b}, die von ${a} den Abstand ${fmt(findPG(A, B).k)} LE haben.` : `Bestimmen Sie die Punkte Q auf der Geraden ${b}, die vom Punkt ${a} den Abstand ${fmt(findPG(A, B).k)} LE haben.`),
       T("dreh", ["dreh"], `Der Punkt ${a} wird um die Gerade ${b} gedreht. Bestimmen Sie Mittelpunkt und Radius seiner Kreisbahn sowie eine Gleichung der Ebene, in der die Kreisbahn liegt. Geben Sie an, wo sich der Punkt nach einer halben Umdrehung befindet.`, "Drehen")];
     case "point-plane": return [
       T("dist", ["dist"], `Berechnen Sie den Abstand des Punktes ${a} von der Ebene ${b}.`),
@@ -3683,6 +3982,7 @@ function tasksFor0(A0, B0) {
       T("lage", ["S"], `Untersuchen Sie die gegenseitige Lage der Geraden ${a} und ${b} und berechnen Sie gegebenenfalls den Schnittpunkt.`),
       T("angle", ["S", "angle"], `Untersuchen Sie die gegenseitige Lage der Geraden ${a} und ${b}. Berechnen Sie gegebenenfalls den Schnittpunkt und den Schnittwinkel.`),
       T("dist", ["dist"], `Untersuchen Sie die gegenseitige Lage der Geraden ${a} und ${b}. Berechnen Sie gegebenenfalls den Abstand der Geraden.`),
+      ...(sebgInfo(A, B) ? [T("sebg", ["sebg"], `Bestimmen Sie ${sebgInfo(A, B).par ? "eine Gleichung der Ebene, an der" : "Gleichungen aller Ebenen, an denen"} man die Gerade ${a} spiegeln muss, um die Gerade ${b} zu erhalten.`, "Spiegelebene")] : []),
       T("move", ["move"], `Die Geraden ${a} und ${b} beschreiben die Flugbahnen zweier Flugzeuge, t ist die Zeit in Minuten seit Beobachtungsbeginn. Bestimmen Sie den Zeitpunkt, zu dem die Flugzeuge den geringsten Abstand voneinander haben, und berechnen Sie diesen Abstand.`)];
     case "line-plane": return [
       T("lage", ["S"], `Untersuchen Sie die gegenseitige Lage der Geraden ${a} und der Ebene ${b} und berechnen Sie gegebenenfalls den Schnittpunkt.`),
@@ -3690,6 +3990,7 @@ function tasksFor0(A0, B0) {
       T("dist", ["dist"], `Untersuchen Sie die gegenseitige Lage der Geraden ${a} und der Ebene ${b}. Berechnen Sie gegebenenfalls den Abstand der Geraden von der Ebene.`),
       T("mirror", ["mirror"], `Untersuchen Sie die gegenseitige Lage der Geraden ${a} und der Ebene ${b} und spiegeln Sie die Gerade ${a} an der Ebene ${b}.`)]
       .concat(scharParam(A, B) ? [T("schar", ["schar"], `Bestimmen Sie ${scharParam(A, B)} so, dass die Gerade ${sn(a)} parallel zur Ebene ${sn(b)} ist. Prüfen Sie, ob ${sn(a)} dann sogar in ${sn(b)} liegt.`, "Parameter bestimmen")] : [])
+      .concat(gabstInfo(A, B) ? [T("gabst", ["gabst"], `Die Gerade ${a} ist parallel zur Ebene ${b}. Sie wird senkrecht zu ${b} verschoben. Bestimmen Sie Gleichungen der verschobenen Geraden, die von ${b} den Abstand ${gabstInfo(A, B).d} LE haben.`, "Geraden im Abstand d")] : [])
       .concat(Math.abs(dot(B.n, A.u)) > 1e-12 ? [T("find", ["find"], `Bestimmen Sie die Punkte Q auf der Geraden ${a}, die von der Ebene ${b} den Abstand ${fmt(findGE(A, B).k)} LE haben.`)] : []);
     case "plane-plane": return [
       T("lage", ["s"], `Untersuchen Sie die gegenseitige Lage der Ebenen ${a} und ${b} und bestimmen Sie gegebenenfalls eine Gleichung der Schnittgeraden.`),
@@ -3706,6 +4007,8 @@ function goalFor(A0, B0, has = () => true) {
   };
   if (k === "poly") return { text: `Gesucht ist der Flächeninhalt A von ${A.name}. Die gesuchte Fläche ist im Bild markiert.`, ov: [{ kind: "fill", pts: A.pts, label: "A" }] };
   if (k === "vector") return { text: `Gesucht ist die Länge |${vec(A.name)}| des Vektors ${vec(A.name)}, also die Länge des Pfeils.`, ov: [segD(A.anchor || [0, 0, 0], add(A.anchor || [0, 0, 0], A.v), "|" + A.name + "|")] };
+  if (k === "lgs") return { text: has("gaussp") ? `Gesucht ist eine Fallunterscheidung: Für welche Werte des Parameters hat das LGS genau eine, keine oder unendlich viele Lösungen? Im Bild siehst du die drei Ebenen.` : `Gesucht sind alle Zahlentripel (x₁ | x₂ | x₃), die alle Gleichungen zugleich erfüllen (Lösungsmenge L). Im Bild: die gemeinsamen Punkte der drei Ebenen.`, ov: [] };
+  if (k === "plane" && has("eabst")) { const I = eabstInfo(A); return { text: `Gesucht sind die Ebenen F₁ und F₂, die parallel zu ${A.name} sind und den Abstand ${I.d} LE haben, eine auf jeder Seite.`, ov: [{ kind: "plane", n: I.K.n, d: I.K.d + I.d * I.nl, label: "F₁ = ?" }, { kind: "plane", n: I.K.n, d: I.K.d - I.d * I.nl, label: "F₂ = ?" }] }; }
   if (k === "plane") {
     if (has("spur")) { const r = anPlane(A, () => false); return { text: `Gesucht sind die Spurpunkte von ${A.name}, also die Punkte, in denen ${A.name} die Koordinatenachsen schneidet. Mit ihnen zeichnest du die Ebene.`, ov: r.tr.map((q, i) => q && ptG(q, "S" + IDX[i])).filter(Boolean) }; }
     if (has("toparam")) return { text: `Gesucht ist eine Parameterform ${vec("x")} = ${vec("p")} + r · ${vec("u")} + s · ${vec("v")} von ${A.name}. Dafür bestimmst du drei Punkte von ${A.name}, die nicht auf einer Geraden liegen.`, ov: [] };
@@ -3719,6 +4022,7 @@ function goalFor(A0, B0, has = () => true) {
     return { text: `Gesucht ist das Volumen V der Pyramide mit der Grundfläche ${B.name} und der Spitze ${A.name}. Dafür brauchst du die Grundfläche G und die Höhe h. Die Höhe steht senkrecht auf der Grundfläche.`,
       ov: [{ kind: "fill", pts: B.pts, label: "G" }, ...B.pts.map(q => ({ kind: "seg", a: q, b: A.pos })), segD(A.pos, F, "h"), ptG(F, "L"), rightOv(F, sub(A.pos, F), sub(B.pts[1], B.pts[0]))] };
   }
+  if (has("seb")) return { text: `Gesucht ist die Ebene E, an der ${A.name} gespiegelt wird und dabei auf ${B.name} landet. Sie steht senkrecht auf der Strecke ${A.name}${B.name} und geht durch ihren Mittelpunkt.`, ov: [{ kind: "seg", a: A.pos, b: B.pos }] };
   if (k === "point-point" && has("line")) return { text: `Gesucht ist eine Gleichung der Geraden g durch ${A.name} und ${B.name}: g: ${vec("x")} = Stützvektor + t · Richtungsvektor.`, ov: [{ kind: "line", p: A.pos, u: sub(B.pos, A.pos), label: "g" }] };
   if (k === "point-point") {
     const parts = [], ov = [];
@@ -3736,6 +4040,9 @@ function goalFor(A0, B0, has = () => true) {
     return { text: `Gesucht sind die Punkte Q₁ und Q₂ auf ${A.name}, die von ${B.name} den Abstand ${fmt(f.k)} LE haben. Der Abstand wird senkrecht zur Ebene gemessen.`,
       ov: [f.Q1, f.Q2].flatMap((Q, i) => [segD(Q, footPlane(Q, B.n, B.d), fmt(f.k)), ptG(Q, "Q" + "₁₂"[i])]) };
   }
+  if (has("sebg")) return { text: `Gesucht ${sebgInfo(A, B) && sebgInfo(A, B).par ? "ist die Ebene, an der" : "sind die Ebenen, an denen"} man ${A.name} spiegeln muss, damit das Bild genau ${B.name} ist.`, ov: [] };
+  if (has("gabst")) return { text: `Gesucht sind Geraden mit demselben Richtungsvektor wie ${A.name}, die von ${B.name} den vorgegebenen Abstand haben.`, ov: [] };
+  if (has("rwp")) { const [sg, C] = A.type === "segment" ? [A, B] : [B, A], [p, q] = segNames(sg), I = rwpInfo(C, sg); return { text: `Gesucht ist der Punkt X auf der Strecke ${p}${q}, für den ${vec(C.name + "X")} senkrecht auf ${vec(p + q)} steht.`, ov: I.on ? [ptG(I.X, "X = ?"), { kind: "seg", a: C.pos, b: I.X }] : [] }; }
   if (has("dreh") && pairOf(A, B)[2] === "point-line") { const D = drehData(A, B); return { text: `Gesucht ist die Kreisbahn von ${A.name}: ihr Mittelpunkt L auf ${B.name}, ihr Radius r und die Ebene, in der sie liegt. Dazu der Punkt ${A.name}' nach einer halben Umdrehung.`, ov: D.r < 1e-9 ? [] : [{ kind: "circle", c: D.L, n: B.u, p: A.pos, spin: true }, ptG(D.L, "L"), segD(D.L, A.pos, "r")] }; }
   if (has("sst")) { const sg = A.type === "segment" ? A : B, E = sg === A ? B : A, [p, q] = segNames(sg); return { text: `Gesucht ist, ob die Strecke ${p}${q} die Ebene ${E.name} trifft, und wenn ja, der Schnittpunkt ${segX(sg)}. Anders als bei einer Geraden zählen nur die Punkte zwischen ${p} und ${q}.`, ov: [{ kind: "seg", a: sg.a, b: sg.b }] }; }
   if (has("schar") && !has("schar0")) {
@@ -3840,7 +4147,7 @@ function analyze(A, B, taskId, taskText, wayId) {
     else if (id === "sp") res.best = Object.assign({}, res.best, { note: "Blick senkrecht auf beide Vektoren: Ob sie senkrecht aufeinander stehen, siehst du unverzerrt." });
   }
   try { res.goal = goalFor(A, B, has); } catch (e) { res.goal = null; }
-  try { res.rel = has("move", "find", "schar", "sst") ? null : relFor(A, B); } catch (e) { res.rel = null; }
+  try { res.rel = has("move", "find", "schar", "sst", "seb", "sebg", "gabst", "rwp", "gauss", "eabst") ? null : relFor(A, B); } catch (e) { res.rel = null; }
   try {
     res.checks = checksFor(A, B, has).filter(c => {
       let t = CHK_TAGS[c.key];
@@ -3852,6 +4159,8 @@ function analyze(A, B, taskId, taskText, wayId) {
 }
 function analyzeCore(A, B, has = () => true) {
   if (A && !B && has("strag", "sgeb")) return anScharX(A, null, has) || { msg: "Diese Schar kann ich nicht allgemein lösen." };
+  if (A && !B && A.type === "lgs") return anGauss(A, has);
+  if (A && !B && A.type === "plane" && has("eabst")) return anEAbst(A);
   if (A && !B) {
     if (A.type === "poly") return anArea(A);
     if (A.type === "vector") return anVec(A);
@@ -3862,17 +4171,19 @@ function analyzeCore(A, B, has = () => true) {
   if (A.type === "poly" && B.type === "point") return anVolume(A, B);
   if (B.type === "poly" && A.type === "point") return anVolume(B, A);
   if (A.type === "segment" && B.type === "plane") return anSE(A, B);
+  if (A.type === "point" && B.type === "segment") return anRwp(A, B);
+  if (B.type === "point" && A.type === "segment") return anRwp(B, A);
   if (B.type === "segment" && A.type === "plane") return anSE(B, A);
   const order = { point: 0, vector: 1, line: 2, plane: 3 };
   if (!(A.type in order) || !(B.type in order)) return { msg: "Ein Vieleck kann ich allein (Flächeninhalt) oder mit einem Punkt als Spitze (Volumen einer Pyramide) untersuchen." };
   if (order[A.type] > order[B.type]) [A, B] = [B, A];
   if (has("sorth", "spar", "sgeh", "swink", "slage", "sdist")) return anScharX(A, B, has) || { msg: "Diese Schar kann ich nicht allgemein lösen. Nutze den Regler." };
   switch (A.type + "-" + B.type) {
-    case "point-point": return anPP(A, B);
+    case "point-point": return has("seb") ? anSeb(A, B) : anPP(A, B);
     case "point-line": return has("find") ? anFindPG(A, B) : has("dreh") ? anDreh(A, B) : anPG(A, B);
     case "point-plane": return has("schar") ? anSchar(A, B) : anPE(A, B);
-    case "line-line": return has("move") ? anMove(A, B) : anGG(A, B);
-    case "line-plane": return has("schar") ? anSchar(A, B) : has("find") ? anFindGE(A, B) : anGE(A, B);
+    case "line-line": return has("move") ? anMove(A, B) : has("sebg") ? anSebg(A, B) : anGG(A, B);
+    case "line-plane": return has("schar") ? anSchar(A, B) : has("find") ? anFindGE(A, B) : has("gabst") ? anGAbst(A, B) : anGE(A, B);
     case "plane-plane": return anEE(A, B);
     case "vector-vector": return anVV(A, B);
   }
@@ -3902,6 +4213,11 @@ const EXAMPLES = [
   { group: "Grundlagen", name: "Vektoren addieren und subtrahieren", rows: ["u = (3|1|2)", "v = (-1|3|1)"], sel: ["u", "v"], task: "add" },
   { group: "Grundlagen", name: "Skalarprodukt: senkrecht prüfen", rows: ["u = (2|-1|3)", "v = (1|5|1)"], sel: ["u", "v"], task: "sp" },
   { group: "Grundlagen", name: "Vektorprodukt berechnen", rows: ["u = (1|2|-1)", "v = (3|0|2)"], sel: ["u", "v"], task: "cross" },
+  // Gleichungssysteme
+  { group: "Gleichungssysteme", name: "LGS mit genau einer Lösung", rows: ["I: x1 + x2 + x3 = 6", "II: 2x1 + x2 - x3 = 1", "III: x1 - x2 + 2x3 = 5", "LGS = LGS(I,II,III)"], sel: ["LGS", ""], task: "gauss" },
+  { group: "Gleichungssysteme", name: "LGS ohne Lösung", rows: ["I: x1 + x2 + x3 = 2", "II: x1 + 2x2 - x3 = 1", "III: 2x1 + 3x2 = 5", "LGS = LGS(I,II,III)"], sel: ["LGS", ""], task: "gauss" },
+  { group: "Gleichungssysteme", name: "LGS mit unendlich vielen Lösungen", rows: ["I: x1 + x2 + x3 = 2", "II: x1 + 2x2 - x3 = 1", "III: 2x1 + 3x2 = 3", "LGS = LGS(I,II,III)"], sel: ["LGS", ""], task: "gauss" },
+  { group: "Gleichungssysteme", name: "LGS mit Parameter", rows: ["a = 1", "I: x1 + x2 + x3 = 2", "II: x1 + 2x2 - x3 = 1", "III: 2x1 + 3x2 + a*x3 = 5", "LGS = LGS(I,II,III)"], sel: ["LGS", ""], task: "gaussp", direct: true },
   // Geraden und Ebenen
   { group: "Geraden und Ebenen", name: "Gerade durch zwei Punkte", rows: ["A(1|-2|3)", "B(4|2|1)"], sel: ["A", "B"], task: "line" },
   { group: "Geraden und Ebenen", name: "Ebene durch drei Punkte", rows: ["A(1|0|2)", "B(3|1|2)", "C(2|-1|4)", "E = Ebene(A,B,C)"], sel: ["E", ""], task: "koord" },
@@ -3930,6 +4246,8 @@ const EXAMPLES = [
   { group: "Abstände", name: "Abstand Punkt – Ebene", rows: ["E: [x - (2|1|1)] * (1|2|2) = 0", "P(1|3|4)"], sel: ["P", "E"], task: "dist" },
   { group: "Abstände", name: "Abstand Punkt – Gerade", rows: ["P(2|4|0)", "g: x = (-1|1|0) + t*(2|1|2)"], sel: ["P", "g"], task: "dist" },
   { group: "Abstände", name: "Abstand windschiefer Geraden", rows: ["g: x = (0|-2|4) + t*(1|2|-2)", "h: x = (5|-1|3) + s*(2|-2|-1)"], sel: ["g", "h"], task: "dist" },
+  { group: "Abstände", name: "Ebenen im Abstand d", rows: ["E: 2x1 - x2 + 2x3 = 4"], sel: ["E", ""], task: "eabst" },
+  { group: "Abstände", name: "Geraden im Abstand d zu einer Ebene", rows: ["E: x1 + 2x2 + 2x3 = 6", "g: x = (3|3|3) + t*(2|1|-2)"], sel: ["g", "E"], task: "gabst" },
   { group: "Abstände", name: "Abstand paralleler Ebenen", rows: ["E: x1 + 2x2 + 2x3 = 6", "F: 2x1 + 4x2 + 4x3 = -6"], sel: ["E", "F"], task: "dist" },
   { group: "Abstände", name: "Pyramide: Höhe berechnen", rows: ["A(4|0|0)", "B(4|4|0)", "C(0|4|0)", "D(0|0|0)", "S(2|2|5)", "Vieleck(A,B,C,D)", "Strecke(A,S)", "Strecke(B,S)", "Strecke(C,S)", "Strecke(D,S)", "E = Ebene(A,B,C)"], sel: ["S", "E"], task: "dist",
     text: "Die Punkte A, B, C und D bilden die Grundfläche der Pyramide ABCDS. Die Ebene E enthält die Grundfläche. Berechnen Sie die Höhe der Pyramide, also den Abstand der Spitze S von der Ebene E." },
@@ -3940,11 +4258,14 @@ const EXAMPLES = [
   { group: "Spiegeln und Drehen", name: "Punkt an Gerade spiegeln", rows: ["P(2|4|0)", "g: x = (-1|1|0) + t*(2|1|2)"], sel: ["P", "g"], task: "mirror" },
   { group: "Spiegeln und Drehen", name: "Gerade an Ebene spiegeln (g schneidet E)", rows: ["E: x1 + 2x2 + 2x3 = 9", "g: x = (4|3|4) + t*(3|1|2)"], sel: ["g", "E"], task: "mirror" },
   { group: "Spiegeln und Drehen", name: "Gerade an Ebene spiegeln (g parallel zu E)", rows: ["E: x1 + 2x2 + 2x3 = 9", "g: x = (4|3|4) + t*(2|1|-2)"], sel: ["g", "E"], task: "mirror" },
+  { group: "Spiegeln und Drehen", name: "Spiegelebene bestimmen (Punkt auf Punkt)", rows: ["P(1|2|3)", "Q(5|0|7)"], sel: ["P", "Q"], task: "seb" },
+  { group: "Spiegeln und Drehen", name: "Spiegelebene für zwei Geraden", rows: ["g: x = (1|2|3) + t*(1|2|2)", "h: x = (3|3|1) + s*(2|1|-2)"], sel: ["g", "h"], task: "sebg" },
   { group: "Spiegeln und Drehen", name: "Punkt um Gerade drehen", rows: ["P(2|4|0)", "g: x = (-1|1|0) + t*(2|1|2)"], sel: ["P", "g"], task: "dreh" },
   // Winkel
   { group: "Winkel", name: "Winkel zwischen zwei Vektoren", rows: ["u = (2|1|2)", "v = (1|-1|4)"], sel: ["u", "v"], task: "angle", best: true },
   { group: "Winkel", name: "Schnittwinkel zweier Geraden", rows: ["g: x = (-1|1|2) + t*(2|1|-1)", "h: x = (2|0|3) + s*(1|-2|2)"], sel: ["g", "h"], task: "angle" },
   { group: "Winkel", name: "Schnittwinkel Gerade – Ebene", rows: ["E: 2x1 + x2 + 2x3 = 10", "g: x = (0|-2|4) + t*(1|2|-1)"], sel: ["g", "E"], task: "angle" },
+  { group: "Winkel", name: "Punkt auf Strecke mit rechtem Winkel", rows: ["A(1|0|2)", "B(5|4|0)", "C(2|5|5)", "k = Strecke(A,B)"], sel: ["C", "k"], task: "rwp" },
   { group: "Winkel", name: "Schnittwinkel zweier Ebenen", rows: ["E: 2x1 - x2 + x3 = 3", "F: x1 + x2 + 2x3 = 6"], sel: ["E", "F"], task: "angle" },
   // Flächen und Volumen
   { group: "Flächen und Volumen", name: "Flächeninhalt: Dreieck", rows: ["A(2|-1|1)", "B(4|2|0)", "C(0|1|3)", "D = Vieleck(A,B,C)"], sel: ["D", ""],
@@ -3971,7 +4292,7 @@ const EXAMPLES = [
   { group: "Scharen", name: "Gehört eine Gerade zur Schar?", rows: ["a = 0", "g_a: x = (1|2|3) + t*(1|a|2 - a)", "h: x = (3|4|5) + s*(2|2|2)"], sel: ["g_a", "h"], task: "sgeh" },
   { group: "Scharen", name: "Geradenschar: Winkel zu einer Ebene", rows: ["a = 2", "g_a: x = (1|-1|2) + t*(2|a|1)", "E: x1 + x3 = 6"], sel: ["g_a", "E"], task: "swink" },
   // Mehr: Punkte bestimmen, Bewegung
-  { group: "Punkte bestimmen, Bewegung", name: "Punkt auf Gerade mit vorgegebenem Abstand", rows: ["P(1|1|3)", "g: x = (-3|0|-1) + t*(1|1|1)"], sel: ["P", "g"], task: "find" },
+  { group: "Punkte bestimmen, Bewegung", name: "Punkte auf Gerade mit vorgegebenem Abstand", rows: ["P(3|1|3)", "g: x = (1|-1|2) + t*(2|2|1)"], sel: ["P", "g"], task: "find" },
   { group: "Punkte bestimmen, Bewegung", name: "Punkt auf Gerade mit Abstand zur Ebene", rows: ["E: x1 + 2x2 + 2x3 = 6", "g: x = (3|0|0) + t*(-1|1|1)"], sel: ["g", "E"], task: "find" },
 
   { group: "Punkte bestimmen, Bewegung", name: "Bewegung: zwei Flugzeuge", rows: ["g: x = (-3|2|0) + t*(1|0|1)", "h: x = (-3|-4|3) + t*(2|2|-1)"], sel: ["g", "h"], task: "move" },
@@ -4153,7 +4474,7 @@ const selA = document.getElementById("selA"), selB = document.getElementById("se
 const learn = { key: "", stage: "look", hints: 0, step: 0, res: null, guess: null, guessFb: null, answers: {}, task: null, taskText: null, way: null, motionAuto: false };
 let pendingTask = null;
 function updateSelects() {
-  const usable = state.objs.filter(o => ["point", "vector", "line", "plane", "poly", "segment"].includes(o.type));
+  const usable = state.objs.filter(o => ["point", "vector", "line", "plane", "poly", "segment", "lgs"].includes(o.type));
   const list = usable.map(o => `<option value="${esc(o.name)}">${esc(o.name)} (${TYPE[o.type]})</option>`).join("");
   selA.innerHTML = `<option value="">– wählen –</option>` + list;
   selB.innerHTML = `<option value="">– keins –</option>` + list;
@@ -4335,6 +4656,12 @@ function procFor(r, A0, B0) {
   if (!r || !r.task) return null;
   const [A, B, k] = pairOf(A0, B0), t = r.task.id, w = r.way;
   if (t === "schar") return k === "point-plane" ? "sch1" : null;
+  if (t === "gauss") { const v = String(r.verdict || ""); return /genau eine/.test(v) ? "lgs1" : /keine Lösung/.test(v) ? "lgs2" : "lgs3"; }
+  if (t === "gaussp") return "lgsp";
+  if (t === "eabst") return w === "ead2" ? "ead2" : "ead1";
+  if (t === "seb") return "seb";
+  if (t === "rwp") return "rwp";
+  if (t === "sebg" || t === "gabst") return null;
   if (t === "sst") { const sg = A.type === "segment" ? A : B, E = A.type === "segment" ? B : A, nu = dot(E.n, sub(sg.b, sg.a)), tt = Math.abs(nu) < 1e-12 ? -1 : (E.d - dot(E.n, sg.a)) / nu; return tt > -1e-9 && tt < 1 + 1e-9 ? "sst" : "sst2"; }
   const SCH = { sorth: k === "plane-plane" ? "sch2" : null, spar: "sch3", sgeh: k === "plane-plane" ? "schz" : null, strag: "schg", sgeb: "gsch", swink: null, slage: null, sdist: null };
   if (t in SCH) return SCH[t];
@@ -4404,10 +4731,21 @@ const DESCR = {
   toparam_koord: ["Man bestimmt drei Punkte A, B, C der Ebene, die nicht auf einer Geraden liegen: jeweils zwei Koordinaten wählen, die dritte aus der Koordinatenform berechnen.", "Richtungsvektoren sind die Verbindungsvektoren AB⃗ und AC⃗ (Koordinaten vom Endpunkt minus Koordinaten vom Anfangspunkt).", "Parameterform: x⃗ = OA⃗ + r · AB⃗ + s · AC⃗."],
   toparam_normal: ["Man multipliziert die Normalenform aus und erhält die Koordinatenform.", "Man bestimmt drei Punkte A, B, C der Ebene, die nicht auf einer Geraden liegen (z. B. A = Stützpunkt, B und C durch Einsetzen in die Koordinatenform).", "Mit AB⃗ und AC⃗ als Richtungsvektoren: x⃗ = OA⃗ + r · AB⃗ + s · AC⃗."],
   pgpar: ["Die Geraden sind parallel. Man nimmt den Stützpunkt der einen Geraden.", "Man berechnet seinen Abstand zur anderen Geraden: Hilfsebene senkrecht zur Geraden durch den Punkt, mit der Geraden schneiden ergibt den Lotfußpunkt L.", "Der Abstand ist die Länge des Vektors vom Punkt zu L."],
+  find_ulen: ["Man prüft, dass der gegebene Punkt P auf der Geraden liegt.", "Man berechnet die Länge des Richtungsvektors u⃗ und teilt den gewünschten Abstand d durch |u⃗|. Das ergibt den Faktor k = d : |u⃗|.", "Die gesuchten Punkte erhält man, indem man von P aus k · u⃗ in beide Richtungen abträgt: OQ⃗₁,₂ = OP⃗ ± k · u⃗."],
   find: ["Man beschreibt einen allgemeinen Punkt der Geraden mit dem Parameter t.", "Man stellt den Abstand dieses Punktes in Abhängigkeit von t auf und setzt ihn gleich dem vorgegebenen Wert.", "Man löst die Gleichung (meist zwei Lösungen) und setzt die Werte in die Gerade ein."],
   move: ["Man bestimmt die Orte beider Flugzeuge zur Zeit t und ihren Verbindungsvektor.", "Der Abstand d(t) ist die Länge dieses Vektors. Er ist minimal, wenn der Term unter der Wurzel minimal ist (Ableitung null oder Scheitelpunkt).", "Man setzt den Zeitpunkt ein und berechnet den kleinsten Abstand."],
   schar: ["Man stellt die Bedingung mit dem Parameter a auf (z. B. n⃗ · u⃗ = 0 für parallel).", "Man löst nach a auf und prüft das Ergebnis, z. B. mit einer Punktprobe."],
   schar_pe: ["Man setzt die Koordinaten des Punktes in die Gleichung der Ebenenschar ein und lässt a als Buchstaben stehen.", "Man löst die entstehende Gleichung nach a auf."],
+  lgs1: ["Man bringt das LGS mit dem Gauß-Verfahren auf Stufenform: Eine Zeile mit einer (negativen) Zahl multiplizieren, falls nötig auch die andere, und dann addieren, z. B. (−2) · I + II.", "In der letzten Zeile steht eine Zahl ≠ 0 vor x₃: genau eine Lösung.", "Man berechnet x₃ aus der letzten Zeile und setzt rückwärts ein: x₂ aus II, dann x₁ aus I. Die Lösung ist der Schnittpunkt der drei Ebenen."],
+  lgs2: ["Man bringt das LGS mit dem Gauß-Verfahren auf Stufenform (multiplizieren und addieren, nie subtrahieren).", "In der letzten Zeile fallen alle Unbekannten weg, rechts bleibt eine Zahl ≠ 0, z. B. 0 = 2. Das ist ein Widerspruch.", "Das LGS hat keine Lösung, L = { }. Die drei Ebenen haben keinen gemeinsamen Punkt."],
+  lgs3: ["Man bringt das LGS mit dem Gauß-Verfahren auf Stufenform (multiplizieren und addieren, nie subtrahieren).", "In der letzten Zeile steht 0 = 0. Das ist immer wahr; eine Unbekannte ist frei wählbar, z. B. x₃ = t.", "Man setzt rückwärts ein und schreibt die Lösung als Gerade. Alle drei Ebenen enthalten diese Gerade."],
+  lgsp: ["Man rechnet das Gauß-Verfahren wie gewohnt und schreibt den Parameter a mit.", "In der letzten Zeile steht (Term mit a) · x₃ = Zahl. Man bestimmt die Werte von a, für die der Term null wird.", "Für diese Werte: rechts ≠ 0 bedeutet keine Lösung, rechts = 0 unendlich viele Lösungen. Für alle anderen a gibt es genau eine Lösung."],
+  ead1: ["Man wählt einen Punkt P in der Ebene E und berechnet den Einheitsnormalenvektor n⃗₀ = n⃗ : |n⃗|.", "Man geht von P aus d · n⃗₀ in beide Richtungen: OQ⃗₁,₂ = OP⃗ ± d · n⃗₀.", "Die gesuchten Ebenen haben den Normalenvektor von E; die rechte Seite erhält man durch Einsetzen von Q₁ bzw. Q₂."],
+  ead2: ["Man stellt die Hessesche Normalform von E auf und setzt sie gleich d.", "Man löst den Betrag auf: Der Term im Betrag ist d · |n⃗| oder −d · |n⃗|.", "Das ergibt zwei Ebenen, eine auf jeder Seite von E, mit demselben Normalenvektor."],
+  seb: ["Der Verbindungsvektor PQ⃗ steht senkrecht auf der Spiegelebene; er ist ihr Normalenvektor.", "Der Mittelpunkt M der Strecke PQ liegt in der Spiegelebene.", "Man stellt die Koordinatenform mit n⃗ = PQ⃗ auf und bestimmt die rechte Seite durch Einsetzen von M."],
+  sebg: ["Sind die Geraden parallel, liegt die Spiegelebene in der Mitte zwischen ihnen: Normalenvektor senkrecht zu u⃗ in Richtung der anderen Geraden, Punkt: Mittelpunkt der Stützpunkte.", "Schneiden sich die Geraden in S, halbieren die Spiegelebenen die Winkel: Normalenvektoren u⃗₀ − v⃗₀ und u⃗₀ + v⃗₀ (Richtungsvektoren der Länge 1).", "Beide Ebenen gehen durch S."],
+  gabst: ["Die Gerade ist parallel zur Ebene (n⃗ · u⃗ = 0). Man verschiebt ihren Stützpunkt senkrecht zur Ebene: R + λ · n⃗.", "Man setzt den verschobenen Punkt in die Hessesche Normalform ein und setzt den Abstand gleich d. Der Betrag liefert zwei Werte für λ.", "Die gesuchten Geraden haben die neuen Stützpunkte und denselben Richtungsvektor."],
+  rwp: ["Man beschreibt einen allgemeinen Punkt der Strecke: OX⃗ₜ = OA⃗ + t · AB⃗ mit 0 ≤ t ≤ 1.", "Rechter Winkel bei X: CX⃗ₜ · AB⃗ = 0. Diese Gleichung löst man nach t auf.", "Man prüft 0 ≤ t ≤ 1 und setzt t ein."],
   dreh: ["Der Punkt bewegt sich auf einem Kreis in der Ebene H, die durch den Punkt geht und senkrecht zur Drehachse steht (Normalenvektor = Richtungsvektor der Achse).", "Den Mittelpunkt L erhält man, indem man die Drehachse mit H schneidet (Lotfußpunkt).", "Der Radius ist die Länge des Vektors von L zum Punkt. Nach einer halben Umdrehung liegt der Punkt bei OP⃗' = OP⃗ + 2 · PL⃗."],
   sst: ["Man stellt die Gerade durch die Endpunkte A und B auf: x⃗ = OA⃗ + t · AB⃗. Die Strecke gehört zu 0 ≤ t ≤ 1 (t = 0: A, t = 1: B).", "Man setzt die Zeilen der Geraden in die Koordinatenform ein und berechnet t.", "Liegt t zwischen 0 und 1, trifft die Strecke die Ebene, und t gibt an, welcher Anteil der Strecke von A bis zum Schnittpunkt reicht (t = 1/3: ein Drittel). Sonst trifft nur die Verlängerung die Ebene."],
   sorth: ["Man bestimmt die Normalenvektoren beider Ebenen, einen davon in Abhängigkeit von a.", "Die Ebenen sind orthogonal, wenn das Skalarprodukt der Normalenvektoren 0 ist. Diese Gleichung löst man nach a auf."],
@@ -4423,6 +4761,8 @@ const DESCR = {
 function descrKey(r, A, B) {
   if (!r || !r.task) return null;
   const t = r.task.id;
+  if (t === "find" && r.way === "ulen") return "find_ulen";
+  if (["gauss", "gaussp", "eabst", "seb", "rwp", "sebg", "gabst"].includes(t)) { if (t === "sebg" || t === "gabst") return t; let id = null; try { id = procFor(r, A, B); } catch (e) { id = null; } return id; }
   if (t === "find" || t === "move" || t === "sst") return t;
   if (t === "schar") return A && B && (A.type === "point" || B.type === "point") ? "schar_pe" : "schar";
   if (t === "sorth") return A && B && A.type !== B.type ? "sorth_ge" : "sorth";
@@ -4481,7 +4821,7 @@ function relFor(A, B) {
 const NUM_TOL = v => Math.max(0.011, 0.003 * Math.abs(v));
 const C = (val, alts = []) => ({ val, alts });
 function checksFor(A, B, has = () => false) {
-  if (has("schar")) return [];
+  if (has("schar", "gauss", "eabst", "sebg", "gabst", "rwp", "seb")) return [];
   if (has("sst")) { const [sg, E] = A.type === "segment" ? [A, B] : [B, A], u = sub(sg.b, sg.a), nu = dot(E.n, u); if (Math.abs(nu) < 1e-12) return []; const t = (E.d - dot(E.n, sg.a)) / nu; return [{ key: "t", label: "Parameter t", type: "num", val: t, alts: [] }].concat(t > -1e-9 && t < 1 + 1e-9 ? [{ key: "S", label: "Schnittpunkt " + segX(sg), type: "pt", val: clean(add(sg.a, mul(u, t))), alts: [] }] : []); }
   const order = { point: 0, vector: 1, line: 2, plane: 3, poly: 4 };
   if (B && order[A.type] > order[B.type]) [A, B] = [B, A];
@@ -5103,6 +5443,7 @@ tplEl.addEventListener("click", e => {
 TPL.vector = { label: "Vektor", type: "vector", build: v => `${v.name} = (${v.p1}|${v.p2}|${v.p3})` };
 const TOPIC_INFO = {
   "Grundlagen": "Punkte, Vektoren, Länge, Skalarprodukt, Vektorprodukt",
+  "Gleichungssysteme": "Gauß-Verfahren Schritt für Schritt, auch mit Parameter",
   "Geraden und Ebenen": "Gleichungen aufstellen und umformen, Spurpunkte, Punktprobe",
   "Lagebeziehungen": "Wie liegen Geraden und Ebenen zueinander?",
   "Abstände": "Punkt, Gerade, Ebene, windschiefe Geraden, Pyramidenhöhe",
@@ -5120,6 +5461,7 @@ const PROC_TITLE = {
   "mirror|line,plane": "Gerade an Ebene spiegeln",
   "dreh|point,line": "Punkt um Gerade drehen",
   "sst|obj,plane": "Strecke schneidet Ebene?",
+  "gauss|obj": "LGS lösen (Gauß-Verfahren)",
 };
 const SLOT_WORD = { point: "Punkt", vector: "Vektor", line: "Gerade", plane: "Ebene" };
 const PLANE_FORMS = [["koord", "Koordinatenform"], ["param", "Parameterform"], ["normal", "Normalenform"]];
@@ -5142,7 +5484,7 @@ function slotOf(src) {
 const PROCS = [];
 for (const ex of EXAMPLES) {
   if (!ex.group) continue;
-  if (ex.group === "Scharen") { PROCS.push({ sig: "direct|" + ex.name, direct: true, group: ex.group, title: ex.name, exs: [{ ex, slots: [] }] }); continue; }
+  if (ex.group === "Scharen" || ex.direct) { PROCS.push({ sig: "direct|" + ex.name, direct: true, group: ex.group, title: ex.name, exs: [{ ex, slots: [] }] }); continue; }
   const slots = [], fixed = [];
   for (const r of ex.rows) { const sl = slotOf(r); if (sl) slots.push(sl); else fixed.push(r); }
   if (slots.length === 2 && slots[1].name === ex.sel[0]) slots.reverse();
@@ -5155,12 +5497,13 @@ for (const ex of EXAMPLES) {
 }
 const TOPIC_GROUPS = [...new Set(PROCS.map(x => x.group))];
 /* Farben und Bilder der Rubriken wie in „Verfahren verstehen“ */
-const TCOL = {"Grundlagen":["#e9f1ff","#9fbcf2"],"Geraden und Ebenen":["#e4f6fa","#8fd0de"],"Lagebeziehungen":["#fff9dc","#e9d27a"],"Abstände":["#fff3e2","#f2c58a"],"Spiegeln und Drehen":["#e6f6ee","#93d3b0"],"Winkel":["#fdecf2","#eeaac3"],"Flächen und Volumen":["#efeefe","#b9b5f0"],"Scharen":["#f3eefc","#c9b6ee"],"Punkte bestimmen, Bewegung":["#eef6e4","#b5d58f"]};
+const TCOL = {"Grundlagen":["#e9f1ff","#9fbcf2"],"Gleichungssysteme":["#eef3f8","#a9bfd6"],"Geraden und Ebenen":["#e4f6fa","#8fd0de"],"Lagebeziehungen":["#fff9dc","#e9d27a"],"Abstände":["#fff3e2","#f2c58a"],"Spiegeln und Drehen":["#e6f6ee","#93d3b0"],"Winkel":["#fdecf2","#eeaac3"],"Flächen und Volumen":["#efeefe","#b9b5f0"],"Scharen":["#f3eefc","#c9b6ee"],"Punkte bestimmen, Bewegung":["#eef6e4","#b5d58f"]};
 const TICON = {
   "Grundlagen":`<svg viewBox="0 0 92 72"><g stroke="#3c4352" stroke-width="2" fill="none"><path d="M30 52V8M30 52H86M30 52L8 68"/></g><path d="M30 52L64 22" stroke="#1f3fbf" stroke-width="4"/><path d="M64 22l-11 2 6 6z" fill="#1f3fbf"/><circle cx="30" cy="52" r="3" fill="#222"/></svg>`,
   "Abstände":`<svg viewBox="0 0 92 72"><path d="M6 54L30 38H88L64 54Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M48 12V46" stroke="#c026d3" stroke-width="3.5" stroke-dasharray="6 4"/><circle cx="48" cy="12" r="4.5" fill="#222"/><circle cx="48" cy="46" r="3.5" fill="#f57c00"/></svg>`,
   "Spiegeln und Drehen":`<svg viewBox="0 0 92 72"><path d="M46 4V68" stroke="#1f3fbf" stroke-width="3"/><path d="M20 36H72" stroke="#f57c00" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="20" cy="36" r="5" fill="#222"/><circle cx="72" cy="36" r="5" fill="#c026d3"/></svg>`,
   "Winkel":`<svg viewBox="0 0 92 72"><path d="M8 60L86 44" stroke="#1f3fbf" stroke-width="3.5"/><path d="M14 66L74 8" stroke="#2e9e3a" stroke-width="3.5"/><path d="M58 49A16 16 0 0 0 52 30" fill="none" stroke="#c026d3" stroke-width="3.5"/></svg>`,
+  "Gleichungssysteme":`<svg viewBox="0 0 92 72"><g font-family="monospace" font-size="11" fill="#1f3fbf"><text x="8" y="18">x+y+z=6</text><text x="8" y="38" fill="#2e9e3a">  −y−3z=−11</text><text x="8" y="58" fill="#c026d3">      7z=21</text></g><path d="M84 10v48" stroke="#f57c00" stroke-width="2.5"/></svg>`,
   "Geraden und Ebenen":`<svg viewBox="0 0 92 72"><path d="M6 50L30 32H86L62 50Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M10 14L84 62" stroke="#2e9e3a" stroke-width="3.5"/><path d="M28 26l12 8" stroke="#0b6b2e" stroke-width="5"/></svg>`,
   "Lagebeziehungen":`<svg viewBox="0 0 92 72"><path d="M6 58L86 26" stroke="#1f3fbf" stroke-width="3.5"/><path d="M14 10L70 66" stroke="#2e9e3a" stroke-width="3.5"/><circle cx="44" cy="43" r="5" fill="#c026d3"/></svg>`,
   "Flächen und Volumen":`<svg viewBox="0 0 92 72"><path d="M10 58L58 64L82 46L34 40Z" fill="#cdd6f6" stroke="#1f3fbf" stroke-width="2"/><path d="M48 6L10 58M48 6L58 64M48 6L82 46" stroke="#222" stroke-width="2.2" fill="none"/><path d="M48 6L34 40" stroke="#222" stroke-width="1.6" stroke-dasharray="3 4"/></svg>`,
@@ -5229,12 +5572,34 @@ function genCandidate(pr, ex, slots) {
   const env0 = {}; for (const r of ex.rows) { try { const o = parseLine(r, env0); o.name = o.name || autoName(o.type, env0); env0[o.name] = o; } catch (e) { return "none"; } }
   const A0 = env0[ex.sel[0]], B0 = env0[ex.sel[1]];
   const rel = A0 && B0 ? (relFor(A0, B0) || {}).val : -1;
-  const task = ex.task || "", wantNiceN = ["dist", "mirror", "find"].includes(task);
+  const task = ex.task || "", wantNiceN = ["dist", "mirror", "find", "eabst", "gabst"].includes(task);
   const out = {}; // name -> {pos} | {v} | {p,u} | {n,d,P}
   const names = slots.map(s => s.name), kind = n => slots.find(s => s.name === n).kind;
   const kinds = slots.map(s => s.kind).join(",");
   const planeRand = () => { const n = wantNiceN ? niceN() : rvec(3), P = rpt(2); return { n, d: dot(n, P), P }; };
-  if (slots.every(s => s.kind === "point")) {
+  if (task === "gauss") { // drei Gleichungen, Fall wie im Beispiel
+    const S = rpt(2), c = () => [ri(1, 3) * rpick([1, -1]), ri(-3, 3), ri(-3, 3)], n1 = [1, ri(-2, 2), ri(-2, 2)], n2 = c();
+    if (n1.every(x => x === 0) || isZero(cross(n1, n2))) return null;
+    let n3; const kind3 = /ohne/.test(ex.name) ? 2 : /unendlich/.test(ex.name) ? 3 : 1;
+    if (kind3 === 1) { n3 = c(); if (Math.abs(dot(n3, cross(n1, n2))) < 1e-9) return null; }
+    else n3 = add(mul(n1, rpick([1, 2, -1])), mul(n2, rpick([1, -1, 2])));
+    if (n3.every(x => x === 0) || n3.some(x => Math.abs(x) > 5)) return null;
+    if ([0, 1, 2].some(j => [n1, n2, n3].every(n => n[j] === 0))) return null;
+    const dd = [dot(n1, S), dot(n2, S), dot(n3, S) + (kind3 === 2 ? rpick([1, 2, -1, -2]) : 0)];
+    if (dd.some(x => Math.abs(x) > 12)) return null;
+    [n1, n2, n3].forEach((n, i) => { out[slots[i].name] = { n, d: dd[i], P: S }; });
+    return slots.map(sl => { const o = out[sl.name]; if (!o) return null; const [a1, a2, a3] = S3(o.n); return { a1, a2, a3, b: numSrc(o.d) }; });
+  }
+  if (task === "rwp") { // X = A + t·AB mit t = 1/2, 1/3 oder 2/3, C senkrecht darüber
+    const k = rpick([2, 3]), w = rvec(1), AB = mul(w, k), A = rpt(2), X = add(A, mul(w, rpick(k === 2 ? [1] : [1, 2]))), C = add(X, perpInt(AB));
+    out.A = { pos: A }; out.B = { pos: add(A, AB) }; out.C = { pos: C };
+  } else if (task === "seb") {
+    const P = rpt(3); out[slots[0].name] = { pos: P }; out[slots[1].name] = { pos: add(P, mul(rvec(2), 2)) };
+  } else if (task === "sebg") {
+    const S = rpt(2), base = () => rpick([[1, 2, 2], [2, 1, 2], [2, 2, 1]]).map(x => Math.random() < 0.5 ? -x : x);
+    const u = base(); let v; do { v = base(); } while (isZero(cross(u, v)));
+    out[slots[0].name] = { p: sub(S, mul(u, rpick([-1, 1]))), u }; out[slots[1].name] = { p: sub(S, mul(v, rpick([-1, 1]))), u: v };
+  } else if (slots.every(s => s.kind === "point")) {
     for (const s of slots) out[s.name] = { pos: rpt(3) };
     if (names.includes("D") && ex.rows.some(r => /Vieleck\(A,\s*B,\s*C,\s*D\)/.test(r))) { // Parallelogramm ABCD
       const pyr = /Pyramide|Volumen/.test(ex.name || "");
@@ -5320,7 +5685,7 @@ function newNumbers(pr, ex, slots) {
     if (!ok) continue;
     const pyr = /Pyramide|Volumen/.test(ex.name || "");
     const bad = Object.values(env).some(o => (o.type === "point" && o.pos.some(x => Math.abs(x) > 5)) || (o.type === "line" && (o.p.some(x => Math.abs(x) > 5) || (!pyr && o.u.some(x => x === 0)))) ||
-      (o.type === "plane" && !pyr && (o.n.some(x => Math.abs(x) < 1e-9) || Math.abs(o.d) < 1e-9)) || (o.type === "vector" && o.v.some(x => x === 0)));
+      (o.type === "plane" && !pyr && ex.task !== "gauss" && (o.n.some(x => Math.abs(x) < 1e-9) || Math.abs(o.d) < 1e-9)) || (o.type === "vector" && o.v.some(x => x === 0)));
     if (bad) continue;
     const A = env[ex.sel[0]], B = env[ex.sel[1]];
     try {
@@ -5352,8 +5717,9 @@ function slotHtml(sl, i) {
   else if (sl.form === "param") f = `${nm}${tx(": " + vec("x") + " =")}${cv("p")}${tx("+ r ·")}${cv("u")}${tx("+ s ·")}${cv("v")}`;
   else if (sl.form === "normal") f = `${nm}${tx(": [ " + vec("x") + " −")}${cv("p")}${tx("] ·")}${cv("n")}${tx("= 0")}`;
   else f = `${nm}${tx(":")}${b("a1")}${tx("x₁ +")}${b("a2")}${tx("x₂ +")}${b("a3")}${tx("x₃ =")}${b("b")}`;
-  const forms = sl.kind === "plane" ? `<span class="g-forms">${PLANE_FORMS.map(([k, l]) => `<button type="button" data-g-form="${i}|${k}" aria-pressed="${sl.form === k}">${l}</button>`).join("")}</span>` : "";
-  return `<div class="g-slot"><div class="g-lab">${SLOT_WORD[sl.kind]} ${sl.kind === "vector" ? vec(esc(sl.name)) : esc(sl.name)} ${forms}</div><div class="tpl-form">${f}</div><div class="g-msg" data-g-msg="${i}"></div></div>`;
+  const eqSlot = sl.kind === "plane" && /^(I|II|III)$/.test(sl.name);
+  const forms = sl.kind === "plane" && !eqSlot ? `<span class="g-forms">${PLANE_FORMS.map(([k, l]) => `<button type="button" data-g-form="${i}|${k}" aria-pressed="${sl.form === k}">${l}</button>`).join("")}</span>` : "";
+  return `<div class="g-slot"><div class="g-lab">${eqSlot ? "Gleichung" : SLOT_WORD[sl.kind]} ${sl.kind === "vector" ? vec(esc(sl.name)) : esc(sl.name)} ${forms}</div><div class="tpl-form">${f}</div><div class="g-msg" data-g-msg="${i}"></div></div>`;
 }
 function startGuide(pr, caseIdx = 0, keepForms = false) {
   if (state.opts.motion) setMotion(false);
@@ -5488,10 +5854,19 @@ guideEl.addEventListener("click", e => {
 });
 
 const exSel = document.getElementById("examples");
-{ const groups = [...new Set([""].concat(EXAMPLES.map(e => e.group)))];
+/* Beispielmenü: Das aktuelle Thema steht oben, damit man direkt passende Beispiele findet */
+let exSelFirst = null;
+function buildExSel() {
+  const cur = guide ? guide.pr.group : curEx ? curEx.group : null;
+  if (cur === exSelFirst && exSel.options.length) return; exSelFirst = cur;
+  let groups = [...new Set(EXAMPLES.map(e => e.group).filter(Boolean))];
+  if (cur && groups.includes(cur)) groups = [cur].concat(groups.filter(g => g !== cur));
   exSel.innerHTML = `<option value="">Beispielaufgabe laden …</option>` + groups.map(g => {
     const opts = EXAMPLES.map((e, i) => e.group === g ? `<option value="${i}">${esc(e.name)}</option>` : "").join("");
-    return g ? `<optgroup label="${esc(g)}">${opts}</optgroup>` : opts; }).join(""); }
+    return `<optgroup label="${esc(g === cur ? g + " (aktuelles Thema)" : g)}">${opts}</optgroup>`; }).join("") + EXAMPLES.map((e, i) => (!e.group ? `<option value="${i}">${esc(e.name)}</option>` : "")).join("");
+}
+buildExSel();
+["pointerdown", "focus", "touchstart", "mousedown"].forEach(ev => exSel.addEventListener(ev, buildExSel, { passive: true }));
 exSel.addEventListener("change", () => { if (exSel.value !== "") loadExample(EXAMPLES[Number(exSel.value)]); exSel.value = ""; });
 
 const help = document.getElementById("help");
